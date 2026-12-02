@@ -24,6 +24,7 @@ for (let g = 0; g < games; g++) {
     allBots: true,
     botSamples: 100,
     skipCounterfactual: true,
+    studyV10: true,
   });
   while (s.phase.kind !== 'END') step(s, { type: 'ADVANCE' });
   const d = s.levelResults[level];

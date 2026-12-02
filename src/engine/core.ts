@@ -41,6 +41,15 @@ export function makeBotProfile(key: BotKey, difficulty: Difficulty): BotProfile 
   };
 }
 
+/**
+ * V10 (D-231): Study without missions. The secret values card, the card guesses and the values talk are gone; a
+ * player's score is their own money, as in Play. Bots keep their dealt values card as a hidden personality that
+ * drives their choices. Play has had no missions since V5 (D-210) and is not affected.
+ */
+export function studyNoMissions(s: GameState): boolean {
+  return !s.play && !!s.config.studyV10;
+}
+
 export function botParams(s: GameState, pid: PlayerId) {
   const p = playerOf(s, pid);
   return p.botProfile ?? { key: 'ugo' as const, rho: 1, lambda: 3, honesty: 1, sigma: 0 };
@@ -67,6 +76,18 @@ export function finishRound(s: GameState, W: number[], effortShares: number[], h
       rec.M[p.id] = missionValue(p.values, banks, i, effortShares);
       rec.S[p.id] = playScore(s, p.id);
       rec.effortShares[p.id] = effortShares[i];
+    });
+    s.history.push(rec);
+    return;
+  }
+  if (studyNoMissions(s)) {
+    // V10 (D-231): the score is your own money. M is kept as the same number, so records keep their shape.
+    s.players.forEach((p, i) => {
+      rec.W[p.id] = W[i];
+      rec.M[p.id] = W[i];
+      rec.S[p.id] = W[i];
+      rec.effortShares[p.id] = effortShares[i];
+      s.scores[p.id].byLevel[s.levelIndex - 1] += W[i];
     });
     s.history.push(rec);
     return;
@@ -223,9 +244,10 @@ export function messageAllowed(menu: TalkMenu, msg: StructuredMessage, s: GameSt
     case 'PROMISE':
       return menu.promise.includes(msg.action);
     case 'CLAIM_VALUES':
-      return VALUES_CARDS.includes(msg.card);
+      // V10 (D-231): no talk about values cards in Study without missions.
+      return !studyNoMissions(s) && VALUES_CARDS.includes(msg.card);
     case 'ACCUSE':
-      return msg.target !== from && idx(s, msg.target) >= 0 && VALUES_CARDS.includes(msg.card);
+      return !studyNoMissions(s) && msg.target !== from && idx(s, msg.target) >= 0 && VALUES_CARDS.includes(msg.card);
     case 'FLAVOR':
       return true;
     case 'CLAIM':

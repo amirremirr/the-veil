@@ -26,7 +26,7 @@ let below40Trained = 0;
 let trainedTotal = 0;
 
 for (let g = 0; g < games; g++) {
-  const s = createInitialState({ mode: 'SINGLE_LEVEL', level: 4, nPlayers: 4, difficulty: 'NORMAL', seed: `l4-${g}`, allBots: true, botSamples: 300, skipCounterfactual: true } as never);
+  const s = createInitialState({ mode: 'SINGLE_LEVEL', level: 4, nPlayers: 4, difficulty: 'NORMAL', seed: `l4-${g}`, allBots: true, botSamples: 300, skipCounterfactual: true, studyV10: true } as never);
   let guard = 0;
   while (s.phase.kind !== 'END' && guard++ < 10000) if (!step(s, { type: 'ADVANCE' })) throw new Error(`stuck ${s.phase.kind}`);
   const d = s.levelResults[4] as L4Debrief;

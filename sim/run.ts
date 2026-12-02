@@ -9,7 +9,7 @@
 // checked; a PASS within 2 SE of a bound is marked "at the bound". Any FAIL makes the exit code 1.
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createInitialState, step, totalScore } from '../src/engine/engine';
+import { createInitialState, step } from '../src/engine/engine';
 import { mean } from '../src/engine/scoring';
 import { standalone } from '../src/engine/rng';
 import { bestEffort, type L2Debrief } from '../src/engine/levels/level2';
@@ -18,7 +18,6 @@ import type { L3Debrief } from '../src/engine/levels/level3';
 import type { L4Debrief } from '../src/engine/levels/level4';
 import type { L5Debrief } from '../src/engine/levels/level5';
 import type { Difficulty, GameState, ValuesCard } from '../src/engine/types';
-import { VALUES_CARDS } from '../src/engine/types';
 import { currentRules } from '../src/engine/version';
 
 function arg(name: string, def: string): string {
@@ -41,7 +40,7 @@ const seedBase = arg('seed', 'sim');
 const BOOT = Number(arg('boot', '400'));
 
 function playOne(seed: string): GameState {
-  const s = createInitialState({ mode: 'FULL_RUN', nPlayers, difficulty, seed, allBots: true, botSamples: samples, skipCounterfactual: true });
+  const s = createInitialState({ mode: 'FULL_RUN', nPlayers, difficulty, seed, allBots: true, botSamples: samples, skipCounterfactual: true, studyV10: true });
   let guard = 0;
   while (s.phase.kind !== 'END' && guard++ < 10000) if (!step(s, { type: 'ADVANCE' })) throw new Error(`stuck ${s.phase.kind}`);
   return s;
@@ -71,10 +70,8 @@ interface Rec {
   amended: boolean;
   slopeBots: number;
   cards: ValuesCard[];
+  /** Per seat, money earned in each level (V10, D-231: the score is own money). */
   raw: number[][];
-  guess: number[];
-  /** Per seat, share of the win (ties split) by the game's own level points. */
-  winShare: number[];
 }
 
 function record(seed: string, s: GameState): Rec {
@@ -115,9 +112,6 @@ function record(seed: string, s: GameState): Rec {
       }
   const r2 = d3.rounds[1];
   const rv = Object.values(d3.regimeVotes ?? {});
-  const totals = s.players.map((p) => totalScore(s, p.id));
-  const best = Math.max(...totals);
-  const winners = totals.filter((x) => Math.abs(x - best) < 1e-9).length;
   return {
     seed,
     votes,
@@ -141,8 +135,6 @@ function record(seed: string, s: GameState): Rec {
     slopeBots: d5.slopes.everyone,
     cards: s.players.map((p) => p.values),
     raw: s.players.map((p) => s.scores[p.id].byLevel.slice()),
-    guess: s.players.map((p) => s.scores[p.id].guessBonus),
-    winShare: totals.map((x) => (Math.abs(x - best) < 1e-9 ? 1 / winners : 0)),
   };
 }
 
@@ -191,39 +183,6 @@ function se(stat: Stat): number {
 const pm = (stat: Stat, scale = 100, digits = 1, unit = '%') => `${(stat(recs) * scale).toFixed(digits)}${unit} ± ${(se(stat) * scale).toFixed(digits)}`;
 const num = (stat: Stat, digits = 3) => pm(stat, 1, digits, '');
 
-/** Within-table SD of raw level scores, pooled over games (the LEVEL_SD calibration). */
-const levelSD = (L: number): Stat => (rs) => {
-  const devs = rs.flatMap((r) => {
-    const a = mean(r.raw.map((x) => x[L]));
-    return r.raw.map((x) => x[L] - a);
-  });
-  return Math.sqrt(mean(devs.map((d) => d * d)));
-};
-/** Win rate per seat holding a card, with level points standardized by this run's own spreads. */
-function stdWinRate(card: ValuesCard): Stat {
-  return (rs) => {
-    const sds = [0, 1, 2, 3, 4].map((L) => levelSD(L)(rs));
-    let wins = 0;
-    let seats = 0;
-    for (const r of rs) {
-      const tot = r.raw.map((x, i) => r.guess[i] + sum(x.map((v, L) => 100 + (50 * (v - mean(r.raw.map((y) => y[L])))) / sds[L])));
-      const best = Math.max(...tot);
-      const w = tot.filter((x) => Math.abs(x - best) < 1e-9).length;
-      r.cards.forEach((c, i) => {
-        if (c !== card) return;
-        seats++;
-        if (Math.abs(tot[i] - best) < 1e-9) wins += 1 / w;
-      });
-    }
-    return seats ? wins / seats : NaN;
-  };
-}
-const winRate = (card: ValuesCard): Stat =>
-  ratio(
-    (r) => sum(r.cards.map((c, i) => (c === card ? r.winShare[i] : 0))),
-    (r) => r.cards.filter((c) => c === card).length,
-  );
-
 // --- summary -----------------------------------------------------------------------------------
 
 const csvPath = `${outDir}/runs-${nPlayers}p-${difficulty}.csv`;
@@ -265,12 +224,8 @@ lines.push(`L5 at least one amendment proposed: ${pm(avg((r) => (r.amended ? 1 :
 lines.push(
   `L5 slope of fair-tax shift on income rank, bot answers: ${num(avg((r) => r.slopeBots), 4)}. Programmed (an Egoist bot's fair tax is its own-money optimum; the others drift by sigma): a check on the bot code, not a finding (D-73).`,
 );
-lines.push('Win rate per seat holding a card, by the game\'s level points (ties split; parity 1/players; design target 15% to 35%):');
-for (const c of VALUES_CARDS) lines.push(`  ${c}: ${pm(winRate(c))}`);
-lines.push(`Level spread SD (within-table, for params.ts LEVEL_SD): ${[0, 1, 2, 3, 4].map((L) => num(levelSD(L), 1)).join(', ')}`);
-lines.push('Win rate per seat with level points standardized by this run\'s spreads (design target 15% to 35%):');
-for (const c of VALUES_CARDS) lines.push(`  ${c}: ${pm(stdWinRate(c))}`);
-lines.push('Raw level scores per player (mean ± SE; lowest table average):');
+// V10 (D-231): the win rates per values card and the level-spread SD measured mission scoring; both are gone.
+lines.push('Money per level per player, which is the score (mean ± SE; lowest table average):');
 for (let L = 0; L < 5; L++)
   lines.push(`  L${L + 1}: ${num(avg((r) => mean(r.raw.map((x) => x[L]))), 1)}; lowest table average ${Math.min(...recs.map((r) => mean(r.raw.map((x) => x[L])))).toFixed(1)}`);
 
@@ -306,7 +261,6 @@ const targets: Target[] = [
   },
   { name: 'L5 amendment proposed', stat: avg((r) => (r.amended ? 1 : 0)), lo: 0.9 },
   { name: 'L5 bot slope negative (programmed check, D-73)', stat: avg((r) => r.slopeBots), hi: 0 },
-  ...VALUES_CARDS.map((c) => ({ name: `Win rate per seat, ${c}`, stat: winRate(c), lo: 0.15, hi: 0.35 })),
 ];
 let failures = 0;
 lines.push('');

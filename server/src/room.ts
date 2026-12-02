@@ -344,6 +344,8 @@ export class Room extends DurableObject<Env> {
       difficulty: m.difficulty,
       seed: `room-${meta.code}-${randomToken().slice(0, 12)}`,
       humans: this.seats.map((s) => ({ id: s.id, name: s.name })),
+      // V10 (D-231): rooms play Study, and a new Study game has no missions.
+      studyV10: true,
     };
     meta.started = true;
     meta.rules = currentRules();

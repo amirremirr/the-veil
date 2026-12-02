@@ -40,44 +40,7 @@
     "name": "Your name (optional)",
     "submit": "Start"
   },
-  "values": {
-    "formTitle": "Your secret goal",
-    "private": "This card is secret. Only you can see it. The other players have their own secret cards.",
-    "scoring": "Each round, your score is half your own money plus half of what your card cares about.",
-    "deck": "There were five cards: two Egoists, one Rawlsian, one Utilitarian, and one Meritocrat. At least one card was not used, so you cannot be sure who has what.",
-    "accept": "Got it",
-    "EGOIST": {
-      "name": "Egoist",
-      "title": "The Self-Made Citizen",
-      "metric": "You score points for your own money. That is all.",
-      "blurb": "You care about yourself. Many people find this role easy.",
-      "short": "Egoist: your own money"
-    },
-    "RAWLSIAN": {
-      "name": "Rawlsian",
-      "title": "The Worrier About the Worst-Off",
-      "metric": "You score points when the poorest player has more money. (These points are multiplied by 1.66 to keep the game balanced.)",
-      "blurb": "You care most about whoever is at the bottom, even when it is not you.",
-      "short": "Rawlsian: the poorest player's money"
-    },
-    "UTILITARIAN": {
-      "name": "Utilitarian",
-      "title": "The Spreadsheet Saint",
-      "metric": "You score points when the average player has more money.",
-      "blurb": "You want the biggest total. Who gets what matters less to you.",
-      "short": "Utilitarian: the average player's money"
-    },
-    "MERITOCRAT": {
-      "name": "Meritocrat",
-      "title": "The Effort Accountant",
-      "metric": "You score points when people get money in line with how hard they worked. Luck and talent should not decide who is rich. In levels with no work choice, equal shares count as fair. (These points are multiplied by 1.29 to keep the game balanced.)",
-      "blurb": "You think people deserve what they work for, and not what they were born with.",
-      "short": "Meritocrat: money that matches how hard people worked",
-      "noWork": "In this level nobody chooses how hard to work, so your goal is equal shares."
-    }
-  },
   "phase": {
-    "VALUES_REVEAL": "Your goal",
     "INTRO": "Rules",
     "BRIEFING": "New round",
     "TALK": "Chat",
@@ -85,7 +48,6 @@
     "REVEAL": "Results",
     "ROUND_SUMMARY": "Round results",
     "LEVEL_DEBRIEF": "What happened",
-    "GUESS": "Final guess",
     "RUN_DEBRIEF": "Final results",
     "END": "Finished"
   },
@@ -121,18 +83,12 @@
     "SUPPORT": "I'm for...",
     "OPPOSE": "I'm against...",
     "PROMISE": "I promise...",
-    "CLAIM_VALUES": "My card is...",
-    "ACCUSE": "I think someone's card is...",
     "FLAVOR": "Just chat",
     "option": "Option",
-    "target": "Player",
-    "card": "Card",
     "human": {
       "SUPPORT": "I'm voting for {option}.",
       "OPPOSE": "I'm against {option}.",
-      "CLAIM_VALUES": "My card is {cardName}.",
       "PROMISE": "I promise to {action}.",
-      "ACCUSE": "I think {target} is the {cardName}.",
       "FLAVOR": "Have you considered that I am right?"
     }
   },
@@ -142,13 +98,7 @@
     "wealth": "Money",
     "yourScore": "Your score this round",
     "levelScore": "Your score in this level so far",
-    "scoreNote": "Other players' scores stay hidden until the end of the level, because they would give away their secret cards.",
     "stampDone": "DONE",
-    "breakdown": "Your score: {s} = {w} from your money + {g} from your goal",
-    "breakdownEgoist": "Your score: {s}. You are the Egoist, so all of it comes from your own money.",
-    "goalReminder": "Your card: {card}",
-    "breakdownHardship": "Your score: {s} = {w} from your money + {g} from your goal - {h} hardship (you ended {c} coins below 40; hardship counts half, like your money)",
-    "breakdownEgoistHardship": "Your score: {s} = {w} from your money - {h} hardship (you ended {c} coins below 40). You are the Egoist, so your goal is your own money.",
     "money": {
       "title": "Where your money came from",
       "l1": "Income {y} - tax {tax} + your share {share} = {w}",
@@ -160,7 +110,8 @@
       "l5": "Income {y} - tax {tax} + top-up {top} + your share {share} - coins given {given} + coins received {recv} = {w}"
     },
     "taxWent": "Where the tax went: collected {c}. Lost on the way {lost}. Shared: {share} each.",
-    "taxWentL5": "Where the tax went: collected {c}. Lost on the way {lost}. Top-ups paid {top}. Shared: {share} each."
+    "taxWentL5": "Where the tax went: collected {c}. Lost on the way {lost}. Top-ups paid {top}. Shared: {share} each.",
+    "breakdownMoney": "Your score this round: {s}. Your score is your own money."
   },
   "stamps": {
     "APPROVED": "APPROVED",
@@ -179,7 +130,7 @@
       "name": "Behind the Veil",
       "question": "Which rule would you pick if you did not know whether you would be rich or poor?",
       "memo": "Welcome to life. First, help pick the rules. Then you find out if you are rich or poor.",
-      "how": "There are 3 rounds.\nEach round, everyone votes for one of four rules for sharing money.\nThen each player gets a random income: 20, 50, 90, or 160 coins. You vote before you know yours.\nThe winning rule sets a tax. Tax money is shared equally between everyone.\nSome tax money gets lost in the system. Higher taxes lose more.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 3 rounds.\nEach round, everyone votes for one of four rules for sharing money.\nThen each player gets a random income: 20, 50, 90, or 160 coins. You vote before you know yours.\nThe winning rule sets a tax. Tax money is shared equally between everyone.\nSome tax money gets lost in the system. Higher taxes lose more.",
       "formulas": "Money after tax = y (1 - t) + R / n. Total tax collected R = t Y (1 - 0.4 t), where Y is everyone's income added up. Tax rates go from 0 to 0.95 in steps of 0.05. Safety Net: the smallest tax that gives everyone at least 40. Limit the Gap: the smallest tax that keeps richest minus poorest at 100 or less. Help the Poorest: the tax that gives the poorest player the most.",
       "briefing": [
         "Round 1. Nobody knows their income yet. Vote for the rule you think is best.",
@@ -223,7 +174,7 @@
       "name": "Luck vs. Effort",
       "question": "Is being rich about hard work or about luck? Does it change how much tax you want?",
       "memo": "Some people work hard. Some people are lucky. Nobody can see which is which.",
-      "how": "There are 4 rounds.\nYou have a secret talent level. Higher talent means each hour of work earns more.\nEach round, first vote on a tax: 0%, 20%, 40%, 60%, or 80%. The middle vote wins.\nThen choose how hard to work, from 0 to 10. Working more earns more, but it costs you.\nYour income also has a random luck part, good or bad.\nEveryone can see each other's income, but not how much came from luck.\nAfter rounds 1 to 3, guess how much of the top earner's income was luck. After round 4, you share out some bonus money.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 4 rounds.\nYou have a secret talent level. Higher talent means each hour of work earns more.\nEach round, first vote on a tax: 0%, 20%, 40%, 60%, or 80%. The middle vote wins.\nThen choose how hard to work, from 0 to 10. Working more earns more, but it costs you.\nYour income also has a random luck part, good or bad.\nEveryone can see each other's income, but not how much came from luck.\nAfter rounds 1 to 3, guess how much of the top earner's income was luck. After round 4, you share out some bonus money.",
       "formulas": "Income y = 20 + 4 x talent x effort + luck, with luck one of -20, 0, 10, 30, 60. Money = (1 - t) y + R / n - 0.4 x effort squared, with R = t Y (1 - 0.1 t). The tax used is the middle vote (with an even number of players, the lower of the two middle votes). Best effort for a selfish player: 5 x talent x (1 - t + t (1 - 0.1 t) / n), rounded, at most 10.",
       "briefing": [
         "Round 1. Vote on the tax, then decide how hard to work.",
@@ -278,7 +229,7 @@
       "name": "Shocks and Insurance",
       "question": "Why does private insurance sometimes collapse, and what happens when everyone must buy it?",
       "memo": "Bad things happen. An insurance company wants to sell you protection. It does not know who is likely to need it. You do.",
-      "how": "There are 4 rounds. Each round you earn 100 coins.\nBad luck (illness, accident, and so on) can cost you 80 coins.\nYou secretly know your risk: Low (10% chance each round) or High (40%).\nEach round you can buy insurance. It pays for the whole 80 if bad luck happens.\nYou can also pay 6 coins for the gym. It cuts your risk in half for that round.\nThe insurance price is set from the people who bought last round. If only risky people buy, the price goes up.\nAfter round 2, everyone votes: keep private insurance, or make insurance compulsory for everyone (covering half or all of the loss).\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 4 rounds. Each round you earn 100 coins.\nBad luck (illness, accident, and so on) can cost you 80 coins.\nYou secretly know your risk: Low (10% chance each round) or High (40%).\nEach round you can buy insurance. It pays for the whole 80 if bad luck happens.\nYou can also pay 6 coins for the gym. It cuts your risk in half for that round.\nThe insurance price is set from the people who bought last round. If only risky people buy, the price goes up.\nAfter round 2, everyone votes: keep private insurance, or make insurance compulsory for everyone (covering half or all of the loss).",
       "formulas": "First price: 1.1 x 80 x 0.25 = 22. After that: 1.1 x 80 x (average risk of last round's buyers, counting the gym). If nobody buys, the company leaves. Compulsory insurance: everyone pays T = 1.1 x c x 80 x (average risk of all players, counting the gym), and bad luck costs you (1 - c) x 80.",
       "briefing": [
         "Round 1. Insurance costs 22 coins. That price is set for an average person. Nobody is average.",
@@ -336,7 +287,7 @@
       "name": "The Job Market",
       "question": "How can one group end up paid less, even when nobody is prejudiced?",
       "memo": "Good news: jobs are now given out by a computer, HireBot 3000. It is not biased. It just learned from old records.",
-      "how": "There are 5 rounds. Every player is a Circle or a Square.\nSome players have childcare duty. Squares are more likely to have it.\nEach round, you can pay to train. Training makes you skilled.\nEveryone takes a test. Skilled people usually pass (80%). Unskilled people sometimes pass (30%).\nHireBot looks at your test and at what it believes about your group. If it is at least 60% sure you are skilled, you get a good job. If not, you get a basic job paying 40.\nA good job pays 180 for long hours or 110 for flexible hours. Long hours cost 80 extra if you have childcare duty.\nAfter round 3, everyone votes on a new rule for HireBot.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 5 rounds. Every player is a Circle or a Square.\nSome players have childcare duty. Squares are more likely to have it.\nEach round, you can pay to train. Training makes you skilled.\nEveryone takes a test. Skilled people usually pass (80%). Unskilled people sometimes pass (30%).\nHireBot looks at your test and at what it believes about your group. If it is at least 60% sure you are skilled, you get a good job. If not, you get a basic job paying 40.\nA good job pays 180 for long hours or 110 for flexible hours. Long hours cost 80 extra if you have childcare duty.\nAfter round 3, everyone votes on a new rule for HireBot.",
       "formulas": "HireBot's confidence after a pass: q = 0.8 b / (0.8 b + 0.3 (1 - b)), where b is its belief about your group. After a fail: q = 0.2 b / (0.2 b + 0.7 (1 - b)). Good job if q is 0.6 or more. After each round, for each group: b = 0.8 b + 0.2 x (share of that group who trained). Starting beliefs: Circles 0.6, Squares 0.3.",
       "briefing": [
         "Round 1. HireBot is ready. It does not see shapes. It sees numbers about shapes.",
@@ -420,7 +371,7 @@
       "name": "Writing the Constitution",
       "question": "Do your ideas about fairness change once you know if you are rich?",
       "memo": "Write the country's rules before you know your income. Then you find out, and you get a chance to change them. We will remember what you said.",
-      "how": "Stage 1: Nobody knows their income. Everyone picks a tax (0% to 80%) and a minimum income (0, 25, 40, or 55). The middle choices become the rules.\nStage 2: Incomes are given out: 30, 60, 100, or 170.\nNow you can give up to 20 coins to another player. It cannot buy their vote for sure.\nYou can also suggest one change to the rules, or skip.\nEach change needs about two-thirds of the votes to pass.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "Stage 1: Nobody knows their income. Everyone picks a tax (0% to 80%) and a minimum income (0, 25, 40, or 55). The middle choices become the rules.\nStage 2: Incomes are given out: 30, 60, 100, or 170.\nNow you can give up to 20 coins to another player. It cannot buy their vote for sure.\nYou can also suggest one change to the rules, or skip.\nEach change needs about two-thirds of the votes to pass.",
       "formulas": "Total tax R = t Y (1 - 0.4 t). First, anyone below the minimum is topped up to it (shared out if there is not enough). What is left is split equally. Money = (1 - t) y + top-up + equal share - coins given + coins received. Votes needed for a change: 2 of 2, 2 of 3, or 3 of 4.",
       "briefing": {
         "VEIL": "Stage 1. Write the rules. You do not know your income yet."
@@ -498,7 +449,6 @@
     "replayNew": "Play again (new game)",
     "menu": "Main menu",
     "trust": "The computer players thought you were {r}% trustworthy.",
-    "valuesHidden": "Secret cards are revealed at the end of the full game.",
     "seed": "Game code: {seed}",
     "l1": {
       "predicted": "If you only care about what you get on average, No Tax is best, because every tax loses some money. If you only fear ending up poorest, Help the Poorest is best. In real experiments, most groups picked something in between: a good average with a minimum for everyone, like the Safety Net.",
@@ -560,7 +510,7 @@
       "gym": "Gym use: {ins} of insured players, {unins} of uninsured players, {mand} with compulsory insurance.",
       "yourType": "You were {type} risk. The best option for your risk level here: {best}. You voted for {vote}.",
       "matchType": "Your vote matched your own interest.",
-      "mismatchType": "Your vote did not match your own interest. Maybe you were thinking of others, or of your secret card.",
+      "mismatchType": "Your vote did not match your own interest. Maybe you were thinking of others.",
       "expectedTitle": "Expected money per round by risk level, averaged over the 4 rounds",
       "realWorld": "Most bad luck here is not chosen: illness, disability, accidents. That is one reason most rich countries make some insurance compulsory. Low-risk people pay more than their own risk, but in return everyone can get protection.",
       "chartTitle": "Insurance price each round",
@@ -612,7 +562,7 @@
       "ownShiftZero": "Your idea of a fair tax did not move after you learned your income.",
       "ownShiftNote": "One person's change can have several causes: what you learned about your income, how the others voted, and the rules that were adopted. One game cannot tell which.",
       "humanSlope": "Across the {k} people at this table, each step up in income went with a change of {slope} points in the tax they called fair. This describes this table only; it is far too small to show a bias.",
-      "botsProgrammed": "The computer players' fair-tax answers are programmed, not measured, so they are left out here. An Egoist computer player's \"fair\" tax is simply the one that pays it most; the other cards' answers drift toward their own money by a fixed amount.",
+      "botsProgrammed": "The computer players' fair-tax answers are programmed, not measured. So they are left out here.",
       "chartTitleHumans": "Change in the tax people called fair, by income (people only)",
       "chartTitleYou": "The tax you called fair, before and after learning your income",
       "chartYouSummary": "Before: {f1}%. After: {f2}%.",
@@ -627,8 +577,6 @@
     "scores": "Scores this level",
     "showDetails": "Show details",
     "perRound": "Money each round",
-    "cardBest": "Your card's best choice was {best}. You chose {chose}.",
-    "cardBestNote": "This is what scores best on average for your card, counting the hardship line.",
     "choice": {
       "buyYes": "to buy insurance in round 1",
       "buyNo": "not to buy insurance in round 1",
@@ -637,25 +585,14 @@
       "taxR1": "{t} in round 1"
     }
   },
-  "guess": {
-    "title": "Who had which card?",
-    "intro": "Before the cards are shown, guess each player's secret card. Each right guess is worth 15 points. The computer players are guessing yours too.",
-    "submit": "Submit guesses"
-  },
   "run": {
     "stamp": "GAME OVER",
     "title": "Final results",
     "ranking": "Final ranking",
     "colCitizen": "Player",
-    "colCard": "Secret card",
-    "colLevels": "Level points",
-    "colGuess": "Guess points",
     "colTotal": "Total",
     "ideology": "What your choices say about you",
     "filed": "The Ministry labels you: {label}.",
-    "botGuesses": "What the computer players thought your card was",
-    "botGuessLine": "{bot} guessed {guess}",
-    "yourGuesses": "Your guesses",
     "correct": "right",
     "wrong": "wrong",
     "trust": "Trustworthiness (how often players kept their word)",
@@ -675,7 +612,7 @@
       "LIBERAL_EGALITARIAN": "Effort Over Everything",
       "none": "Hard to Say"
     },
-    "pointsNote": "Each level counts the same: level points = 100 + 50 x (your level score - the table's average) / how widely scores usually spread in that level. A right guess adds 25.",
+    "pointsNote": "Your score is all the money you earned in the five levels.",
     "ideologyNote": "Built only from answers that did not affect your score.",
     "fairLine": "Asked what tax is fair, you said {f1} before you knew your income and {f2} after.",
     "bonusLine": "Splitting the bonus pot, you acted like someone who believes in {ideal}.",
@@ -710,7 +647,7 @@
     "purpose": "The Veil turns five ideas from economics and philosophy into short levels: choosing rules before you know your place, luck versus hard work, why insurance markets can collapse, how pay gaps can appear without prejudice, and how people's sense of fairness shifts once they know they are rich or poor. The game does not explain the theory while you play. It explains it after each level, using what you just did.",
     "author": "Designed by Amirreza Akhavan.",
     "methodsTitle": "Notes for economists",
-    "methods": "Scoring. Each round, a player's score is S = 0.5 x (W - H) + 0.5 x k x M. W is the player's own money, H is the hardship penalty, M is the metric on the player's secret Values card, and k is that card's balancing scale. The four metrics are: Egoist, own money minus hardship; Rawlsian, the poorest player's money; Utilitarian, the average player's money; Meritocrat, average money reduced by how far each player's share of money departs from their share of effort. k is 1.66 for the Rawlsian, 1.29 for the Meritocrat and 1 for the others, set in bot-only simulation so that each card's average metric matches average wealth. The hardship line is 40 coins: each coin below it costs 2 more points, weighted like own money. It makes self-interested players risk averse, because a coin lost below the line counts about twice as much as a coin gained, close to the loss aversion of about 2 found in experiments (Tversky and Kahneman 1992).\n\nBots. Bots choose by logit quantal response (McKelvey and Palfrey 1995) over certainty equivalents measured in score points (a coin of own money is one point for an Egoist and half a point for the other cards). The chance of choosing an option is proportional to exp(lambda x CE / 10), a fixed 10-point scale. With lambda = 2, a bot makes a 10-point mistake about 12% of the time and a 30-point mistake almost never. Each bot has constant absolute risk aversion over its round score, u(S) = (1 - exp(-a S)) / a with a = rho / 100, which is defined, increasing and concave at every score; rho is scaled down by a factor of 4 because the hardship line already supplies curvature. This matches the earlier utility's risk aversion only at a score of 50: below that, bots are now less risk averse (half as much at a score of 0), and above it more (about one and a half times at 100). In bot-only simulations the change moved the balance results by about 2 standard errors or less, which says nothing about how people treat risk. Expected values are computed by exact enumeration where the outcomes are few (Levels 1, 3 and 5) and by Monte Carlo from a separate random stream otherwise, so bot reasoning never changes game outcomes. Bots reason one level deep about others. They hold beliefs over other players' Values cards, updated by Bayes' rule after every public vote; messages move those beliefs by a fixed weight times the speaker's record of keeping their word, which is a rule of thumb, not a Bayesian update.\n\nMeasurement. Paid choices measure strategy. Unpaid questions about what is fair are asked separately and never change a score. In Level 5 each player sees how their own unpaid fair-tax answer moved after they learned their income, with no diagnosis: one person's change can come from new information, from the other players' votes, or from the rules adopted, as well as from the self-serving bias Babcock and Loewenstein (1997) describe. A slope across players uses human answers only and is shown only when at least 3 humans played. Computer players' fair-tax answers are programmed, so they are never counted as evidence.\n\nLevel points. Each level is standardized: points = 100 + 50 x (score - table average) / level spread. Each level's spread is the typical within-table standard deviation of scores, measured on bot-only tables.\n\nReproducibility. A game replays exactly from its seed and action log under the same rules. Every game records a hash of the engine code and of the parameters; saved games, downloaded records and multiplayer rooms refuse to continue under different rules. DECISIONS.md records every design decision and parameter change.\n\nBalance. npm run sim plays thousands of bot-only games and reports each statistic as mean ± bootstrap standard error over games, and checks every design target by code (pass or fail, and \"at the bound\" when within 2 standard errors of it). The balance targets (for example, no Values card winning more than 35% of the time) are design targets chosen for the game. They are checked on the same bot tables the parameters were tuned on, so they show the game is balanced for these bots, not anything about people.\n\nKnown limits. Bots are not humans. The game demonstrates mechanisms inside its own model; it does not estimate real-world magnitudes. Its summaries describe one game, not evidence about the player.",
+    "methods": "Scoring. A player's score is their own money, added up over the rounds and levels. There are no secret goal cards. Each computer player has a hidden way of judging outcomes. It is one of four: its own money, the poorest player's money, the average money, or money that matches effort. A coin below 40 also hurts a computer player twice. This makes them careful with risk, like real people (Tversky and Kahneman 1992). These views only drive the computer players' choices. They never change anyone's score.\n\nBots. Bots choose by logit quantal response (McKelvey and Palfrey 1995) over certainty equivalents in their own hidden points. The chance of choosing an option is proportional to exp(lambda x CE / 10), a fixed 10-point scale. With lambda = 2, a bot makes a 10-point mistake about 12% of the time and a 30-point mistake almost never. Each bot has constant absolute risk aversion over its round score, u(S) = (1 - exp(-a S)) / a with a = rho / 100, which is defined, increasing and concave at every score; rho is scaled down by a factor of 4 because the hardship line already supplies curvature. This matches the earlier utility's risk aversion only at a score of 50: below that, bots are now less risk averse (half as much at a score of 0), and above it more (about one and a half times at 100). In bot-only simulations the change moved the balance results by about 2 standard errors or less, which says nothing about how people treat risk. Expected values are computed by exact enumeration where the outcomes are few (Levels 1, 3 and 5) and by Monte Carlo from a separate random stream otherwise, so bot reasoning never changes game outcomes. Bots reason one level deep about others. They guess how each other player judges outcomes. They update these guesses by Bayes' rule after every public vote. Messages move them by a fixed rule of thumb.\n\nMeasurement. Paid choices measure strategy. Unpaid questions about what is fair are asked separately and never change a score. In Level 5 each player sees how their own unpaid fair-tax answer moved after they learned their income, with no diagnosis: one person's change can come from new information, from the other players' votes, or from the rules adopted, as well as from the self-serving bias Babcock and Loewenstein (1997) describe. A slope across players uses human answers only and is shown only when at least 3 humans played. Computer players' fair-tax answers are programmed, so they are never counted as evidence.\n\nReproducibility. A game replays exactly from its seed and action log under the same rules. Every game records a hash of the engine code and of the parameters; saved games, downloaded records and multiplayer rooms refuse to continue under different rules. DECISIONS.md records every design decision and parameter change.\n\nBalance. npm run sim plays thousands of bot-only games and reports each statistic as mean ± bootstrap standard error over games, and checks every design target by code (pass or fail, and \"at the bound\" when within 2 standard errors of it). The balance targets are design targets chosen for the game. They are checked on the same bot tables the parameters were tuned on, so they show the game is balanced for these bots, not anything about people.\n\nKnown limits. Bots are not humans. The game demonstrates mechanisms inside its own model; it does not estimate real-world magnitudes. Its summaries describe one game, not evidence about the player.",
     "source": "Source code",
     "noTracking": "No tracking and no accounts. Your settings and saved games stay in this browser.",
     "rooms": "Multiplayer rooms keep game data on Cloudflare for 24 hours after the last move, with no accounts and no tracking."
@@ -793,7 +730,7 @@
   },
   "tips": {
     "decide": "Tap a rule, then press Vote. You don't know your income yet.",
-    "results": "This is how much money everyone ended up with. Your score depends on your secret card.",
+    "results": "This is how much money everyone ended up with. Your score is your own money.",
     "chat": "Other players can say anything. They don't have to tell the truth.",
     "dismiss": "Got it"
   },
@@ -961,7 +898,6 @@
       "you": "You",
       "rank": "#{n}",
       "rankLabel": "Rank {n}",
-      "missionBar": "{name}: {value} of {goal}",
       "chat": "Chat ({n})",
       "menu": "Menu",
       "ranking": "Live ranking",
@@ -2192,11 +2128,6 @@
         },
         "unclear": {
           "yes": "Yes",
-          "no": "No"
-        },
-        "missionChanged": {
-          "yes": "Yes",
-          "bit": "A bit",
           "no": "No"
         }
       },

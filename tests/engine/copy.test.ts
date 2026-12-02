@@ -56,7 +56,8 @@ describe('second-person grammar when the human fills a name slot', () => {
         });
       }
     }
-    expect(n).toBeGreaterThan(0);
+    // V10 (D-231): the only bot lines that named the human were accusations about values cards, now removed.
+    expect(n).toBe(0);
   });
 
   it('interface text', () => {

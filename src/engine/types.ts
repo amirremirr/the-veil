@@ -60,6 +60,11 @@ export interface SetupConfig {
   humanName?: string;
   /** Absent means STUDY, so Study configs and states are byte-identical to before Play mode (D-93). */
   ruleset?: Ruleset;
+  /**
+   * V10 (D-231): a Study game without missions (no secret values card, no guesses, score = own money).
+   * Temporary marker while the golden fixture is re-recorded; see DECISIONS D-231.
+   */
+  studyV10?: true;
   /** Simulation only: every seat is a bot. */
   allBots?: boolean;
   /** Simulation only: override Monte Carlo sample count for speed. */

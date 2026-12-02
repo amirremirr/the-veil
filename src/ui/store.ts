@@ -206,7 +206,9 @@ export const useStore = create<Store>((set, get) => {
       const seed = config.seed?.trim() || randomSeed();
       // Solo play: one human seat with HUMAN_ID (multiplayer rooms pass several, see server/).
       const humans = [{ id: HUMAN_ID, name: config.humanName || 'You' }];
-      const g = settle(reduce(null as unknown as GameState, { type: 'START_RUN', config: { ...config, humans, seed } }));
+      // V10 (D-231): a new Study game has no missions.
+      const v10 = config.ruleset === 'PLAY' ? {} : { studyV10: true as const };
+      const g = settle(reduce(null as unknown as GameState, { type: 'START_RUN', config: { ...config, ...v10, humans, seed } }));
       // V6 (D-220): a new game offers its challenges again.
       clearPick();
       // F1 (D-166): the playtest log, only in playtest mode.

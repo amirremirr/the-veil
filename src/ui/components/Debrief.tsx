@@ -4,7 +4,7 @@ import type { ViewState } from '../../engine/types';
 import { useStore } from '../store';
 import { OnlineStatus, ReadyButton } from './Online';
 import { t } from '../i18n';
-import { cardName, coins } from '../labels';
+import { coins } from '../labels';
 import { levelRounds, nameOf } from '../game';
 import { Collapsible, FormCard, Page, Stamp } from './common';
 
@@ -28,11 +28,10 @@ export function DebriefShell({
   chart,
   archiveIds,
   extra,
-  cardBest,
   lessonNote,
 }: {
   v: ViewState;
-  /** "Your card's best choice was X. You chose Y." (D-43) */
+  /** V10 (D-231): no longer shown. It was "Your card's best choice was X" (D-43), a mission line. */
   cardBest?: { best: string; chose: string };
   predicted: ReactNode;
   compare?: CompareRow[];
@@ -95,12 +94,6 @@ export function DebriefShell({
             </section>
           )}
 
-          {cardBest && (
-            <p className="rounded-md border border-line bg-card px-3 py-2 text-sm leading-snug" data-card-best>
-              {t('debrief.cardBest', cardBest)} <span className="text-soft">{t('debrief.cardBestNote')}</span>
-            </p>
-          )}
-
           <section aria-label={t('debrief.scores')}>
             <h2 className="label mb-1">{t('debrief.scores')}</h2>
             <ol className="divide-y divide-line/60 rounded-md border border-line bg-card px-3 text-sm">
@@ -108,13 +101,11 @@ export function DebriefShell({
                 <li key={p.id} className={`flex items-baseline justify-between gap-2 py-1 ${p.id === v.viewer ? 'font-semibold' : ''}`}>
                   <span className="min-w-0 truncate">
                     {nameOf(v, p.id)}
-                    {v.revealAll && p.values && <span className="font-normal text-soft"> · {cardName(p.values)}</span>}
                   </span>
                   <span className="num">{coins(score(p.id))}</span>
                 </li>
               ))}
             </ol>
-            {!v.revealAll && <p className="mt-1 text-xs text-soft">{t('debrief.valuesHidden')}</p>}
           </section>
         </div>
 

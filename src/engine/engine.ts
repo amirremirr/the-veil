@@ -9,6 +9,7 @@ import {
   makeBotProfile,
   messageAllowed,
   playerOf,
+  studyNoMissions,
 } from './core';
 import { initRng, flavorIndex } from './rng';
 import { argmaxCard, updateFromDecisions, updateFromMessage } from './bots/beliefs';
@@ -122,6 +123,9 @@ export function createInitialState(config: SetupConfig): GameState {
   // V5 N1 (D-210): in Play there are no missions. The deck is still shuffled above (the same draws as before),
   // but each bot keeps its own fixed values trait and a human's values are their own bank.
   if (config.ruleset === 'PLAY') for (const p of players) p.values = p.isHuman ? 'EGOIST' : PLAY.BOT_TRAITS[p.id as keyof typeof PLAY.BOT_TRAITS];
+  // V10 (D-231): Study without missions. Bots keep their dealt card as a hidden personality; a human's values are
+  // their own money (used only by the timeout rule and the "best for your money" debrief lines).
+  else if (config.studyV10) for (const p of players) if (p.isHuman) p.values = 'EGOIST';
   s.players = players;
   for (const p of players) {
     s.scores[p.id] = { byLevel: [0, 0, 0, 0, 0], points: [0, 0, 0, 0, 0], guessBonus: 0 };
@@ -136,8 +140,8 @@ export function createInitialState(config: SetupConfig): GameState {
     s.play.honesty = drawHonesty(s, botRng(s));
   }
   const hasHuman = players.some((p) => p.isHuman);
-  // V5 N1: Play has no mission card to reveal, so a Play game starts at its first episode.
-  if (hasHuman && !s.play) {
+  // V5 N1: Play has no mission card to reveal, so a Play game starts at its first episode. V10: nor does Study.
+  if (hasHuman && !s.play && !config.studyV10) {
     s.phaseQueue = [{ kind: 'VALUES_REVEAL', round: 0 }];
     s.phaseIdx = 0;
     s.phase = s.phaseQueue[0];
@@ -247,10 +251,13 @@ export function levelPoints(scores: number[], level: LevelId): number[] {
 
 function awardLevelPoints(s: GameState): void {
   const L = s.levelIndex - 1;
-  const pts = levelPoints(
-    s.players.map((p) => s.scores[p.id].byLevel[L]),
-    s.levelIndex,
-  );
+  // V10 (D-231): without missions a level's points are the money earned in it (as in Play, the score is money).
+  const pts = studyNoMissions(s)
+    ? s.players.map((p) => s.scores[p.id].byLevel[L])
+    : levelPoints(
+        s.players.map((p) => s.scores[p.id].byLevel[L]),
+        s.levelIndex,
+      );
   s.players.forEach((p, i) => (s.scores[p.id].points[L] = pts[i]));
 }
 
@@ -299,7 +306,12 @@ function advance(s: GameState): void {
     }
     if (s.mode === 'FULL_RUN') {
       const hasHuman = s.players.some((p) => p.isHuman);
-      if (hasHuman) {
+      if (studyNoMissions(s)) {
+        // V10 (D-231): no card guesses; the run ends with its summary.
+        s.phaseQueue = [{ kind: 'RUN_DEBRIEF', round: 0 }, { kind: 'END', round: 0 }];
+        s.phaseIdx = 0;
+        enterPhase(s);
+      } else if (hasHuman) {
         s.phaseQueue = [{ kind: 'GUESS', round: 0 }, { kind: 'RUN_DEBRIEF', round: 0 }, { kind: 'END', round: 0 }];
         s.phaseIdx = 0;
         enterPhase(s);
@@ -518,6 +530,8 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
   const levelResults: ViewState['levelResults'] = {};
   for (const [k, r] of Object.entries(results)) levelResults[Number(k) as LevelId] = personalize(structuredClone(r), viewer);
   let guesses: ViewState['guesses'];
+  // V10 (D-231): without missions nobody's values card is shown, and the bots' beliefs about cards stay inside.
+  const noMissions = studyNoMissions(s);
   if ((s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && s.guesses) {
     guesses = { human: structuredClone(s.guesses.byHuman?.[viewer] ?? (human?.isHuman ? s.guesses.human : {})), bots: structuredClone(s.guesses.bots) };
   }
@@ -534,7 +548,7 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
         isHuman: p.isHuman,
         publicInfo: structuredClone(p.publicInfo),
         botKey: p.botProfile?.key,
-        values: mine || revealValues ? p.values : undefined,
+        values: !noMissions && (mine || revealValues) ? p.values : undefined,
         privateInfo: mine || revealPrivate ? structuredClone(p.privateInfo) : undefined,
       };
     }),
@@ -553,7 +567,7 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
     scores,
     reliability: revealPrivate ? structuredClone(s.reliability) : undefined,
     botBeliefs:
-      (s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && human
+      !noMissions && (s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && human
         ? Object.fromEntries(Object.entries(s.botBeliefs).map(([b, m]) => [b, structuredClone(m[viewer])]))
         : undefined,
     guesses,
