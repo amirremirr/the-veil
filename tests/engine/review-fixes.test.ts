@@ -32,7 +32,8 @@ describe('D-85: Level 2 shares describe the spread the rules tend to produce, no
   });
 
   it('the label says what is computed, and the note says talent is not chosen and the actual spread can differ', () => {
-    expect(en.debrief.l2.variance).toBe('Of the income spread these rules tend to produce, about {te}% comes from talent and work and {lu}% from luck.');
+    // V10: plain English, same meaning (the spread the rules tend to produce).
+    expect(en.debrief.l2.variance).toBe('These rules tend to make incomes spread out. About {te}% of that spread comes from talent and work, and {lu}% from luck.');
     expect(en.debrief.l2.varianceNote).toMatch(/not chosen/);
     expect(en.debrief.l2.varianceNote).toMatch(/actual spread can differ/);
   });

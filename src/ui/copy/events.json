@@ -8,7 +8,7 @@
     "A storm took your roof. The Ministry has opened a ticket. You are number 9,000.",
     "A hospital stay. The bill arrived before you did.",
     "Your knee made a strange noise. A doctor confirmed the noise, for a fee.",
-    "A flood reached the second floor. The flood office was on the first floor.",
+    "A flood reached the second level of the building. The flood office was on the first level.",
     "A family member got sick, and you had to stop working to help.",
     "Your teeth need expensive repairs. All of them. At once.",
     "A kitchen fire. The smoke alarm would like you to know that it tried.",
@@ -54,7 +54,7 @@
     ],
     "l2.lucky": [
       "{name} earns a fortune and thanks hard work. Luck was not thanked.",
-      "LUCKIEST PLAYER THANKS THEIR HUSTLE. Their luck says nothing.",
+      "LUCKIEST PLAYER THANKS THEIR HARD WORK. Their luck says nothing.",
       "{name} tops the income list. Luck was 'just a small part,' says {name}.",
       "{name} gets rich. The Ministry is checking whether the dice worked hard too."
     ],
@@ -119,10 +119,10 @@
       "SHAPES HIDDEN. HireBot asks if it can at least see colors. It cannot."
     ],
     "l4.policy_C": [
-      "QUOTA ROUND. HireBot hires as it is told. It learns nothing, as it is told.",
-      "THE QUOTA WORKS. Squares get good jobs. But fewer people bother to train.",
-      "QUOTA FILLED. HireBot fills in a form saying it disagrees.",
-      "QUOTA IN PLACE. Squares get jobs either way, so training matters less."
+      "FIXED SHARE ROUND. HireBot hires as it is told. It learns nothing, as it is told.",
+      "THE FIXED SHARE WORKS. Squares get good jobs. But fewer people bother to train.",
+      "FIXED SHARE FILLED. HireBot fills in a form saying it disagrees.",
+      "FIXED SHARE IN PLACE. Squares get jobs either way, so training matters less."
     ],
     "l4.policy_D": [
       "CHEAPER CHILDCARE. The office printer no longer has to babysit.",
@@ -156,7 +156,7 @@
     ],
     "l2.lucky.you": [
       "YOU EARN A FORTUNE and thank hard work. Luck was not thanked.",
-      "LUCKIEST PLAYER THANKS THEIR HUSTLE. It was you. Your luck says nothing.",
+      "LUCKIEST PLAYER THANKS THEIR HARD WORK. It was you. Your luck says nothing.",
       "YOU TOP THE INCOME LIST. Luck was 'just a small part,' you say.",
       "YOU GET RICH. The Ministry is checking whether the dice worked hard too."
     ]

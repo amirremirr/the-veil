@@ -100,7 +100,8 @@ function save(data: Saved): void {
 }
 
 export function randomSeed(): string {
-  const words = ['ledger', 'stamp', 'form', 'veil', 'quota', 'floor', 'median', 'lemon', 'binder', 'memo', 'audit', 'decree'];
+  // V10: plain words only (no ledger, quota, floor or median: they are on the banned list for player text).
+  const words = ['coin', 'stamp', 'form', 'veil', 'vote', 'river', 'apple', 'lemon', 'binder', 'memo', 'table', 'garden'];
   const pick = () => words[Math.floor(Math.random() * words.length)];
   return `${pick()}-${pick()}-${Math.floor(Math.random() * 9000 + 1000)}`;
 }
