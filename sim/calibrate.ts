@@ -8,6 +8,7 @@ import { METRIC_SCALE } from '../src/engine/params';
 import { standalone } from '../src/engine/rng';
 import { currentRules } from '../src/engine/version';
 import { VALUES_CARDS, type ValuesCard } from '../src/engine/types';
+import { valuesMetric } from '../src/engine/scoring';
 
 const games = Number(process.argv[2] ?? '2000');
 const samples = Number(process.argv[3] ?? '60');
@@ -21,11 +22,13 @@ for (let g = 0; g < games; g++) {
   const s = createInitialState({ mode: 'FULL_RUN', nPlayers: 4, difficulty: 'NORMAL', seed: `cal-${g}`, allBots: true, botSamples: samples, skipCounterfactual: true });
   while (s.phase.kind !== 'END') step(s, { type: 'ADVANCE' });
   const sums = Object.fromEntries(VALUES_CARDS.map((c) => [c, [0, 0]])) as unknown as Sums;
+  // V10 (D-231): the record's M is now own money, so the metric the bots value is computed here.
   for (const r of s.history)
-    for (const p of s.players) {
+    s.players.forEach((p, i) => {
+      const W = s.players.map((q) => r.W[q.id]);
       sums[p.values][0] += r.W[p.id];
-      sums[p.values][1] += r.M[p.id];
-    }
+      sums[p.values][1] += valuesMetric(p.values, W, i, s.players.map((q) => r.effortShares[q.id]));
+    });
   perGame.push(sums);
   if ((g + 1) % Math.max(1, Math.floor(games / 10)) === 0) process.stderr.write(`  ${g + 1}/${games} games (${((Date.now() - t0) / 1000).toFixed(1)}s)\n`);
 }

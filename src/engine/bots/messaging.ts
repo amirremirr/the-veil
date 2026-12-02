@@ -1,6 +1,6 @@
 // Bot TALK behavior (Section 6.4).
 import { BOT, TALK } from '../params';
-import { botParams, botRng, ids } from '../core';
+import { botParams, botRng, ids, studyNoMissions } from '../core';
 import type { GameState, Phase, PlayerId, StructuredMessage, ValuesCard } from '../types';
 import type { LevelDefinition } from '../levels/types';
 
@@ -47,6 +47,8 @@ export function botMessages(s: GameState, def: LevelDefinition, phase: Phase, bo
         msg = { type: 'CLAIM_VALUES', card: honest ? me.values : falseCard(me.values) };
       }
     }
+    // V10 (D-231): without missions a bot says nothing about values cards. The random draws above are unchanged.
+    if (studyNoMissions(s) && (msg.type === 'CLAIM_VALUES' || msg.type === 'ACCUSE')) continue;
     if (out.some((m) => sameMsg(m, msg!))) msg = { type: 'FLAVOR' };
     out.push(msg);
   }

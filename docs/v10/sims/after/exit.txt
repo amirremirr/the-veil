@@ -1,0 +1,19 @@
+ep5 2 EASY exit 0
+ep5 2 NORMAL exit 0
+ep5 2 HARD exit 0
+ep5 3 EASY exit 0
+ep5 3 NORMAL exit 0
+ep5 3 HARD exit 0
+ep5 4 EASY exit 0
+ep5 4 NORMAL exit 0
+ep5 4 HARD exit 0
+study 2 EASY exit 1
+study 2 NORMAL exit 1
+study 2 HARD exit 1
+study 3 EASY exit 1
+study 3 NORMAL exit 0
+study 3 HARD exit 1
+study 4 EASY exit 1
+study 4 NORMAL exit 1
+study 4 HARD exit 1
+DONE

@@ -15,7 +15,7 @@ import { nameOf, shortName } from '../game';
 import { Chips, Details, StagedReveal, peakMark, spotlightSteps } from './Peak';
 import { Coach } from './Coach';
 import { verbOn } from './logic';
-import { AutoButton, BigButton, Bubble, Face, Stage } from './OnAir';
+import { AutoButton, BigButton, Face, Stage } from './OnAir';
 import { GiftBar, Tile, giftLines } from './Episode3';
 import { timesWord } from './logic';
 
@@ -259,7 +259,7 @@ export function CardsReveal2({ v }: { v: ViewState }) {
       <p className="h-show mt-2 text-lead leading-tight">{peak}</p>
       {unlucky && <p className="mt-1 text-small font-semibold">{t('play.l2.peak.unlucky', { name: shortName(v, unlucky.id) })}</p>}
       <div className="mt-2">
-        <Bubble who="Dash" host mood="excited" text={t('play.l2.peak.host')} />
+        
       </div>
     </>,
   );

@@ -12,16 +12,17 @@ import { nameOf, shortName, useView } from '../game';
 import { useMotionOff } from '../components/common';
 import { LockedInPanel, useOnline, useWaiting } from '../components/Online';
 import { screenDecisionPhase } from '../../shared/flow';
-import { AutoButton, BannerContext, BigButton, Bubble, Stage, useStagePanel } from './OnAir';
+import { AutoButton, BannerContext, BigButton, Stage, useStagePanel } from './OnAir';
 import type { CastCue } from './Cast';
 import { ChoicesDid } from './Choices';
 import { HowItWorks } from './HowItWorks';
 import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
-import { eventText, hostLine, pick, timesWord, verbOn } from './logic';
+import { eventText, timesWord, verbOn } from './logic';
 import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, VoteScreen1, summary1 } from './Episode1';
 import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
-import { AmendReveal, AmendScreen, ClaimScreen5, FairScreen, Finale, IncomesScreen, LobbyScreen, VeilScreen, WholeBankBeat, summary5 } from './Episode5';
+import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, rules as rules5, summary5, type L5View } from './Episode5';
+import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
 import { PlaytestPanel } from './Playtest';
 import { onScreen, onTap, playtestOn } from '../playtest';
@@ -50,7 +51,6 @@ function EpisodeIntro({ v }: { v: ViewState }) {
     <Stage v={v} footer={<BigButton onClick={() => act()}>{t('play.intro.go')}</BigButton>}>
       {/* UI V4 (V2): "How this episode works", the episode's one rules card. */}
       <HowItWorks v={v} />
-      <Bubble who="Dash" host mood="excited" text={hostLine('welcome', (pick({ ...v, levelIndex: 1, round: 0 }, 'welcome', 6) + v.levelIndex) % 6)} />
     </Stage>
   );
 }
@@ -66,7 +66,6 @@ function EventBeat({ v, next }: { v: ViewState; next: () => void }) {
         <h1 className="h-show mt-1 text-hero leading-tight text-spot">{txt.name}</h1>
         <p className="mt-3 text-body font-semibold">{txt.effect}</p>
         <p className="mt-2 text-small italic text-soft">{txt.text}</p>
-        <Bubble who="Dash" host mood="excited" text={hostLine('eventIntro', pick(v, 'eventIntro', 6), { event: txt.name })} />
       </div>
     </Stage>
   );
@@ -195,34 +194,24 @@ function DecisionFlow2({ v }: { v: ViewState }) {
   return wrap(<EffortScreen v={v} />);
 }
 
-/** Episode 5's beats and decision screens (D-154). */
+/**
+ * Episode 5's decision screens (D-154). V10 (D-233): no beats before them, no event screen, no unpaid questions, no
+ * claim screen: the tax vote, the proposal (with an optional payment), and one vote on every change.
+ */
 function DecisionFlow5({ v }: { v: ViewState }) {
   const online = useOnline();
   const { done } = useWaiting(v);
   const stepId = v.phase.step ?? '';
-  const ev = v.play!.event;
-  let evBanner = false;
-  const beats: Array<'cards'> = [];
-  if (stepId === 'VEIL') beats.push('cards');
-  if (stepId === 'VEIL' && ev && ev.id !== 'QUIET' && ev.level === v.levelIndex) evBanner = true;
-  const [k, setK] = useState(0);
-  const wrap = (x: JSX.Element) =>
-    stepId === 'FAIR_2' && v.mode === 'LIFE' ? <BannerContext.Provider value={<RulesLine v={v} />}>{x}</BannerContext.Provider> : x;
-  const next = () => setK((x) => x + 1);
-  if (k < beats.length) return <Finale v={v} next={next} />;
-  // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
-  if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
         <LockedInPanel v={v} />
       </Stage>
     );
-  if (stepId === 'VEIL') return wrap(<VeilScreen v={v} />);
-  if (stepId.startsWith('FAIR')) return wrap(<FairScreen key={stepId} v={v} />);
-  if (stepId === 'LOBBY') return wrap(<LobbyScreen v={v} />);
-  if (stepId === 'CLAIM') return wrap(<ClaimScreen5 v={v} />);
-  return wrap(<AmendScreen key={stepId} v={v} />);
+  if (stepId === 'VEIL') return <VeilScreen v={v} />;
+  if (stepId === 'FAIR_2') return <ProposeScreen v={v} />;
+  if (stepId === 'VOTES') return <VotesScreen v={v} />;
+  return null;
 }
 
 /** V5 (D-214): the Second Chance, one screen before Episode 4: whoever is last on score gets the coins. No decision. */
@@ -318,13 +307,6 @@ function Extra2({ v }: { v: ViewState }) {
 function Extra4({ v, lv }: { v: ViewState; lv: L4View }) {
   if (!lv.policyVotes || v.round !== (lv.policyAfter ?? PLAY.L4.BASELINE_ROUNDS) + 1) return null;
   return <p className="text-small font-semibold text-spot" data-carry-extra>{t('play.carry.policy', { rule: t(`levels.4.policies.${lv.policy}.name`) })}</p>;
-}
-
-/** V5 N3: Episode 5's incomes screen folded into the next question, in a life: the rules the table wrote. */
-function RulesLine({ v }: { v: ViewState }) {
-  const lv = v.levelView as { adopted?: { t: number; F: number } };
-  if (!lv.adopted) return null;
-  return <p className="mb-2 rounded-2xl bg-card px-3 py-2 text-small font-semibold" data-carry>{t('play.carry.rules', { t: pct(lv.adopted.t), F: coins(lv.adopted.F) })}</p>;
 }
 
 /** V5 N3: Episode 2's incomes screen folded into the prize vote: your income this round, in one line. */
@@ -479,11 +461,7 @@ function EpisodeSummary({ v }: { v: ViewState }) {
   const rk = pl.finalScores ? 1 + v.players.filter((p) => (pl.finalScores![p.id] ?? 0) > (pl.finalScores![v.viewer] ?? 0) + 1e-9).length : pl.ranks?.[v.viewer] ?? 1;
   const hh = helpedHurt(v);
   void readText;
-  return (
-    <Stage
-      v={v}
-      cast={false}
-      footer={
+  const footer =
         v.mode === 'LIFE' && v.phase.kind === 'LEVEL_DEBRIEF' ? (
           <BigButton onClick={() => act()}>{v.levelIndex < 5 ? t('play.life.next', { n: v.levelIndex + 1 }) : t('play.life.receipts')}</BigButton>
         ) : (
@@ -497,9 +475,34 @@ function EpisodeSummary({ v }: { v: ViewState }) {
               <BigButton onClick={menu}>{t('play.summary.menu')}</BigButton>
             </div>
           </div>
-        )
-      }
-    >
+        );
+  // V10 (D-233): the finale's one result screen: the ballots land, then the final rules, your score and your place.
+  if (v.levelIndex === 5) {
+    const b = ballots5(v);
+    const lv5v = v.levelView as L5View;
+    const final = (
+      <div data-ranking>
+        <p className="h-show text-lead leading-tight" data-final-rules>{lv5v.current ? t('play.l5.peak.final', { rules: rules5(lv5v.current) }) : ''}</p>
+        {b.stamps[0] && <p className="mt-1 text-small font-semibold">{b.stamps[0]}</p>}
+        <div className="mt-2">
+          <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
+        </div>
+        <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
+        <Details>
+          <BallotDetails v={v} stamps={b.stamps} />
+          <dl className="mt-2 space-y-2" data-summary>
+            {hh && row(t('play.summary.helpedLabel'), hh)}
+            {row(t('play.summary.lieLabel'), lieText)}
+            {row(t('play.summary.nearMiss'), nm ? nearMissText(v, nm) : t('play.summary.nearMissNone'))}
+          </dl>
+        </Details>
+        {playtestOn() && <PlaytestPanel v={v} />}
+      </div>
+    );
+    return <StagedReveal v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={b.steps} final={{ cue: b.finalCue, body: final }} onDone={() => undefined} finalFooter={footer} data="result" />;
+  }
+  return (
+    <Stage v={v} cast={false} footer={footer}>
       <div className="my-auto" data-ranking>
         <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
         <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
@@ -549,9 +552,10 @@ export function PlayGameScreen() {
     if (k === 'DECIDE') return <DecisionFlow5 key={`${v.levelIndex}-${v.phaseIdx}`} v={v} />;
     // V5 N3: in a life the incomes are the banks (on the podiums), so the rules the table wrote become one line on
     // the next screen.
-    if (k === 'REVEAL' && v.phase.step === 'INCOMES') return v.mode === 'LIFE' && !online ? <AutoAct v={v} value={undefined} /> : <IncomesScreen v={v} />;
-    if (k === 'REVEAL' && v.phase.step === 'AMENDMENTS') return <AmendReveal v={v} />;
-    if (k === 'REVEAL' && v.phase.step === 'WHOLE_BANK') return <WholeBankBeat v={v} />;
+    // V10 (D-233): everyone's bank is one screen in both modes; the ballots and the whole-bank rule are the first
+    // beats of the one result screen (the episode summary), so their own engine screens act at once.
+    if (k === 'REVEAL' && v.phase.step === 'INCOMES') return <IncomesScreen v={v} />;
+    if (k === 'REVEAL' && (v.phase.step === 'AMENDMENTS' || v.phase.step === 'WHOLE_BANK')) return <AutoAct key={v.phaseIdx} v={v} value={undefined} />;
     return null;
   }
   if (v.levelIndex === 2) {

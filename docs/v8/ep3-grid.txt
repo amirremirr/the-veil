@@ -1,0 +1,141 @@
+=== base seats 2 NORMAL games 2000
+  FAIL (6.5 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.5017 ± 0.0772 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3165 ± 0.0120 (target >= 0.15); 1624 of 2000 games open; insurer's price be
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 2000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.1978 ± 0.0192 (target >= 0); 691 of 2000 games; screeni
+  FAIL (18.7 SE)                         F-f some contestant goes into debt: 0.1450 ± 0.0083 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== base seats 3 NORMAL games 2000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 4.6952 ± 0.2120 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.4219 ± 0.0099 (target >= 0.15); 1833 of 2000 games open; insurer's price be
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 195 bars in 2000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.5077 ± 0.0208 (target >= 0); 701 of 2000 games; screeni
+  FAIL (8.7 SE)                          F-f some contestant goes into debt: 0.2205 ± 0.0091 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== base seats 2 EASY games 1000
+  FAIL (4.1 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.5426 ± 0.1106 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2570 ± 0.0186 (target >= 0.15); 849 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.2288 ± 0.0261 (target >= 0); 470 of 1000 games; screeni
+  FAIL (15.7 SE)                         F-f some contestant goes into debt: 0.1300 ± 0.0108 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== base seats 3 EASY games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 2.9977 ± 0.1434 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3266 ± 0.0166 (target >= 0.15); 898 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 147 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.4169 ± 0.0243 (target >= 0); 534 of 1000 games; screeni
+  FAIL (7.5 SE)                          F-f some contestant goes into debt: 0.2040 ± 0.0128 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== base seats 2 HARD games 1000
+  FAIL (3.7 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.5457 ± 0.1237 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3576 ± 0.0143 (target >= 0.15); 802 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.1676 ± 0.0260 (target >= 0); 282 of 1000 games; screeni
+  FAIL (13.2 SE)                         F-f some contestant goes into debt: 0.1580 ± 0.0107 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== base seats 3 HARD games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 6.1714 ± 0.4453 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.4382 ± 0.0125 (target >= 0.15); 906 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 0.9496 ± 0.0221 (target >= 0.6); 119 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.5327 ± 0.0284 (target >= 0); 259 of 1000 games; screeni
+  FAIL (3.6 SE)                          F-f some contestant goes into debt: 0.2490 ± 0.0140 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+### Episode 3 debt, 2 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {}
+- F-f, some contestant ends a round in debt: 17.3% ± 1.2
+- contestants who ever go into debt: 9.3% of seats; first debt by round: {"2":100,"3":77,"4":9}
+- cause of a contestant's first debt (share of 186): hit, uninsured: did not buy cover 97.3%; hit, half covered by the mandate 2.7%
+- voluntary rounds (2 to 4): covered 48.2% of contestant-rounds; hit 16.7%; uninsured hits 7.2%; contestants ever barred 0.0%
+### Episode 3 debt, 3 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {}
+- F-f, some contestant ends a round in debt: 22.8% ± 1.3
+- contestants who ever go into debt: 8.8% of seats; first debt by round: {"2":147,"3":106,"4":11}
+- cause of a contestant's first debt (share of 264): hit, uninsured: did not buy cover 86.0%; hit, uninsured: barred 12.1%; hit, half covered by the mandate 1.9%
+- voluntary rounds (2 to 4): covered 44.8% of contestant-rounds; hit 17.9%; uninsured hits 7.0%; contestants ever barred 2.7%
+DONE
+=== a220 seats 2 NORMAL games 2000
+  FAIL (10.9 SE)                         E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.3608 ± 0.0588 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2112 ± 0.0092 (target >= 0.15); 1821 of 2000 games open; insurer's price be
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 2000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.2939 ± 0.0137 (target >= 0); 1241 of 2000 games; screen
+  FAIL (0.0 SE)                          F-f some contestant goes into debt: 0.2995 ± 0.0110 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== a220 seats 3 NORMAL games 2000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 2.6304 ± 0.0848 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2347 ± 0.0100 (target >= 0.15); 1852 of 2000 games open; insurer's price be
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 519 bars in 2000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.3632 ± 0.0103 (target >= 0); 1571 of 2000 games; screen
+  PASS                                   F-f some contestant goes into debt: 0.3810 ± 0.0107 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== a220 seats 2 EASY games 1000
+  FAIL (5.9 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.4643 ± 0.0914 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.1856 ± 0.0144 (target >= 0.15); 925 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.2812 ± 0.0200 (target >= 0); 694 of 1000 games; screeni
+  FAIL (3.0 SE)                          F-f some contestant goes into debt: 0.2590 ± 0.0139 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== a220 seats 3 EASY games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 2.1716 ± 0.0851 (target >= 2)
+  PASS, at the bound (1.6 SE)            E3b mean round-3 price over round 2, open markets: 0.1764 ± 0.0161 (target >= 0.15); 910 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 302 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.3317 ± 0.0173 (target >= 0); 807 of 1000 games; screeni
+  PASS                                   F-f some contestant goes into debt: 0.3440 ± 0.0152 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== a220 seats 2 HARD games 1000
+  FAIL (6.2 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.4313 ± 0.0912 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2188 ± 0.0110 (target >= 0.15); 915 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.3105 ± 0.0185 (target >= 0); 598 of 1000 games; screeni
+  PASS, at the bound (1.8 SE)            F-f some contestant goes into debt: 0.3270 ± 0.0149 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== a220 seats 3 HARD games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 2.9705 ± 0.1280 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2538 ± 0.0129 (target >= 0.15); 913 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 0.9672 ± 0.0119 (target >= 0.6); 274 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.3576 ± 0.0132 (target >= 0); 748 of 1000 games; screeni
+  PASS                                   F-f some contestant goes into debt: 0.4310 ± 0.0152 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+### Episode 3 debt, 2 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {"L3":{"ROUNDS":4,"VOLUNTARY_ROUNDS":3,"LOSS":220,"GYM_COST":6}}
+- F-f, some contestant ends a round in debt: 30.1% ± 1.5
+- contestants who ever go into debt: 20.7% of seats; first debt by round: {"2":239,"3":111,"4":64}
+- cause of a contestant's first debt (share of 414): no hit (prices, gym and living cost) 36.7%; hit, uninsured: did not buy cover 32.9%; hit while covered 23.7%; hit, half covered by the mandate 6.8%
+- voluntary rounds (2 to 4): covered 64.7% of contestant-rounds; hit 18.1%; uninsured hits 4.4%; contestants ever barred 0.0%
+### Episode 3 debt, 3 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {"L3":{"ROUNDS":4,"VOLUNTARY_ROUNDS":3,"LOSS":220,"GYM_COST":6}}
+- F-f, some contestant ends a round in debt: 41.3% ± 1.6
+- contestants who ever go into debt: 16.8% of seats; first debt by round: {"2":161,"3":235,"4":107}
+- cause of a contestant's first debt (share of 503): hit, uninsured: did not buy cover 41.4%; hit, uninsured: barred 22.9%; no hit (prices, gym and living cost) 15.1%; hit while covered 11.5%; hit, half covered by the mandate 9.1%
+- voluntary rounds (2 to 4): covered 60.0% of contestant-rounds; hit 19.5%; uninsured hits 4.8%; contestants ever barred 8.0%
+DONE
+=== b130 seats 2 NORMAL games 2000
+  FAIL (4.9 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.5837 ± 0.0857 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3472 ± 0.0120 (target >= 0.15); 1572 of 2000 games open; insurer's price be
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 2000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.1705 ± 0.0203 (target >= 0); 564 of 2000 games; screeni
+  FAIL (14.1 SE)                         F-f some contestant goes into debt: 0.1755 ± 0.0088 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== b130 seats 3 NORMAL games 2000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 5.1866 ± 0.2459 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.4325 ± 0.0102 (target >= 0.15); 1794 of 2000 games open; insurer's price be
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 357 bars in 2000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.5047 ± 0.0236 (target >= 0); 530 of 2000 games; screeni
+  FAIL (0.6 SE)                          F-f some contestant goes into debt: 0.2935 ± 0.0105 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== b130 seats 2 EASY games 1000
+  FAIL (3.3 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.5973 ± 0.1211 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.2841 ± 0.0185 (target >= 0.15); 828 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.2250 ± 0.0279 (target >= 0); 415 of 1000 games; screeni
+  FAIL (11.8 SE)                         F-f some contestant goes into debt: 0.1590 ± 0.0119 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== b130 seats 3 EASY games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 3.4259 ± 0.1863 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3430 ± 0.0167 (target >= 0.15); 875 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 1.0000 ± 0.0000 (target >= 0.6); 214 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.4467 ± 0.0272 (target >= 0); 454 of 1000 games; screeni
+  FAIL (1.9 SE)                          F-f some contestant goes into debt: 0.2730 ± 0.0141 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== b130 seats 2 HARD games 1000
+  FAIL (2.7 SE)                          E3a round-2 High-risk / Low-risk applicants (first voluntary round): 1.6344 ± 0.1364 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.3867 ± 0.0144 (target >= 0.15); 777 of 1000 games open; insurer's price bef
+  N/A                                    E3c share of bars that hit a high-risk contestant: n/a ± 0.0000 (target >= 0.6); 0 bars in 1000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.1162 ± 0.0248 (target >= 0); 227 of 1000 games; screeni
+  FAIL (9.2 SE)                          F-f some contestant goes into debt: 0.1880 ± 0.0121 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+=== b130 seats 3 HARD games 1000
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 6.2929 ± 0.4686 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.4414 ± 0.0127 (target >= 0.15); 878 of 1000 games open; insurer's price bef
+  PASS                                   E3c share of bars that hit a high-risk contestant: 0.9842 ± 0.0096 (target >= 0.6); 190 bars in 1000 games; the bar screens some
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.5286 ± 0.0354 (target >= 0); 195 of 1000 games; screeni
+  PASS, at the bound (1.2 SE)            F-f some contestant goes into debt: 0.3180 ± 0.0153 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+### Episode 3 debt, 2 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {"L3":{"ROUNDS":4,"VOLUNTARY_ROUNDS":3,"LOSS":140,"GYM_COST":6,"LOADING":1.3}}
+- F-f, some contestant ends a round in debt: 20.2% ± 1.3
+- contestants who ever go into debt: 10.8% of seats; first debt by round: {"2":103,"3":99,"4":14}
+- cause of a contestant's first debt (share of 216): hit, uninsured: did not buy cover 96.3%; hit, half covered by the mandate 3.7%
+- voluntary rounds (2 to 4): covered 40.1% of contestant-rounds; hit 16.4%; uninsured hits 8.1%; contestants ever barred 0.0%
+### Episode 3 debt, 3 seats, NORMAL, 1000 games; rules 583fc014cb82eb51; overrides {"L3":{"ROUNDS":4,"VOLUNTARY_ROUNDS":3,"LOSS":140,"GYM_COST":6,"LOADING":1.3}}
+- F-f, some contestant ends a round in debt: 29.4% ± 1.4
+- contestants who ever go into debt: 11.3% of seats; first debt by round: {"2":185,"3":148,"4":7}
+- cause of a contestant's first debt (share of 340): hit, uninsured: did not buy cover 78.5%; hit, uninsured: barred 21.2%; hit, half covered by the mandate 0.3%
+- voluntary rounds (2 to 4): covered 37.6% of contestant-rounds; hit 17.5%; uninsured hits 8.2%; contestants ever barred 6.4%
+DONE

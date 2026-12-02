@@ -67,7 +67,7 @@ async function playThrough(page: Page, o: { gift?: boolean; noPoll?: boolean } =
       if (await page.locator('[data-price]').count()) seen.prices++;
       if (await page.locator('[data-mycards]').count()) {
         seen.mycards++;
-        await expect(page.getByText('Nobody knows how many players are high risk or Worriers. Not even the host.')).toBeVisible();
+        await expect(page.getByText('Nobody knows how many players are high risk or Worriers.')).toBeVisible();
       }
       await page.locator('[data-beat-next]').click();
     } else if (await page.getByRole('button', { name: 'Say it' }).count()) {
@@ -119,12 +119,12 @@ test('plays Episode 3 from the title to the episode summary', async ({ page }) =
   await expect(page.getByText('Same code, same game. Use it to play the exact game a friend played.')).toBeVisible();
   await page.getByLabel('Challenge code (optional)').fill('e2e-play');
   await page.getByLabel('Your stage name').fill('Ana');
-  await page.getByRole('button', { name: 'Go live' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   // V5 N1: no mission card; the game opens on the episode's "How this episode works" card.
   await expect(page.getByText('Your secret mission')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Bad Luck Season' })).toBeVisible();
   await fits(page);
-  await page.getByRole('button', { name: 'Roll the cameras' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   // D-146: your chosen name, not "You", on your ringed podium (UI V3: the podiums replaced the top bar's row).
   await expect(page.locator('[data-cast-stage]').getByText('Ana', { exact: true })).toBeVisible();
   await expect(page.locator('[data-cast-stage]').getByText('You', { exact: true })).toHaveCount(0);
@@ -143,7 +143,7 @@ test('plays Episode 3 from the title to the episode summary', async ({ page }) =
   expect(await page.locator('[role="dialog"]').count()).toBe(0);
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByText('What was really going on?').click();
-  await expect(page.getByText("That's adverse selection.", { exact: false })).toBeVisible();
+  await expect(page.getByText('Economists call this adverse selection', { exact: false })).toBeVisible();
 });
 
 test('two seats on Hard: the setup line, two contestants, no audience poll on any screen (D-141, D-145)', async ({ page }) => {
@@ -158,8 +158,8 @@ test('two seats on Hard: the setup line, two contestants, no audience poll on an
   await expect(page.getByText('No audience poll. Bots lie more.')).toBeVisible();
   await page.locator('[data-seats="2"]').click();
   await page.getByLabel('Challenge code (optional)').fill('e2e-hard');
-  await page.getByRole('button', { name: 'Go live' }).click();
-  await page.getByRole('button', { name: 'Roll the cameras' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('[data-podium]')).toHaveCount(2);
   // A blank name shows "You".
   await expect(page.locator('[data-cast-stage]').getByText('You', { exact: true })).toBeVisible();
@@ -168,7 +168,7 @@ test('two seats on Hard: the setup line, two contestants, no audience poll on an
   await expect(page.locator('[data-summary]')).toBeVisible();
 });
 
-test('the opening card: shown on the first visit, Skip goes to Pick your show, the menus reopen it (D-139, UI V3 U3)', async ({ page }) => {
+test('the opening card: shown on the first visit, Skip goes to Choose a game, the menus reopen it (D-139, UI V3 U3)', async ({ page }) => {
   await page.getByRole('button', { name: 'Start a new life' }).click();
   await page.getByRole('button', { name: /Quick and fun/ }).click();
   await expect(page.getByRole('heading', { name: 'A game show about fair play' })).toBeVisible();
@@ -178,20 +178,20 @@ test('the opening card: shown on the first visit, Skip goes to Pick your show, t
   expect(card.sh).toBeLessThanOrEqual(card.ih);
   await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Skip' }).click();
-  await expect(page.getByRole('heading', { name: 'Pick your show' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a game' })).toBeVisible();
   // Seen once: going back and in again shows no card.
   await page.reload();
   await page.waitForFunction(() => '__veil' in window);
   await page.evaluate(() => (window as unknown as { __veil: { getState(): { go(s: string): void } } }).__veil.getState().go('playMode'));
-  await expect(page.getByRole('heading', { name: 'Pick your show' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a game' })).toBeVisible();
   await expect(page.locator('[data-opening]')).toHaveCount(0);
   // "What is this game?" reopens it, here and from the in-game menu.
   await page.getByRole('button', { name: 'What is this game?' }).click();
   await expect(page.getByRole('heading', { name: 'A game show about fair play' })).toBeVisible();
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: /Bad Luck Season/ }).click();
-  await page.getByRole('button', { name: 'Go live' }).click();
-  await page.getByRole('button', { name: 'Roll the cameras' }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('button', { name: 'What is this game?' }).click();
   await expect(page.getByRole('heading', { name: 'A game show about fair play' })).toBeVisible();

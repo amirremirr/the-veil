@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { LevelId, ValuesCard, ViewState } from '../../engine/types';
-import { VALUES_CARDS } from '../../engine/types';
+import type { LevelId, ViewState } from '../../engine/types';
 import type { L2Debrief } from '../../engine/levels/level2';
 import type { L5Debrief } from '../../engine/levels/level5';
 import { gameRecord } from '../../engine/version';
 import { useStore } from '../store';
 import { t } from '../i18n';
-import { cardName, cardTitle, coins, pct } from '../labels';
+import { coins, pct } from '../labels';
 import { currentRecord, headlineText, nameOf, useView } from '../game';
-import { Collapsible, FlipCard, FormCard, Page, Stamp, useMotionOff } from '../components/common';
+import { Collapsible, FormCard, Page, Stamp, useMotionOff } from '../components/common';
 import { ChatFeed, ChatStrip, ContinueBar, MessageComposer, PlayerStrip, PrimaryBar, ResultsContext, Sheet, SummaryBlock, TopBar } from '../components/TableParts';
 import { isBannerReveal, screenDecisionPhase } from '../../shared/flow';
 import type { Phase } from '../../engine/types';
@@ -22,55 +21,6 @@ import { LockedInPanel, ReadyButton, useOnline, useWaiting } from '../components
 import { PlayGameScreen } from '../play/PlayGame';
 
 const UI: Record<LevelId, LevelUI> = { 1: L1UI, 2: L2UI, 3: L3UI, 4: L4UI, 5: L5UI };
-
-function ValuesCardFace({ card }: { card: ValuesCard }) {
-  return (
-    <div className="flex h-full flex-col justify-between rounded-lg border-4 border-double border-ink bg-card p-5">
-      <div className="label">{t('values.formTitle')}</div>
-      <div>
-        <div className="h-display text-4xl">{cardName(card)}</div>
-        <div className="mt-1 text-lg italic">“{cardTitle(card)}”</div>
-      </div>
-      <Stamp rotate={-8}>{t('stamps.APPROVED')}</Stamp>
-    </div>
-  );
-}
-
-function ValuesReveal({ v }: { v: ViewState }) {
-  const me = v.players.find((p) => p.id === v.viewer)!;
-  const [flipped, setFlipped] = useState(false);
-  const off = useMotionOff();
-  useEffect(() => {
-    const id = setTimeout(() => setFlipped(true), off ? 0 : 500);
-    return () => clearTimeout(id);
-  }, [off]);
-  return (
-    <Page narrow>
-      <FlipCard
-        className="mx-auto h-72 max-w-sm"
-        flipped={flipped}
-        back={
-          <div className="flex h-full items-center justify-center rounded-lg border-4 border-double border-ink bg-ink text-paper">
-            <span className="h-display text-3xl">{t('app.title')}</span>
-          </div>
-        }
-        front={<ValuesCardFace card={me.values!} />}
-      />
-      <div className="mt-6 space-y-3 text-sm leading-relaxed" aria-live="polite">
-        {flipped && (
-          <>
-            <p className="font-semibold">{t(`values.${me.values}.blurb`)}</p>
-            <p>{t('values.scoring')}</p>
-            <p>{t(`values.${me.values}.metric`)}</p>
-            <p className="rounded-md border-2 border-stamp p-3 text-stamp">{t('values.private')}</p>
-            <p className="text-soft">{t('values.deck')}</p>
-          </>
-        )}
-      </div>
-      <ContinueBar label={t('values.accept')} />
-    </Page>
-  );
-}
 
 function LevelIntro({ v }: { v: ViewState }) {
   const level = v.levelIndex;
@@ -279,47 +229,6 @@ function Table({ v }: { v: ViewState }) {
   );
 }
 
-function Guess({ v }: { v: ViewState }) {
-  const act = useStore((s) => s.act);
-  const online = useOnline();
-  const { done } = useWaiting(v);
-  // Everyone else at the table (in solo play, the bots).
-  const bots = v.players.filter((p) => p.id !== v.viewer);
-  const [g, setG] = useState<Record<string, ValuesCard>>(Object.fromEntries(bots.map((b) => [b.id, 'EGOIST' as ValuesCard])));
-  return (
-    <Page narrow>
-      <FormCard form={t('guess.title')}>
-        <p className="mb-4 text-sm">{t('guess.intro')}</p>
-        {online && done ? (
-          <LockedInPanel v={v} />
-        ) : (
-          <>
-            <div className="space-y-4">
-              {bots.map((b) => (
-                <fieldset key={b.id}>
-                  <legend className="font-semibold">{b.name}</legend>
-                  <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={b.name}>
-                    {VALUES_CARDS.map((c) => (
-                      <button key={c} type="button" aria-pressed={g[b.id] === c} className="choice justify-center px-2 text-sm" onClick={() => setG({ ...g, [b.id]: c })}>
-                        {cardName(c)}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-              ))}
-            </div>
-            <PrimaryBar>
-              <button type="button" className="btn-primary" onClick={() => act(undefined, g)}>
-                {t('guess.submit')}
-              </button>
-            </PrimaryBar>
-          </>
-        )}
-      </FormCard>
-    </Page>
-  );
-}
-
 /**
  * Built only from answers that never affected the score (D-42): fair-tax answers, Bonus Pot, luck guesses.
  * It describes what you said; it does not diagnose why your fair-tax answer moved (D-73).
@@ -342,17 +251,10 @@ function ideology(v: ViewState) {
 
 function RunDebrief({ v }: { v: ViewState }) {
   const { go, game, replay, online, leaveOnline } = useStore();
-  // Level points (D-45): each level counts the same. Raw scores stay in the level summaries.
-  const points = (id: string) => v.scores[id]?.points?.reduce((a, b) => a + b, 0) ?? 0;
-  const total = (id: string) => points(id) + (v.scores[id]?.guessBonus ?? 0);
-  const ranked = v.players.slice().sort((a, b) => total(b.id) - total(a.id));
+  // V10 (D-231): the score is your own money, added up over the levels. No secret cards, no guesses.
+  const money = (id: string) => v.scores[id]?.byLevel?.reduce((a, b) => a + b, 0) ?? 0;
+  const ranked = v.players.slice().sort((a, b) => money(b.id) - money(a.id));
   const ide = ideology(v);
-  const off = useMotionOff();
-  const [flipped, setFlipped] = useState(off);
-  useEffect(() => {
-    const id = setTimeout(() => setFlipped(true), off ? 0 : 400);
-    return () => clearTimeout(id);
-  }, [off]);
   const download = () => {
     if (!game) return;
     const blob = new Blob([JSON.stringify(gameRecord(game), null, 2)], { type: 'application/json' });
@@ -377,9 +279,6 @@ function RunDebrief({ v }: { v: ViewState }) {
                 <tr>
                   <th>#</th>
                   <th>{t('run.colCitizen')}</th>
-                  <th>{t('run.colCard')}</th>
-                  <th className="text-end">{t('run.colLevels')}</th>
-                  <th className="text-end">{t('run.colGuess')}</th>
                   <th className="text-end">{t('run.colTotal')}</th>
                 </tr>
               </thead>
@@ -388,19 +287,7 @@ function RunDebrief({ v }: { v: ViewState }) {
                   <tr key={p.id} className={p.id === v.viewer ? 'font-semibold' : ''}>
                     <td className="num">{i + 1}</td>
                     <td>{nameOf(v, p.id)}</td>
-                    <td>
-                      {p.values && (
-                        <FlipCard
-                          className="h-6 w-28"
-                          flipped={flipped}
-                          back={<span className="block h-full w-full rounded bg-ink" />}
-                          front={<span className="text-sm">{cardName(p.values)}</span>}
-                        />
-                      )}
-                    </td>
-                    <td className="num text-end">{coins(points(p.id))}</td>
-                    <td className="num text-end">{v.scores[p.id]?.guessBonus ?? 0}</td>
-                    <td className="num text-end">{coins(total(p.id))}</td>
+                    <td className="num text-end">{coins(money(p.id))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -417,34 +304,6 @@ function RunDebrief({ v }: { v: ViewState }) {
           ))}
           <p className="mt-2 text-xs text-soft">{t('run.ideologyNote')}</p>
           <p className="h-display mt-4 text-2xl">{t('run.filed', { label: ide.label })}</p>
-        </FormCard>
-        <FormCard form={t('run.botGuesses')}>
-          <ul className="space-y-2 text-sm">
-            {Object.entries(v.botBeliefs ?? {}).map(([bot, belief]) => {
-              const guess = v.guesses?.bots[bot]?.[v.viewer];
-              const mine = v.players.find((p) => p.id === v.viewer)?.values;
-              return (
-                <li key={bot}>
-                  <div className="flex justify-between">
-                    <span className="font-semibold">{t('run.botGuessLine', { bot: nameOf(v, bot), guess: guess ? cardName(guess) : '?' })}</span>
-                    <span className={guess === mine ? 'text-good' : 'text-stamp'}>{guess === mine ? t('run.correct') : t('run.wrong')}</span>
-                  </div>
-                  <div className="num text-xs text-soft">{VALUES_CARDS.map((c) => `${cardName(c)} ${pct(belief?.[c] ?? 0)}`).join(' · ')}</div>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="label mt-4">{t('run.yourGuesses')}</div>
-          <ul className="mt-1 text-sm">
-            {Object.entries(v.guesses?.human ?? {}).map(([id, c]) => {
-              const truth = v.players.find((p) => p.id === id)?.values;
-              return (
-                <li key={id}>
-                  {nameOf(v, id)}: {cardName(c)} <span className={truth === c ? 'text-good' : 'text-stamp'}>({truth === c ? t('run.correct') : t('run.wrong')})</span>
-                </li>
-              );
-            })}
-          </ul>
         </FormCard>
         <FormCard form={t('run.trust')}>
           <ul className="space-y-1 text-sm">
@@ -497,13 +356,11 @@ export function GameScreen() {
   // Play mode has its own screens on the same engine view (Play spec 7).
   if (v.play) return <PlayGameScreen />;
   const k = v.phase.kind;
-  if (k === 'VALUES_REVEAL') return <ValuesReveal v={v} />;
   if (k === 'INTRO') return <LevelIntro v={v} />;
   if (k === 'LEVEL_DEBRIEF' || (k === 'END' && v.mode === 'SINGLE_LEVEL')) {
     const D = UI[v.levelIndex].Debrief;
     return <D v={v} />;
   }
-  if (k === 'GUESS') return <Guess v={v} />;
   if (k === 'RUN_DEBRIEF' || k === 'END') return <RunDebrief v={v} />;
   return <Table v={v} />;
 }

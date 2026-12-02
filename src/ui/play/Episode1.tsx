@@ -15,9 +15,9 @@ import { coins, pct } from '../labels';
 import { nameOf, shortName } from '../game';
 import { Chips, Details, StagedReveal, peakMark, spotlightSteps } from './Peak';
 import { Coach } from './Coach';
-import { BigButton, Bubble, Face, Stage } from './OnAir';
+import { BigButton, Face, Note, Stage } from './OnAir';
 import { GiftBar, Tile, giftLines } from './Episode3';
-import { hostLine, pick, timesWord, ledgerRows } from './logic';
+import { timesWord, ledgerRows } from './logic';
 
 type Gift = { to: string; amount: number };
 
@@ -194,7 +194,7 @@ export function CardsReveal1({ v }: { v: ViewState }) {
         {peekLines.length ? peekLines.map((x) => <p key={x} className="h-show text-lead leading-tight">{x}</p>) : <p className="h-show text-lead leading-tight">{t('play.l1.peak.noPeek')}</p>}
       </div>
       <div className="mt-2">
-        <Bubble who="Dash" host mood={lies && lies.n ? 'excited' : 'wink'} text={lies && lies.n ? t(lies.id === me ? 'play.cards.peakLieYouPlain' : 'play.l1.peak.lie', { name: nameOf(v, lies.id), n: timesWord(lies.n) }) : hostLine('peakHonest', pick(v, 'peakHonest', 6))} />
+        <Note text={lies && lies.n ? t(lies.id === me ? 'play.cards.peakLieYouPlain' : 'play.l1.peak.lie', { name: nameOf(v, lies.id), n: timesWord(lies.n) }) : t('play.note.noLie')} />
       </div>
     </>,
   );

@@ -4,8 +4,7 @@ import type { Message, ViewState } from '../../engine/types';
 import { PLAY } from '../../engine/play/params';
 import { t } from '../i18n';
 import { shortName } from '../game';
-import { hostLine, pick, verbOn } from './logic';
-import { Bubble } from './OnAir';
+import { verbOn } from './logic';
 import { useCallRegistration, useStageCue, type CastCue } from './Cast';
 import { useFirstTime } from './Coach';
 import { useEffect } from 'react';
@@ -92,7 +91,6 @@ export function CallResults({ v, quiet = false }: { v: ViewState; quiet?: boolea
     if (mine) sfx(mine, 0.2);
   }, [mine]);
   if (!calls.length) return null;
-  const anyLie = calls.some((c) => c.lie);
   return (
     <div className="mt-2" data-calls>
       {/* UI V4 (V3): with "What your choices did" on the screen, the calls are rows there (quiet). */}
@@ -102,9 +100,6 @@ export function CallResults({ v, quiet = false }: { v: ViewState; quiet?: boolea
             {callLine(v, c)}
           </p>
         ))}
-      <div className="mt-1">
-        <Bubble who="Dash" host text={hostLine(anyLie ? 'caught' : 'calledWrong', pick(v, `call-${anyLie}`, 6))} />
-      </div>
     </div>
   );
 }

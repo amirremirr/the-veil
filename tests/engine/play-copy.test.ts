@@ -3,14 +3,14 @@
 // wheel slips. And reactions carry nothing but who reacted and how (Section 11).
 import { describe, expect, it } from 'vitest';
 import en from '../../src/ui/copy/en.json';
-import host from '../../src/ui/copy/play/host.json';
 import confessionals from '../../src/ui/copy/play/confessionals.json';
 import wheel from '../../src/ui/copy/play/wheel.json';
-import { OUTCOME_KEYS, botReactions, hostLine } from '../../src/ui/play/logic';
+import { OUTCOME_KEYS, botReactions, outcomeNote } from '../../src/ui/play/logic';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { visibleState, createInitialState, step, HUMAN_ID } from '../../src/engine/engine';
 
 const THIRD_PERSON = /\bYou (?!are\b|were\b|was\b)[a-z]+s\b/;
-const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function strings(o: unknown, out: string[] = []): string[] {
   if (typeof o === 'string') out.push(o);
@@ -19,30 +19,30 @@ function strings(o: unknown, out: string[] = []): string[] {
   return out;
 }
 
-const banks = host as unknown as Record<string, string[] | string>;
-const hostKeys = Object.keys(banks).filter((k) => !k.startsWith('_'));
-
 describe('Play copy', () => {
   it('has no em dashes anywhere', () => {
-    for (const s of [...strings((en as Record<string, unknown>).play), ...strings(host), ...strings(confessionals), ...strings(wheel)]) expect(s, s).not.toMatch(new RegExp(String.fromCharCode(0x2014)));
+    for (const s of [...strings((en as Record<string, unknown>).play), ...strings(confessionals), ...strings(wheel)]) expect(s, s).not.toMatch(new RegExp(String.fromCharCode(0x2014)));
   });
-  it('host lines are at most 15 words, at least 6 per key, and .you banks line up', () => {
-    for (const k of hostKeys) {
-      const bank = banks[k] as string[];
-      expect(bank.length, k).toBeGreaterThanOrEqual(6);
-      for (const line of bank) expect(words(line), line).toBeLessThanOrEqual(15);
-      if (k.endsWith('.you')) expect(bank.length).toBe((banks[k.slice(0, -4)] as string[]).length);
+  it('V10: the host Dash is gone: no host lines file, no Dash in the copy or the screens', () => {
+    expect(existsSync('src/ui/copy/play/host.json')).toBe(false);
+    expect(JSON.stringify(en)).not.toMatch(/\bDash\b/);
+    const files: string[] = [];
+    const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) && files.push(join(d, e.name))));
+    walk('src/ui');
+    for (const f of files) {
+      // Comments may mention the history; code may not draw or voice him.
+      const code = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+      expect(code, f).not.toMatch(/DashHost|DashSlot|hostLine|who="Dash"/);
     }
   });
-  it('every outcome key with a subject has a second-person bank that reads correctly', () => {
+  it('every outcome key with a subject has a plain second-person line', () => {
     for (const k of OUTCOME_KEYS.filter((x) => x !== 'quiet')) {
-      expect(banks[`${k}.you`], k).toBeDefined();
-      for (let i = 0; i < 6; i++) {
-        const line = hostLine(k, i, { name: 'You' }, true);
-        expect(line, line).not.toMatch(THIRD_PERSON);
-        expect(line).not.toContain('{name}');
-      }
+      const line = outcomeNote(k, 'You', true);
+      expect(line, k).toBeTruthy();
+      expect(line, line).not.toMatch(THIRD_PERSON);
+      expect(line).not.toContain('{name}');
     }
+    expect(outcomeNote('quiet', '')).toBe('');
   });
   it('confessionals: at least 4 per bot per outcome key, and they name nobody', () => {
     const c = confessionals as unknown as Record<string, Record<string, string[]>>;
@@ -83,7 +83,7 @@ describe('reactions', () => {
 describe('nobody is told the mix (D-141)', () => {
   it('the private-cards line says so, and no Play string counts the high-risk players', async () => {
     const en = (await import('../../src/ui/copy/en.json')).default as { play: Record<string, unknown> };
-    expect((en.play.myCards as Record<string, string>).unknown).toBe('Nobody knows how many players are high risk or Worriers. Not even the host.');
+    expect((en.play.myCards as Record<string, string>).unknown).toBe('Nobody knows how many players are high risk or Worriers.');
     const all = JSON.stringify(en.play);
     expect(all).not.toMatch(/of you (are|is) high risk/i);
     expect(all).not.toMatch(/Two of you/);

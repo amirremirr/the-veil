@@ -60,6 +60,11 @@ export interface SetupConfig {
   humanName?: string;
   /** Absent means STUDY, so Study configs and states are byte-identical to before Play mode (D-93). */
   ruleset?: Ruleset;
+  /**
+   * V10 (D-231, D-232): the marker that switched Study to no missions while the golden fixture was re-recorded.
+   * The fixture's logs still carry it; the engine ignores it, because every Study game now has no missions.
+   */
+  studyV10?: true;
   /** Simulation only: every seat is a bot. */
   allBots?: boolean;
   /** Simulation only: override Monte Carlo sample count for speed. */

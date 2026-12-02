@@ -18,8 +18,8 @@ async function startFullRun(page: Page, seed: string) {
   await page.getByRole('button', { name: /Full game/ }).click();
   await page.getByLabel('Game code (optional)').fill(seed);
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page.getByText('This card is secret.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Got it' }).click();
+  // V10 (D-231): no secret values card; the game opens on Level 1.
+  await expect(page.getByText('This card is secret.', { exact: false })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Behind the Veil' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
 }
@@ -29,11 +29,13 @@ test('starts a Full Run and plays the first Level 1 round through the UI', async
   // The briefing is a banner and the chat is a strip, so the first screen is the vote itself.
   await expect(page.getByRole('heading', { name: 'What others said' })).toBeVisible();
   await page.getByRole('button', { name: 'Reply' }).first().click();
-  await page.getByRole('button', { name: 'My card is...' }).click();
+  // V10 (D-231): no card talk; "Just chat" is still there.
+  await expect(page.getByRole('button', { name: 'My card is...' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Just chat' }).click();
   await page.getByRole('button', { name: 'Send' }).click();
-  await expect(page.getByText('My card is Rawlsian.').locator('visible=true').first()).toBeVisible();
+  await expect(page.getByText('Have you considered that I am right?').locator('visible=true').first()).toBeVisible();
   await page.getByRole('button', { name: 'Back to my choice' }).click();
-  await expect(page.getByText('My card is Rawlsian.').locator('visible=true').first()).toBeVisible();
+  await expect(page.getByText('Have you considered that I am right?').locator('visible=true').first()).toBeVisible();
   // Decide.
   await page.getByRole('button', { name: /Safety Net/ }).click();
   await page.getByRole('button', { name: 'Vote', exact: true }).click();
@@ -71,9 +73,9 @@ test('Level 1 Round 1 at 375 px: chat strip, unobstructed Vote, score breakdown'
   await vote.click();
   const breakdown = page.locator('[data-score-breakdown]');
   await expect(breakdown).toBeVisible();
-  await expect(breakdown).toContainText('Your score:');
-  // Whole numbers that add up, or the Egoist's single line.
-  await expect(breakdown).toContainText(/= \d+ from your money \+ -?\d+ from your goal|all of it comes from your own money/);
+  // V10 (D-231): the score is your own money, said in one line; no goal half.
+  await expect(breakdown).toContainText(/Your score this round: -?\d+\. Your score is your own money\./);
+  await expect(breakdown).not.toContainText('goal');
   await noHorizontalScroll(page);
 });
 

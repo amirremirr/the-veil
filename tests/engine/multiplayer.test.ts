@@ -80,7 +80,7 @@ function drive(t: Table, opts: DriveOpts = {}): { t: Table; autos: number; steps
     decisionScreens++;
     const late = opts.lateEvery && decisionScreens % opts.lateEvery === 0 ? humans[humans.length - 1] : undefined;
     if (g.phase.kind === 'TALK')
-      for (const h of humans) if (!opts.idle?.includes(h)) go({ type: 'SEND_MESSAGE', from: h, msg: { type: 'CLAIM_VALUES', card: 'RAWLSIAN' } });
+      for (const h of humans) if (!opts.idle?.includes(h)) go({ type: 'SEND_MESSAGE', from: h, msg: { type: 'FLAVOR' } });
     const step = screenDecisionPhase(g, g.phaseQueue)?.step;
     for (const h of pendingHumans(t)) {
       if (screenKey(t.game) !== key) break;
@@ -113,10 +113,9 @@ describe('several humans play every level to the end', () => {
     expect(t.game.phase.kind).toBe('END');
     expect(autos).toBeGreaterThan(20);
     expect(replay(t.game.log)).toEqual(t.game);
-    // Every human guessed; the idle seat's guesses were made by the timeout rule (none).
-    expect(Object.keys(t.game.guesses!.byHuman!).sort()).toEqual(['p1', 'p2', 'p3']);
-    expect(t.game.guesses!.byHuman!.p2).toEqual({});
-    expect(Object.keys(t.game.guesses!.byHuman!.p1).sort()).toEqual(['p2', 'p3']);
+    // V10 (D-231): Study has no card guesses, so the run ends without any.
+    expect(t.game.guesses).toBeUndefined();
+    expect(t.game.log.some((a) => a.action.type === 'SUBMIT_GUESSES')).toBe(false);
   });
 });
 

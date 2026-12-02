@@ -1,5 +1,5 @@
 // The pure reducer: (state, action) => state. Bots act inside the reducer.
-import { BOT_ORDER, BOT_PROFILES, SCORE, VALUES_DECK, BOT, TALK } from './params';
+import { BOT_ORDER, BOT_PROFILES, VALUES_DECK, BOT, TALK } from './params';
 import {
   botRng,
   gameRng,
@@ -9,9 +9,10 @@ import {
   makeBotProfile,
   messageAllowed,
   playerOf,
+  studyNoMissions,
 } from './core';
 import { initRng, flavorIndex } from './rng';
-import { argmaxCard, updateFromDecisions, updateFromMessage } from './bots/beliefs';
+import { updateFromDecisions, updateFromMessage } from './bots/beliefs';
 import { botMessages } from './bots/messaging';
 import { LEVELS } from './levels';
 import { level4Counterfactual } from './counterfactual';
@@ -21,7 +22,6 @@ import { PLAY } from './play/params';
 import { playView } from './play/view';
 import { drawHonesty } from './play/claims';
 import { nearMisses } from './play/nearMiss';
-import { VALUES_CARDS } from './types';
 import type {
   Action,
   GameState,
@@ -31,7 +31,6 @@ import type {
   PlayerId,
   SetupConfig,
   StructuredMessage,
-  ValuesCard,
   ViewState,
 } from './types';
 
@@ -122,6 +121,9 @@ export function createInitialState(config: SetupConfig): GameState {
   // V5 N1 (D-210): in Play there are no missions. The deck is still shuffled above (the same draws as before),
   // but each bot keeps its own fixed values trait and a human's values are their own bank.
   if (config.ruleset === 'PLAY') for (const p of players) p.values = p.isHuman ? 'EGOIST' : PLAY.BOT_TRAITS[p.id as keyof typeof PLAY.BOT_TRAITS];
+  // V10 (D-231): Study without missions. Bots keep their dealt card as a hidden personality; a human's values are
+  // their own money (used only by the timeout rule and the "best for your money" debrief lines).
+  else for (const p of players) if (p.isHuman) p.values = 'EGOIST';
   s.players = players;
   for (const p of players) {
     s.scores[p.id] = { byLevel: [0, 0, 0, 0, 0], points: [0, 0, 0, 0, 0], guessBonus: 0 };
@@ -135,15 +137,8 @@ export function createInitialState(config: SetupConfig): GameState {
     // v2 Section 3.5: honesty traits, once per life, from the bot stream.
     s.play.honesty = drawHonesty(s, botRng(s));
   }
-  const hasHuman = players.some((p) => p.isHuman);
-  // V5 N1: Play has no mission card to reveal, so a Play game starts at its first episode.
-  if (hasHuman && !s.play) {
-    s.phaseQueue = [{ kind: 'VALUES_REVEAL', round: 0 }];
-    s.phaseIdx = 0;
-    s.phase = s.phaseQueue[0];
-  } else {
-    startLevel(s, s.levelIndex);
-  }
+  // V5 N1, V10 (D-231): there is no mission card to reveal, so a game starts at its first level or episode.
+  startLevel(s, s.levelIndex);
   return s;
 }
 
@@ -235,22 +230,10 @@ function enterPhase(s: GameState): void {
   }
 }
 
-/**
- * Level points (D-54): each level counts equally toward the run, whatever its round count or pay scale.
- * points = 100 + 50 x (your level score - table average) / LEVEL_SD[level]. Negative averages are harmless.
- */
-export function levelPoints(scores: number[], level: LevelId): number[] {
-  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-  const sd = SCORE.LEVEL_SD[level - 1];
-  return scores.map((x) => SCORE.LEVEL_POINTS_BASE + (SCORE.LEVEL_POINTS_SPREAD * (x - avg)) / sd);
-}
-
 function awardLevelPoints(s: GameState): void {
   const L = s.levelIndex - 1;
-  const pts = levelPoints(
-    s.players.map((p) => s.scores[p.id].byLevel[L]),
-    s.levelIndex,
-  );
+  // V10 (D-231): without missions a level's points are the money earned in it (as in Play, the score is money).
+  const pts = s.players.map((p) => s.scores[p.id].byLevel[L]);
   s.players.forEach((p, i) => (s.scores[p.id].points[L] = pts[i]));
 }
 
@@ -298,17 +281,10 @@ function advance(s: GameState): void {
       return;
     }
     if (s.mode === 'FULL_RUN') {
-      const hasHuman = s.players.some((p) => p.isHuman);
-      if (hasHuman) {
-        s.phaseQueue = [{ kind: 'GUESS', round: 0 }, { kind: 'RUN_DEBRIEF', round: 0 }, { kind: 'END', round: 0 }];
-        s.phaseIdx = 0;
-        enterPhase(s);
-      } else {
-        applyGuesses(s, {});
-        s.phaseQueue = [{ kind: 'RUN_DEBRIEF', round: 0 }, { kind: 'END', round: 0 }];
-        s.phaseIdx = 0;
-        enterPhase(s);
-      }
+      // V10 (D-231): no card guesses; the run ends with its summary.
+      s.phaseQueue = [{ kind: 'RUN_DEBRIEF', round: 0 }, { kind: 'END', round: 0 }];
+      s.phaseIdx = 0;
+      enterPhase(s);
       return;
     }
     s.phaseQueue = [{ kind: 'END', round: 0 }];
@@ -341,39 +317,6 @@ function sendMessage(s: GameState, from: PlayerId, msg: StructuredMessage): bool
   s.messages.push(m);
   updateFromMessage(s, m);
   return true;
-}
-
-function applyGuesses(s: GameState, byHuman: Record<PlayerId, Record<PlayerId, ValuesCard>>): void {
-  const bots: Record<PlayerId, Record<PlayerId, ValuesCard>> = {};
-  for (const p of s.players) {
-    if (p.isHuman) continue;
-    bots[p.id] = {};
-    for (const [target, b] of Object.entries(s.botBeliefs[p.id])) {
-      const g = argmaxCard(b);
-      bots[p.id][target] = g;
-      if (playerOf(s, target).values === g) s.scores[p.id].guessBonus += SCORE.GUESS_BONUS;
-    }
-  }
-  for (const hid of humanIds(s)) {
-    for (const [target, g] of Object.entries(byHuman[hid] ?? {})) {
-      if (target === hid) continue;
-      if (playerOf(s, target)?.values === g) s.scores[hid].guessBonus += SCORE.GUESS_BONUS;
-    }
-  }
-  const first = humanIds(s)[0];
-  s.guesses = { human: (first && byHuman[first]) || {}, byHuman, bots };
-}
-
-function validGuesses(s: GameState, from: PlayerId, g: unknown): Record<PlayerId, ValuesCard> | null {
-  if (!g || typeof g !== 'object' || Array.isArray(g)) return null;
-  const out: Record<PlayerId, ValuesCard> = {};
-  for (const [target, card] of Object.entries(g as Record<string, unknown>)) {
-    if (target === from) continue;
-    if (!s.players.some((p) => p.id === target)) return null;
-    if (!VALUES_CARDS.includes(card as ValuesCard)) return null;
-    out[target] = card as ValuesCard;
-  }
-  return out;
 }
 
 /** Mutating step. Returns false if the action was invalid in the current state. */
@@ -410,24 +353,9 @@ export function step(s: GameState, action: Action): boolean {
       if (d.deciders(s, stepId).every((pid) => pid in s.pending)) resolveDecide(s);
       return true;
     }
-    case 'SUBMIT_GUESSES': {
-      // Every human guesses (D-62). Guesses are held in `pending` until the last human has guessed.
-      if (s.phase.kind !== 'GUESS') return false;
-      const humans = humanIds(s);
-      const from = action.from ?? (humans.length === 1 ? humans[0] : undefined);
-      if (!from || !humans.includes(from) || from in s.pending) return false;
-      const guesses = validGuesses(s, from, action.guesses);
-      if (!guesses) return false;
-      // V5 N1: Play has no guesses (no GUESS phase is ever queued in Play).
-      if (s.play) return false;
-      s.pending[from] = guesses;
-      if (humans.every((h) => h in s.pending)) {
-        applyGuesses(s, s.pending as Record<PlayerId, Record<PlayerId, ValuesCard>>);
-        s.phaseIdx++;
-        enterPhase(s);
-      }
-      return true;
-    }
+    case 'SUBMIT_GUESSES':
+      // V10 (D-231): no game has a GUESS phase any more (Play since V5, Study since V10), so guesses are never valid.
+      return false;
   }
 }
 
@@ -518,6 +446,8 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
   const levelResults: ViewState['levelResults'] = {};
   for (const [k, r] of Object.entries(results)) levelResults[Number(k) as LevelId] = personalize(structuredClone(r), viewer);
   let guesses: ViewState['guesses'];
+  // V10 (D-231): without missions nobody's values card is shown, and the bots' beliefs about cards stay inside.
+  const noMissions = studyNoMissions(s);
   if ((s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && s.guesses) {
     guesses = { human: structuredClone(s.guesses.byHuman?.[viewer] ?? (human?.isHuman ? s.guesses.human : {})), bots: structuredClone(s.guesses.bots) };
   }
@@ -534,7 +464,8 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
         isHuman: p.isHuman,
         publicInfo: structuredClone(p.publicInfo),
         botKey: p.botProfile?.key,
-        values: mine || revealValues ? p.values : undefined,
+        // V10 (D-231): nobody's values card or trait is ever in a view (Play's bots show theirs only by what they do).
+        values: undefined,
         privateInfo: mine || revealPrivate ? structuredClone(p.privateInfo) : undefined,
       };
     }),
@@ -553,7 +484,7 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
     scores,
     reliability: revealPrivate ? structuredClone(s.reliability) : undefined,
     botBeliefs:
-      (s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && human
+      !noMissions && (s.phase.kind === 'RUN_DEBRIEF' || s.phase.kind === 'END') && human
         ? Object.fromEntries(Object.entries(s.botBeliefs).map(([b, m]) => [b, structuredClone(m[viewer])]))
         : undefined,
     guesses,

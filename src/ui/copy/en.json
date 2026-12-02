@@ -14,7 +14,7 @@
     "mainMenu": "Main menu",
     "liveRegion": "Game announcements",
     "playFriends": "Play with friends",
-    "staleSave": "Your saved game was made with an older version of the rules, so it cannot continue the way it started. Start a new one."
+    "staleSave": "Your saved game uses an older version of the rules. It cannot continue the same way. Please start a new one."
   },
   "mode": {
     "title": "How do you want to play?",
@@ -40,44 +40,7 @@
     "name": "Your name (optional)",
     "submit": "Start"
   },
-  "values": {
-    "formTitle": "Your secret goal",
-    "private": "This card is secret. Only you can see it. The other players have their own secret cards.",
-    "scoring": "Each round, your score is half your own money plus half of what your card cares about.",
-    "deck": "There were five cards: two Egoists, one Rawlsian, one Utilitarian, and one Meritocrat. At least one card was not used, so you cannot be sure who has what.",
-    "accept": "Got it",
-    "EGOIST": {
-      "name": "Egoist",
-      "title": "The Self-Made Citizen",
-      "metric": "You score points for your own money. That is all.",
-      "blurb": "You care about yourself. Many people find this role easy.",
-      "short": "Egoist: your own money"
-    },
-    "RAWLSIAN": {
-      "name": "Rawlsian",
-      "title": "The Worrier About the Worst-Off",
-      "metric": "You score points when the poorest player has more money. (These points are multiplied by 1.66 to keep the game balanced.)",
-      "blurb": "You care most about whoever is at the bottom, even when it is not you.",
-      "short": "Rawlsian: the poorest player's money"
-    },
-    "UTILITARIAN": {
-      "name": "Utilitarian",
-      "title": "The Spreadsheet Saint",
-      "metric": "You score points when the average player has more money.",
-      "blurb": "You want the biggest total. Who gets what matters less to you.",
-      "short": "Utilitarian: the average player's money"
-    },
-    "MERITOCRAT": {
-      "name": "Meritocrat",
-      "title": "The Effort Accountant",
-      "metric": "You score points when people get money in line with how hard they worked. Luck and talent should not decide who is rich. In levels with no work choice, equal shares count as fair. (These points are multiplied by 1.29 to keep the game balanced.)",
-      "blurb": "You think people deserve what they work for, and not what they were born with.",
-      "short": "Meritocrat: money that matches how hard people worked",
-      "noWork": "In this level nobody chooses how hard to work, so your goal is equal shares."
-    }
-  },
   "phase": {
-    "VALUES_REVEAL": "Your goal",
     "INTRO": "Rules",
     "BRIEFING": "New round",
     "TALK": "Chat",
@@ -85,7 +48,6 @@
     "REVEAL": "Results",
     "ROUND_SUMMARY": "Round results",
     "LEVEL_DEBRIEF": "What happened",
-    "GUESS": "Final guess",
     "RUN_DEBRIEF": "Final results",
     "END": "Finished"
   },
@@ -121,18 +83,12 @@
     "SUPPORT": "I'm for...",
     "OPPOSE": "I'm against...",
     "PROMISE": "I promise...",
-    "CLAIM_VALUES": "My card is...",
-    "ACCUSE": "I think someone's card is...",
     "FLAVOR": "Just chat",
     "option": "Option",
-    "target": "Player",
-    "card": "Card",
     "human": {
       "SUPPORT": "I'm voting for {option}.",
       "OPPOSE": "I'm against {option}.",
-      "CLAIM_VALUES": "My card is {cardName}.",
       "PROMISE": "I promise to {action}.",
-      "ACCUSE": "I think {target} is the {cardName}.",
       "FLAVOR": "Have you considered that I am right?"
     }
   },
@@ -142,13 +98,7 @@
     "wealth": "Money",
     "yourScore": "Your score this round",
     "levelScore": "Your score in this level so far",
-    "scoreNote": "Other players' scores stay hidden until the end of the level, because they would give away their secret cards.",
     "stampDone": "DONE",
-    "breakdown": "Your score: {s} = {w} from your money + {g} from your goal",
-    "breakdownEgoist": "Your score: {s}. You are the Egoist, so all of it comes from your own money.",
-    "goalReminder": "Your card: {card}",
-    "breakdownHardship": "Your score: {s} = {w} from your money + {g} from your goal - {h} hardship (you ended {c} coins below 40; hardship counts half, like your money)",
-    "breakdownEgoistHardship": "Your score: {s} = {w} from your money - {h} hardship (you ended {c} coins below 40). You are the Egoist, so your goal is your own money.",
     "money": {
       "title": "Where your money came from",
       "l1": "Income {y} - tax {tax} + your share {share} = {w}",
@@ -160,7 +110,8 @@
       "l5": "Income {y} - tax {tax} + top-up {top} + your share {share} - coins given {given} + coins received {recv} = {w}"
     },
     "taxWent": "Where the tax went: collected {c}. Lost on the way {lost}. Shared: {share} each.",
-    "taxWentL5": "Where the tax went: collected {c}. Lost on the way {lost}. Top-ups paid {top}. Shared: {share} each."
+    "taxWentL5": "Where the tax went: collected {c}. Lost on the way {lost}. Top-ups paid {top}. Shared: {share} each.",
+    "breakdownMoney": "Your score this round: {s}. Your score is your own money."
   },
   "stamps": {
     "APPROVED": "APPROVED",
@@ -177,9 +128,9 @@
   "levels": {
     "1": {
       "name": "Behind the Veil",
-      "question": "Which rule would you pick if you did not know whether you would be rich or poor?",
+      "question": "Which rule would you pick before you know if you are rich or poor?",
       "memo": "Welcome to life. First, help pick the rules. Then you find out if you are rich or poor.",
-      "how": "There are 3 rounds.\nEach round, everyone votes for one of four rules for sharing money.\nThen each player gets a random income: 20, 50, 90, or 160 coins. You vote before you know yours.\nThe winning rule sets a tax. Tax money is shared equally between everyone.\nSome tax money gets lost in the system. Higher taxes lose more.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 3 rounds.\nEach round, everyone votes for one of four rules for sharing money.\nThen each player gets a random income: 20, 50, 90, or 160 coins. You vote before you know yours.\nThe winning rule sets a tax. Tax money is shared equally between everyone.\nSome tax money gets lost in the system. Higher taxes lose more.",
       "formulas": "Money after tax = y (1 - t) + R / n. Total tax collected R = t Y (1 - 0.4 t), where Y is everyone's income added up. Tax rates go from 0 to 0.95 in steps of 0.05. Safety Net: the smallest tax that gives everyone at least 40. Limit the Gap: the smallest tax that keeps richest minus poorest at 100 or less. Help the Poorest: the tax that gives the poorest player the most.",
       "briefing": [
         "Round 1. Nobody knows their income yet. Vote for the rule you think is best.",
@@ -205,7 +156,7 @@
         },
         "P4": {
           "name": "Help the Poorest",
-          "rule": "Tax as much as needed to make the poorest player as rich as possible, even if the total shrinks."
+          "rule": "Tax as much as needed to make the poorest player as rich as possible. The total may shrink."
         }
       },
       "reveal": {
@@ -223,7 +174,7 @@
       "name": "Luck vs. Effort",
       "question": "Is being rich about hard work or about luck? Does it change how much tax you want?",
       "memo": "Some people work hard. Some people are lucky. Nobody can see which is which.",
-      "how": "There are 4 rounds.\nYou have a secret talent level. Higher talent means each hour of work earns more.\nEach round, first vote on a tax: 0%, 20%, 40%, 60%, or 80%. The middle vote wins.\nThen choose how hard to work, from 0 to 10. Working more earns more, but it costs you.\nYour income also has a random luck part, good or bad.\nEveryone can see each other's income, but not how much came from luck.\nAfter rounds 1 to 3, guess how much of the top earner's income was luck. After round 4, you share out some bonus money.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 4 rounds.\nYou have a secret talent level. Higher talent means each hour of work earns more.\nEach round, first vote on a tax: 0%, 20%, 40%, 60%, or 80%. The middle vote wins.\nThen choose how hard to work, from 0 to 10. Working more earns more, but it costs you.\nYour income also has a random luck part, good or bad.\nEveryone can see each other's income, but not how much came from luck.\nAfter rounds 1 to 3, guess how much of the top earner's income was luck. After round 4, you share out some bonus money.",
       "formulas": "Income y = 20 + 4 x talent x effort + luck, with luck one of -20, 0, 10, 30, 60. Money = (1 - t) y + R / n - 0.4 x effort squared, with R = t Y (1 - 0.1 t). The tax used is the middle vote (with an even number of players, the lower of the two middle votes). Best effort for a selfish player: 5 x talent x (1 - t + t (1 - 0.1 t) / n), rounded, at most 10.",
       "briefing": [
         "Round 1. Vote on the tax, then decide how hard to work.",
@@ -235,7 +186,7 @@
       "taxDecide": "Pick a tax. The middle vote wins.",
       "taxSubmit": "Vote",
       "effortTitle": "How hard will you work?",
-      "effortDecide": "The tax is {t}%. Choose how hard to work. More work earns more, but tires you out (it costs 0.4 x effort x effort coins).",
+      "effortDecide": "The tax is {t}%. Choose how hard to work. More work earns more, but it costs you (0.4 x effort x effort coins).",
       "effortSubmit": "Confirm",
       "effortPreview": "With average luck, you would earn about {y} and end up with about {w}.",
       "pollTitle": "Quick question",
@@ -278,7 +229,7 @@
       "name": "Shocks and Insurance",
       "question": "Why does private insurance sometimes collapse, and what happens when everyone must buy it?",
       "memo": "Bad things happen. An insurance company wants to sell you protection. It does not know who is likely to need it. You do.",
-      "how": "There are 4 rounds. Each round you earn 100 coins.\nBad luck (illness, accident, and so on) can cost you 80 coins.\nYou secretly know your risk: Low (10% chance each round) or High (40%).\nEach round you can buy insurance. It pays for the whole 80 if bad luck happens.\nYou can also pay 6 coins for the gym. It cuts your risk in half for that round.\nThe insurance price is set from the people who bought last round. If only risky people buy, the price goes up.\nAfter round 2, everyone votes: keep private insurance, or make insurance compulsory for everyone (covering half or all of the loss).\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 4 rounds. Each round you earn 100 coins.\nBad luck (illness, accident, and so on) can cost you 80 coins.\nYou secretly know your risk: Low (10% chance each round) or High (40%).\nEach round you can buy insurance. It pays the whole 80 if bad luck happens.\nYou can also pay 6 coins for the gym. It cuts your risk in half for that round.\nThe insurance price comes from the people who bought last round. If only risky people buy, the price goes up.\nAfter round 2, everyone votes. Keep private insurance, or make insurance compulsory for everyone. Compulsory insurance covers half or all of the loss.",
       "formulas": "First price: 1.1 x 80 x 0.25 = 22. After that: 1.1 x 80 x (average risk of last round's buyers, counting the gym). If nobody buys, the company leaves. Compulsory insurance: everyone pays T = 1.1 x c x 80 x (average risk of all players, counting the gym), and bad luck costs you (1 - c) x 80.",
       "briefing": [
         "Round 1. Insurance costs 22 coins. That price is set for an average person. Nobody is average.",
@@ -329,14 +280,14 @@
       "banner": {
         "regime": "The vote is in: {name}."
       },
-      "regimeCost": "Estimated cost per round, using the average risk of 25%: full cover about {full}, half cover about {half}. This is before gym choices. The final cost is set after everyone's gym choices.",
+      "regimeCost": "Cost per round at 25% average risk: full cover about {full}, half cover about {half}. This is before gym choices. The final cost is set after everyone's gym choices.",
       "regimeKeeps": "The insurer (or the Ministry, under compulsory insurance) keeps the extra 10% as running costs."
     },
     "4": {
       "name": "The Job Market",
       "question": "How can one group end up paid less, even when nobody is prejudiced?",
       "memo": "Good news: jobs are now given out by a computer, HireBot 3000. It is not biased. It just learned from old records.",
-      "how": "There are 5 rounds. Every player is a Circle or a Square.\nSome players have childcare duty. Squares are more likely to have it.\nEach round, you can pay to train. Training makes you skilled.\nEveryone takes a test. Skilled people usually pass (80%). Unskilled people sometimes pass (30%).\nHireBot looks at your test and at what it believes about your group. If it is at least 60% sure you are skilled, you get a good job. If not, you get a basic job paying 40.\nA good job pays 180 for long hours or 110 for flexible hours. Long hours cost 80 extra if you have childcare duty.\nAfter round 3, everyone votes on a new rule for HireBot.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "There are 5 rounds. Every player is a Circle or a Square.\nSome players have childcare duty. Squares are more likely to have it.\nEach round, you can pay to train. Training makes you skilled.\nEveryone takes a test. Skilled people usually pass (80%). Unskilled people sometimes pass (30%).\nHireBot looks at your test and at what it believes about your group. If it is at least 60% sure you are skilled, you get a good job. If not, you get a basic job paying 40.\nA good job pays 180 for long hours or 110 for flexible hours. Long hours cost 80 extra if you have childcare duty.\nAfter round 3, everyone votes on a new rule for HireBot.",
       "formulas": "HireBot's confidence after a pass: q = 0.8 b / (0.8 b + 0.3 (1 - b)), where b is its belief about your group. After a fail: q = 0.2 b / (0.2 b + 0.7 (1 - b)). Good job if q is 0.6 or more. After each round, for each group: b = 0.8 b + 0.2 x (share of that group who trained). Starting beliefs: Circles 0.6, Squares 0.3.",
       "briefing": [
         "Round 1. HireBot is ready. It does not see shapes. It sees numbers about shapes.",
@@ -374,12 +325,12 @@
           "desc": "HireBot cannot see shapes. It treats everyone the same."
         },
         "C": {
-          "name": "Quota",
-          "desc": "If nobody in a group gets a good job, the best candidate from that group gets one anyway."
+          "name": "Fixed Share",
+          "desc": "If nobody in a group gets a good job, that group's best person gets one."
         },
         "D": {
           "name": "Cheaper Childcare",
-          "desc": "The extra cost of long hours for people with childcare duty drops from 80 to 20. The other 60 coins are paid from outside the game, not by any player."
+          "desc": "For people with childcare duty, long hours cost 20, not 80. The other 60 coins come from outside the game."
         }
       },
       "report": "What HireBot believes",
@@ -391,7 +342,7 @@
         "pass": "Passed",
         "fail": "Failed",
         "confidence": "HireBot is {q}% sure (needs 60%)",
-        "quota": "Quota hire",
+        "quota": "Fixed share hire",
         "payTitle": "Pay and training results",
         "skilled": "Trained",
         "unskilled": "Not trained",
@@ -420,7 +371,7 @@
       "name": "Writing the Constitution",
       "question": "Do your ideas about fairness change once you know if you are rich?",
       "memo": "Write the country's rules before you know your income. Then you find out, and you get a chance to change them. We will remember what you said.",
-      "how": "Stage 1: Nobody knows their income. Everyone picks a tax (0% to 80%) and a minimum income (0, 25, 40, or 55). The middle choices become the rules.\nStage 2: Incomes are given out: 30, 60, 100, or 170.\nNow you can give up to 20 coins to another player. It cannot buy their vote for sure.\nYou can also suggest one change to the rules, or skip.\nEach change needs about two-thirds of the votes to pass.\nBelow 40 coins: each coin you are short counts as 2 more coins lost when your score is worked out. Your real money does not change.",
+      "how": "Stage 1: Nobody knows their income. Everyone picks a tax from 0% to 80%. Everyone picks a minimum income: 0, 25, 40, or 55. The middle choices become the rules.\nStage 2: Incomes are given out: 30, 60, 100, or 170.\nNow you can give up to 20 coins to another player. It cannot buy their vote for sure.\nYou can also suggest one change to the rules, or skip.\nEach change needs about two-thirds of the votes to pass.",
       "formulas": "Total tax R = t Y (1 - 0.4 t). First, anyone below the minimum is topped up to it (shared out if there is not enough). What is left is split equally. Money = (1 - t) y + top-up + equal share - coins given + coins received. Votes needed for a change: 2 of 2, 2 of 3, or 3 of 4.",
       "briefing": {
         "VEIL": "Stage 1. Write the rules. You do not know your income yet."
@@ -467,7 +418,7 @@
         "even": "With {n} players, the lower of the two middle choices wins.",
         "odd": "With {n} players, the middle choice wins."
       },
-      "separate": "Tax and minimum income are counted separately, so the final rules can be a mix nobody picked.",
+      "separate": "Tax and minimum income are counted one by one. So the final rules can be a mix nobody picked.",
       "fairTitle": "A question, not a vote",
       "fairAsk1": "Forget your score. What tax rate do you think is fair?",
       "fairAsk2": "Now you know your income. Forget your score. What tax rate do you think is fair?",
@@ -498,14 +449,13 @@
     "replayNew": "Play again (new game)",
     "menu": "Main menu",
     "trust": "The computer players thought you were {r}% trustworthy.",
-    "valuesHidden": "Secret cards are revealed at the end of the full game.",
     "seed": "Game code: {seed}",
     "l1": {
-      "predicted": "If you only care about what you get on average, No Tax is best, because every tax loses some money. If you only fear ending up poorest, Help the Poorest is best. In real experiments, most groups picked something in between: a good average with a minimum for everyone, like the Safety Net.",
+      "predicted": "If you only care about the average, No Tax is best. Every tax loses some money. If you only fear being the poorest, Help the Poorest is best. In real experiments, most groups chose something in between. They chose a good average with a minimum for everyone, like the Safety Net.",
       "benchmarkRow": "Best on average: {b}. Best if you fear the worst: {r}.",
       "labRow": "Most groups picked a minimum income with a good average (Frohlich, Oppenheimer and Eavey 1987).",
       "yourVotes": "Your votes: {votes}.",
-      "price": "The cost of your safety: by picking {p} instead of No Tax, you gave up {x} coins of average income per round. In return, the worst outcome got better.",
+      "price": "The cost of your safety: you picked {p}, not No Tax. So you gave up {x} coins of average income per round. In return, the worst outcome got better.",
       "priceZero": "You picked the rule with the highest average. Good for the total. Less good for whoever ended up poorest.",
       "teaseRisk": "You paid for protection against bad luck. Sensible. Also what someone expecting bad luck would do.",
       "teaseEgo": "You voted for the biggest total, maybe hoping you would get a big share. Not knowing your income was supposed to stop that.",
@@ -520,14 +470,14 @@
       "colAvg": "Average",
       "colMin": "Poorest",
       "colRange": "Gap",
-      "lesson": "When you don't know if you'll be rich or poor, most people choose a safety net, not no tax and not maximum equality.",
+      "lesson": "Not knowing if they will be rich or poor, most people choose a safety net. They choose neither no tax nor full equality.",
       "theoryAverage": "If you care about the average: {p}",
       "theoryPoorest": "If you fear ending up poorest: {p}"
     },
     "l2": {
-      "predicted": "A selfish player works less when taxes are high, because they keep less of what they earn. Players who expect to earn less than average want higher taxes, so the middle voter decides (Meltzer and Richard 1981). People who believe income is mostly luck usually vote for more sharing (Alesina and Angeletos 2005).",
+      "predicted": "A selfish player works less when taxes are high. They keep less of what they earn. Players who expect to earn less than average want higher taxes. So the middle voter decides (Meltzer and Richard 1981). People who think income is mostly luck vote for more sharing (Alesina and Angeletos 2005).",
       "predictedT": "Selfish players in this game would have chosen a {t}% tax. The real taxes were {actual}.",
-      "variance": "Of the income spread these rules tend to produce, about {te}% comes from talent and work and {lu}% from luck.",
+      "variance": "These rules tend to make incomes spread out. About {te}% of that spread comes from talent and work, and {lu}% from luck.",
       "poll": "On average, you guessed that luck was {belief}% of the top earner's income. The real number was {truth}%.",
       "pollNone": "You did not answer the luck question.",
       "effort": "Your work each round, compared with what a selfish player would choose: {pairs}.",
@@ -549,8 +499,8 @@
         "MERITOCRATIC": "Reward talent and work, but not luck",
         "LIBERAL_EGALITARIAN": "Reward work only, not talent or luck"
       },
-      "lesson": "People who think income is mostly luck vote for more tax, and higher taxes make people work less.",
-      "varianceNote": "Talent is dealt, not chosen, so \"talent and work\" mixes luck of birth with effort. These shares describe the spread the rules tend to produce. This game's actual spread can differ, because in a few draws talent-and-work and luck can happen to line up or cancel out."
+      "lesson": "People who think income is mostly luck vote for more tax. Higher taxes make people work less.",
+      "varianceNote": "Talent is given by chance, not chosen. So \"talent and work\" mixes luck of birth with effort. These shares describe the spread these rules tend to produce. The actual spread can differ in your game. A few draws can line up or cancel out."
     },
     "l3": {
       "predicted": "Low-risk players should skip insurance, because it costs more than their risk. So mostly high-risk players buy it. Once insured, they stop going to the gym, so they get even riskier. The company raises the price, and then even high-risk players stop buying. The market collapses. Making insurance compulsory stops this. With full cover nobody goes to the gym. With half cover, high-risk players still go.",
@@ -560,21 +510,21 @@
       "gym": "Gym use: {ins} of insured players, {unins} of uninsured players, {mand} with compulsory insurance.",
       "yourType": "You were {type} risk. The best option for your risk level here: {best}. You voted for {vote}.",
       "matchType": "Your vote matched your own interest.",
-      "mismatchType": "Your vote did not match your own interest. Maybe you were thinking of others, or of your secret card.",
+      "mismatchType": "Your vote did not match your own interest. Maybe you were thinking of others.",
       "expectedTitle": "Expected money per round by risk level, averaged over the 4 rounds",
       "realWorld": "Most bad luck here is not chosen: illness, disability, accidents. That is one reason most rich countries make some insurance compulsory. Low-risk people pay more than their own risk, but in return everyone can get protection.",
       "chartTitle": "Insurance price each round",
       "pool": "Buyers: {n}",
       "lesson": "If only risky people buy insurance, the price climbs until the market collapses. Making it compulsory stops that.",
-      "realCase": "A real case: in the 1990s Harvard changed how it paid for staff health plans. Healthier staff moved to cheaper plans, the most generous plan's price spiralled, and it was dropped within a few years (Cutler and Reber 1998).",
-      "volPathNote": "Voluntary is valued at the prices the private market would reach with this table's risk levels if everyone chose by expected money: {path}. It is not valued at the opening price of 22, which does not last."
+      "realCase": "A real case: in the 1990s, Harvard changed how it paid for staff health plans. Healthier staff moved to cheaper plans. The price of the best plan kept rising. Harvard dropped that plan within a few years (Cutler and Reber 1998).",
+      "volPathNote": "Voluntary insurance is valued at the prices the market would reach at this table. That assumes everyone chose by expected money: {path}. It is not valued at the first price of 22, which does not last."
     },
     "l4": {
-      "predicted": "At the start, HireBot believes Circles are usually skilled, so a Circle who passes the test gets a good job. At first, training pays off for Circles. A Square who passes still does not convince HireBot, so training pays nothing for Squares, and they stop training. HireBot then sees few skilled Squares and believes even less in them. The belief makes itself true (Coate and Loury 1993).",
+      "predicted": "At the start, HireBot believes Circles are usually skilled. So a Circle who passes the test gets a good job. Training pays off for Circles. A Square who passes still does not convince HireBot. So training pays nothing for Squares, and they stop training. HireBot then sees few skilled Squares and believes in them even less. The belief makes itself true (Coate and Loury 1993).",
       "gap": "Average money gap per round (Circles minus Squares): {gap} coins.",
       "punchline": "No player and no part of HireBot disliked any group. The gap came from old beliefs, incentives, and working hours.",
       "decompTitle": "What caused the gap?",
-      "decompExplain": "We replayed this level with HireBot's rule kept at No Change in every replay, so the vote cannot change the answer, and changed one thing at a time: HireBot starting with the same belief about both groups (0.45), both groups having the same chance of childcare duty (50%), and both changes together. The last column averages {k} replays with different luck; ± is its standard error. The middle column is one example, the replay with your game's luck, so it is noisy.",
+      "decompExplain": "We played this level again many times, with HireBot's rule always at No Change. So the vote cannot change the answer. Each time we changed one thing. Either HireBot starts with the same belief about both groups (0.45). Or both groups have the same chance of childcare duty (50%). Or both changes happen together. The last column is the average of {k} replays with different luck. The ± is its standard error, a measure of how sure the average is. The middle column is one replay with your game's luck, so it is noisy.",
       "colChannel": "Cause",
       "colSame": "One example (your game's luck)",
       "colAvg": "Average of {k} replays (± SE)",
@@ -583,36 +533,36 @@
       "interaction": "Both together",
       "total": "Total gap explained",
       "baselineGap": "Gap with No Change all level",
-      "realWorld": "Circles and Squares are made up. In real life, this is one way economists explain part of the pay gap between men and women: women do more of the caregiving, and some jobs pay much more for long, inflexible hours (Goldin 2014). Employers judging people by group averages adds to it (Phelps 1972; Arrow 1973).",
+      "realWorld": "Circles and Squares are made up. In real life, this helps explain part of the pay gap between men and women. Women do more of the caring for children. Some jobs pay much more for long hours that cannot change (Goldin 2014). Employers who judge people by group averages add to the gap (Phelps 1972; Arrow 1973).",
       "chartTitle": "How HireBot's beliefs changed",
       "chartGapTitle": "How much of the gap each cause explains",
       "you": "You were a {g}{care}. You trained in {k} of 5 rounds.",
       "lesson": "A gap can appear with nobody being prejudiced: old beliefs and childcare duties are enough.",
-      "lessonNote": "Training is risky when failing leaves you in hardship, so fewer people train, and HireBot's belief falls for both groups. It falls faster for Squares, so the gap stays.",
+      "lessonNote": "Training is risky when failing leaves you very poor, so fewer people train. Then HireBot's belief falls for both groups. It falls faster for Squares, so the gap stays.",
       "thisGame": "The gap in your game was {gap} coins per round{policyNote}.",
       "thisGamePolicy": ", with the rule your table voted for in rounds 4 and 5",
-      "decompNote": "With 4 players, one history is mostly luck: a single replay's numbers often differ from the average by 20 coins or more.",
-      "subsidyTotal": "Cheaper Childcare cost {n} coins over the level, paid from outside the game. In real life someone pays for such a rule, so comparing it with the free rules is not like for like."
+      "decompNote": "With 4 players, one game is mostly luck. One replay often differs from the average by 20 coins or more.",
+      "subsidyTotal": "Cheaper Childcare cost {n} coins over the level. This money came from outside the game. In real life someone pays for such a rule. So it is not a fair comparison with the free rules."
     },
     "l5": {
-      "predicted": "Before incomes are known, everyone is in the same position. Once incomes are known, the score pays richer players to want lower taxes, so their votes move. That is plain self-interest. A different question is whether their sense of what is fair moves too. In bargaining experiments, Babcock and Loewenstein (1997) found that it often does: people honestly come to believe that what helps them is also what is fair. So this level asked everyone twice, without pay, what tax they think is fair.",
+      "predicted": "Before incomes are known, everyone is in the same position. Once incomes are known, richer players earn more from lower taxes, so their votes move. That is plain self-interest. A different question is whether their idea of fairness moves too. In experiments, Babcock and Loewenstein (1997) found that it often does. People honestly come to believe that what helps them is fair. So this level asked everyone twice, without pay, what tax is fair.",
       "amendments": "Changes suggested: {n}. Passed: {p}.",
       "donations": "Coins given: {list}.",
       "noDonations": "Nobody gave any coins.",
-      "bought": "{donor} gave {amount} coins to {to}, who then voted {vote} on the donor's change.",
+      "bought": "{donor} paid {amount} coins to {to}. Then {to} voted {vote} on that change.",
       "chartX": "Income rank (1 = poorest)",
       "chartY": "Change in fair tax (points)",
-      "lesson": "Research finds that once people know where they stand, their sense of a fair tax can drift toward their own interest. One game cannot show whether that happened to you.",
+      "lesson": "Research finds that people's idea of a fair tax can move toward their own interest. This happens once they know where they stand. One game cannot show whether that happened to you.",
       "boughtYou": "You gave {amount} coins to {to}, who then voted {vote} on your change.",
-      "boughtToYou": "{donor} gave you {amount} coins, and you then voted {vote} on their change.",
+      "boughtToYou": "{donor} paid you {amount} coins. Then you voted {vote} on their change.",
       "paidLine": "How your paid vote moved: behind the veil you picked {veil}. After learning your income you proposed {prop}. Change: {dt} points.",
       "paidLinePass": "How your paid vote moved: behind the veil you picked {veil}. After learning your income you did not propose a change.",
-      "fairLine": "Before you knew your income you said {f1} was fair. After learning you earn {inc} (number {rank} of {n}, from poorest to richest), you said {f2}.",
+      "fairLine": "Before you knew your income, you said {f1} was fair. Then you learned you earn {inc}. That is number {rank} of {n}, from poorest to richest. After that, you said {f2}.",
       "ownShift": "Your idea of a fair tax moved by {dt} points after you learned your income.",
       "ownShiftZero": "Your idea of a fair tax did not move after you learned your income.",
-      "ownShiftNote": "One person's change can have several causes: what you learned about your income, how the others voted, and the rules that were adopted. One game cannot tell which.",
-      "humanSlope": "Across the {k} people at this table, each step up in income went with a change of {slope} points in the tax they called fair. This describes this table only; it is far too small to show a bias.",
-      "botsProgrammed": "The computer players' fair-tax answers are programmed, not measured, so they are left out here. An Egoist computer player's \"fair\" tax is simply the one that pays it most; the other cards' answers drift toward their own money by a fixed amount.",
+      "ownShiftNote": "One person's change can have several causes. It can come from your income. It can come from the others' votes or from the rules chosen. One game cannot tell which.",
+      "humanSlope": "Here, each step up in income changed the fair tax by {slope} points. This describes {k} people only. It is far too small to show a bias.",
+      "botsProgrammed": "The computer players' fair-tax answers are programmed, not measured. So they are left out here.",
       "chartTitleHumans": "Change in the tax people called fair, by income (people only)",
       "chartTitleYou": "The tax you called fair, before and after learning your income",
       "chartYouSummary": "Before: {f1}%. After: {f2}%.",
@@ -627,8 +577,6 @@
     "scores": "Scores this level",
     "showDetails": "Show details",
     "perRound": "Money each round",
-    "cardBest": "Your card's best choice was {best}. You chose {chose}.",
-    "cardBestNote": "This is what scores best on average for your card, counting the hardship line.",
     "choice": {
       "buyYes": "to buy insurance in round 1",
       "buyNo": "not to buy insurance in round 1",
@@ -637,25 +585,14 @@
       "taxR1": "{t} in round 1"
     }
   },
-  "guess": {
-    "title": "Who had which card?",
-    "intro": "Before the cards are shown, guess each player's secret card. Each right guess is worth 15 points. The computer players are guessing yours too.",
-    "submit": "Submit guesses"
-  },
   "run": {
     "stamp": "GAME OVER",
     "title": "Final results",
     "ranking": "Final ranking",
     "colCitizen": "Player",
-    "colCard": "Secret card",
-    "colLevels": "Level points",
-    "colGuess": "Guess points",
     "colTotal": "Total",
     "ideology": "What your choices say about you",
     "filed": "The Ministry labels you: {label}.",
-    "botGuesses": "What the computer players thought your card was",
-    "botGuessLine": "{bot} guessed {guess}",
-    "yourGuesses": "Your guesses",
     "correct": "right",
     "wrong": "wrong",
     "trust": "Trustworthiness (how often players kept their word)",
@@ -675,9 +612,9 @@
       "LIBERAL_EGALITARIAN": "Effort Over Everything",
       "none": "Hard to Say"
     },
-    "pointsNote": "Each level counts the same: level points = 100 + 50 x (your level score - the table's average) / how widely scores usually spread in that level. A right guess adds 25.",
+    "pointsNote": "Your score is all the money you earned in the five levels.",
     "ideologyNote": "Built only from answers that did not affect your score.",
-    "fairLine": "Asked what tax is fair, you said {f1} before you knew your income and {f2} after.",
+    "fairLine": "Asked what tax is fair, you said {f1} before you knew your income. After, you said {f2}.",
     "bonusLine": "Splitting the bonus pot, you acted like someone who believes in {ideal}.",
     "luckLine": "You guessed luck made up {belief}% of the top earner's income. It was really {truth}%."
   },
@@ -707,13 +644,13 @@
   },
   "about": {
     "title": "About this game",
-    "purpose": "The Veil turns five ideas from economics and philosophy into short levels: choosing rules before you know your place, luck versus hard work, why insurance markets can collapse, how pay gaps can appear without prejudice, and how people's sense of fairness shifts once they know they are rich or poor. The game does not explain the theory while you play. It explains it after each level, using what you just did.",
+    "purpose": "The Veil turns five ideas from economics and philosophy into short levels. You choose rules before you know your place. You see luck against hard work. You see why insurance markets can break down. You see how pay gaps can appear with no prejudice. You see how people's idea of a fair tax moves once they know their income. The game explains each idea after the level, using what you just did.",
     "author": "Designed by Amirreza Akhavan.",
     "methodsTitle": "Notes for economists",
-    "methods": "Scoring. Each round, a player's score is S = 0.5 x (W - H) + 0.5 x k x M. W is the player's own money, H is the hardship penalty, M is the metric on the player's secret Values card, and k is that card's balancing scale. The four metrics are: Egoist, own money minus hardship; Rawlsian, the poorest player's money; Utilitarian, the average player's money; Meritocrat, average money reduced by how far each player's share of money departs from their share of effort. k is 1.66 for the Rawlsian, 1.29 for the Meritocrat and 1 for the others, set in bot-only simulation so that each card's average metric matches average wealth. The hardship line is 40 coins: each coin below it costs 2 more points, weighted like own money. It makes self-interested players risk averse, because a coin lost below the line counts about twice as much as a coin gained, close to the loss aversion of about 2 found in experiments (Tversky and Kahneman 1992).\n\nBots. Bots choose by logit quantal response (McKelvey and Palfrey 1995) over certainty equivalents measured in score points (a coin of own money is one point for an Egoist and half a point for the other cards). The chance of choosing an option is proportional to exp(lambda x CE / 10), a fixed 10-point scale. With lambda = 2, a bot makes a 10-point mistake about 12% of the time and a 30-point mistake almost never. Each bot has constant absolute risk aversion over its round score, u(S) = (1 - exp(-a S)) / a with a = rho / 100, which is defined, increasing and concave at every score; rho is scaled down by a factor of 4 because the hardship line already supplies curvature. This matches the earlier utility's risk aversion only at a score of 50: below that, bots are now less risk averse (half as much at a score of 0), and above it more (about one and a half times at 100). In bot-only simulations the change moved the balance results by about 2 standard errors or less, which says nothing about how people treat risk. Expected values are computed by exact enumeration where the outcomes are few (Levels 1, 3 and 5) and by Monte Carlo from a separate random stream otherwise, so bot reasoning never changes game outcomes. Bots reason one level deep about others. They hold beliefs over other players' Values cards, updated by Bayes' rule after every public vote; messages move those beliefs by a fixed weight times the speaker's record of keeping their word, which is a rule of thumb, not a Bayesian update.\n\nMeasurement. Paid choices measure strategy. Unpaid questions about what is fair are asked separately and never change a score. In Level 5 each player sees how their own unpaid fair-tax answer moved after they learned their income, with no diagnosis: one person's change can come from new information, from the other players' votes, or from the rules adopted, as well as from the self-serving bias Babcock and Loewenstein (1997) describe. A slope across players uses human answers only and is shown only when at least 3 humans played. Computer players' fair-tax answers are programmed, so they are never counted as evidence.\n\nLevel points. Each level is standardized: points = 100 + 50 x (score - table average) / level spread. Each level's spread is the typical within-table standard deviation of scores, measured on bot-only tables.\n\nReproducibility. A game replays exactly from its seed and action log under the same rules. Every game records a hash of the engine code and of the parameters; saved games, downloaded records and multiplayer rooms refuse to continue under different rules. DECISIONS.md records every design decision and parameter change.\n\nBalance. npm run sim plays thousands of bot-only games and reports each statistic as mean ± bootstrap standard error over games, and checks every design target by code (pass or fail, and \"at the bound\" when within 2 standard errors of it). The balance targets (for example, no Values card winning more than 35% of the time) are design targets chosen for the game. They are checked on the same bot tables the parameters were tuned on, so they show the game is balanced for these bots, not anything about people.\n\nKnown limits. Bots are not humans. The game demonstrates mechanisms inside its own model; it does not estimate real-world magnitudes. Its summaries describe one game, not evidence about the player.",
+    "methods": "Scoring. A player's score is their own money, added up over all rounds and levels. There are no secret goal cards.\n\nComputer players. Each computer player has a hidden way of judging outcomes. It cares about one of four things. Its own money, the poorest player's money, the average, or pay that matches effort. A coin below 40 hurts a computer player twice as much. This makes them careful with risk, like real people (Tversky and Kahneman 1992). These hidden views only drive their choices. They never change anyone's score.\n\nHow computer players choose. They use a logit rule (McKelvey and Palfrey 1995). Better options are chosen more often, but not always. The chance of an option grows with exp(lambda x CE / 10). CE is the option's sure-thing value in points. With lambda = 2, a 10-point mistake happens about 12% of the time. A 30-point mistake almost never happens. Each computer player also dislikes risk a little. Its value of a score S is (1 - exp(-a S)) / a. Here a = rho / 100. Values are computed exactly when there are few outcomes (Levels 1, 3 and 5). Otherwise they are estimated from many random draws. These draws use a separate random stream, so they never change the game. Computer players think one step ahead about others. They guess how each other player judges outcomes. They update these guesses after every public vote, by Bayes' rule. Messages move the guesses by a simple fixed rule.\n\nMeasurement. Paid choices show strategy. Unpaid questions about fairness never change a score. In Level 5 you see how your fair-tax answer moved after you learned your income. The game does not say why. A change can come from new facts, the others' votes, or the rules chosen. It can also come from self-serving bias (Babcock and Loewenstein 1997). A slope across players uses human answers only. It is shown only when at least 3 humans played. Computer players' fair-tax answers are programmed, so they never count as evidence.\n\nRepeating a game. A game plays again exactly from its seed and its list of moves. Every game records a code for the rules it used. Saved games, records and rooms stop under different rules. DECISIONS.md records every design decision.\n\nBalance. npm run sim plays thousands of games with computer players only. It reports each number with a standard error, which shows how sure it is. It checks every design target and says pass or fail. These targets are design choices for the game. They are checked on the computer players the game was tuned on. So they say nothing about people.\n\nKnown limits. Computer players are not humans. The game shows mechanisms inside its own model. It does not measure real-world sizes. Its summaries describe one game, not facts about the player.",
     "source": "Source code",
     "noTracking": "No tracking and no accounts. Your settings and saved games stay in this browser.",
-    "rooms": "Multiplayer rooms keep game data on Cloudflare for 24 hours after the last move, with no accounts and no tracking."
+    "rooms": "Multiplayer rooms keep game data on Cloudflare for 24 hours after the last move. There are no accounts and no tracking."
   },
   "ui": {
     "memoHead": "Message from the Ministry",
@@ -793,13 +730,13 @@
   },
   "tips": {
     "decide": "Tap a rule, then press Vote. You don't know your income yet.",
-    "results": "This is how much money everyone ended up with. Your score depends on your secret card.",
+    "results": "This is how much money everyone ended up with. Your score is your own money.",
     "chat": "Other players can say anything. They don't have to tell the truth.",
     "dismiss": "Got it"
   },
   "taxInfo": {
-    "money": "Tax money is shared equally. Some is lost on the way: the higher the tax, the bigger the share that is lost.",
-    "moneyL5": "Tax money first tops up anyone below the minimum income, then the rest is shared equally. Some is lost on the way: the higher the tax, the bigger the share that is lost.",
+    "money": "Tax money is shared equally. Some is lost on the way. The higher the tax, the more is lost.",
+    "moneyL5": "Tax money first lifts anyone below the minimum income. Then the rest is shared equally. Some is lost on the way. The higher the tax, the more is lost.",
     "lossAt": "At {t}% tax, {l}% of what is collected is lost.",
     "lossExample": "For example, at 40% tax, 16% of what is collected is lost."
   },
@@ -869,10 +806,7 @@
   },
   "play": {
     "show": "THE VEIL: LIVE",
-    "tagline": "One life. One season. No refunds.",
-    "hostName": "Dash Fortuna",
-    "hostLabel": "Your host",
-    "onAir": "ON AIR",
+    "tagline": "One life. Five episodes.",
     "disclaimer": "Play mode exaggerates the numbers for drama. The mechanisms are real.",
     "choose": {
       "title": "How do you want to play?",
@@ -880,13 +814,13 @@
       "funDesc": "A whole life in about 20 minutes. Big swings, drama, secrets.",
       "econ": "With the economics",
       "econDesc": "The exact models, formulas and research behind each level.",
-      "resumePlay": "Continue your show",
+      "resumePlay": "Continue your game",
       "resumeStudy": "Continue your economics game"
     },
     "modes": {
-      "title": "Pick your show",
+      "title": "Choose a game",
       "life": "Live a whole life",
-      "lifeDesc": "Five episodes, one bank, no refunds.",
+      "lifeDesc": "Five episodes and one bank for your whole life.",
       "episode": "Play one episode",
       "episodeDesc": "Jump into any episode. Everyone starts with {bank} coins.",
       "soon": "Coming in a later update",
@@ -894,11 +828,11 @@
     },
     "setup": {
       "title": "Casting call",
-      "players": "Contestants",
+      "players": "Players",
       "name": "Your stage name",
-      "difficulty": "How sharp are the other contestants?",
+      "difficulty": "How sharp are the other players?",
       "seed": "Challenge code (optional)",
-      "start": "Go live",
+      "start": "Start",
       "seedHint": "Same code, same game. Use it to play the exact game a friend played.",
       "levels": {
         "EASY": "See what the audience thinks. Bots are mostly honest.",
@@ -910,7 +844,7 @@
         "EASY": "Easy",
         "HARD": "Hard: no poll, no hints"
       },
-      "avatar": "Your contestant",
+      "avatar": "Your character",
       "avatars": {
         "hex": "Hexagon",
         "round": "Ball",
@@ -928,10 +862,10 @@
         "intro": "You vote on how money is shared before you know your income. In round 2 you can peek first, for a price. Everyone sees who peeked."
       },
       "2": {
-        "name": "First Hustle",
-        "pitch": "Effort, luck and a jackpot. Nobody can tell which is which.",
+        "name": "First Job",
+        "pitch": "Effort, luck and a big win. Nobody can tell which is which.",
         "sponsor": "Sponsored by GrindSet Energy Drinks",
-        "intro": "Your income is talent times effort, plus a luck die. Only incomes are public. Then the table votes the Hustle Prize to whoever really worked."
+        "intro": "Your income is talent times effort, plus a luck die. Only incomes are public. Then the table votes the Hard Work Prize to whoever really worked."
       },
       "3": {
         "name": "Bad Luck Season",
@@ -964,10 +898,9 @@
       "you": "You",
       "rank": "#{n}",
       "rankLabel": "Rank {n}",
-      "missionBar": "{name}: {value} of {goal}",
       "chat": "Chat ({n})",
       "menu": "Menu",
-      "ranking": "Live ranking",
+      "ranking": "Ranking",
       "danger": {
         "green": "Safe",
         "amber": "Getting tight",
@@ -1037,7 +970,7 @@
         "INHERITANCE": {
           "name": "Surprise Inheritance",
           "text": "A distant relative you never met remembered you.",
-          "effect": "One random contestant gets 60 coins after taxes."
+          "effect": "One random player gets 60 coins after taxes."
         },
         "LOTTERY": {
           "name": "Lottery Fever",
@@ -1048,7 +981,7 @@
       "L2": {
         "QUIET": {
           "name": "Quiet week",
-          "text": "The grind continues. Quietly.",
+          "text": "Nothing special happens this time.",
           "effect": "Nothing changes this round."
         },
         "LUCKY": {
@@ -1069,7 +1002,7 @@
         "VIRAL": {
           "name": "Viral Video",
           "text": "Someone's cat did something. Money followed.",
-          "effect": "One random contestant's luck is 80 higher this round."
+          "effect": "One random player's luck is 80 higher this round."
         },
         "WIFI": {
           "name": "Bad Wi-Fi Week",
@@ -1117,23 +1050,23 @@
       "L5": {
         "QUIET": {
           "name": "Quiet finale",
-          "text": "The lobbyists are on vacation.",
+          "text": "Nothing special happens this time.",
           "effect": "Nothing changes."
         },
         "LOBBYIST": {
-          "name": "Lobbyist Convention",
-          "text": "The hotel bar is full of friendly strangers.",
-          "effect": "You can donate up to 60 instead of 40."
+          "name": "Big Payments",
+          "text": "People with money want to change the rules.",
+          "effect": "You can pay up to 60 for a yes vote, not 40."
         },
         "LEAKED_RECEIPTS": {
-          "name": "Leaked Receipts",
-          "text": "Someone left the ledger on the photocopier.",
-          "effect": "Every donation is shown before the votes."
+          "name": "Open Payments",
+          "text": "Every payment is made public.",
+          "effect": "Everyone sees every payment before the votes."
         },
         "PANIC": {
-          "name": "Constitutional Panic",
-          "text": "The lawyers are reading the fine print. Slowly.",
-          "effect": "An amendment needs every vote but one."
+          "name": "Hard to Change",
+          "text": "Changing the rules is harder this time.",
+          "effect": "A change to the rules needs every vote but one."
         }
       }
     },
@@ -1216,7 +1149,7 @@
       "momentSwingYou": "Round {r}: you {change} coins.",
       "bankChange": "Your bank: {from} to {to}",
       "results": "Full results",
-      "colName": "Contestant",
+      "colName": "Player",
       "colBank": "Bank",
       "colScore": "Score",
       "again": "Play again",
@@ -1251,49 +1184,49 @@
       "close": "Close",
       "L3": [
         "SafeHands priced each round from the last round's buyers.",
-        "Low-risk people stopped buying, so the pool got riskier and the price climbed. That's adverse selection.",
-        "A mandate keeps everyone in the pool, so the price stops climbing.",
+        "Low-risk people stopped buying, so the pool got riskier and the price climbed. Economists call this adverse selection: only the risky stay.",
+        "A rule that everyone must buy keeps everyone in the pool. So the price stops climbing.",
         "The Bar is underwriting: real insurers check who is risky. Here the only check was what people said.",
         "People who buy insurance aren't only the risky ones. Careful people buy too. That's why insurers can't just read you from your order.",
-        "Calling a risk claim is a medical check: insurers pay to verify only when an applicant looks risky, and a caught misstatement voids the policy."
+        "Calling a risk claim is like a medical check. Insurers pay to check only people who look risky. A false claim loses the cover."
       ],
       "link": "See the exact model in the economics version",
       "L4": [
         "HireBot hired by a belief about each group, updated from last year's workers.",
-        "Squares started with a lower belief, so a passing Square still fell short of the bar. Training paid them less, so fewer trained.",
+        "Squares started with a lower belief. So a Square who passed still did not get the good job. Training paid them less, so fewer trained.",
         "That kept the belief low. Nobody was prejudiced: the numbers fed themselves. That's statistical discrimination.",
         "Everyone says they trained. Talk is cheap, so the old belief about your group still decides.",
-        "The policies change what the meter sees (blind hiring), who must be hired (a quota) or what long hours cost (childcare).",
-        "The judge seat is the real-world hiring manager: paid for good hires, blamed for bad ones, reading talk that costs nothing.",
-        "Calling a training claim is a reference check: costly, so a hirer checks only the claims it doubts, and a caught bluff loses the job."
+        "The new rules change three things. Blind hiring changes what the meter sees. A fixed share changes who is hired. Childcare help changes what long hours cost.",
+        "The judge seat is a real hiring manager. They are paid for good hires and blamed for bad ones. They hear talk that costs nothing.",
+        "Calling a training claim is like checking a reference. It costs something, so a boss checks only doubtful claims. A caught bluff loses the job."
       ],
       "L1": [
-        "In round 1 nobody knew their income, so everyone voted as if they could be anyone.",
+        "In round 1 nobody knew their income. So everyone voted as if they could be anyone.",
         "Peekers knew. The richer the card, the more they voted for less sharing.",
-        "That's the veil of ignorance: a rule you pick before you know your place is closer to fair.",
+        "That's the veil of ignorance. A rule you pick before you know your place is closer to fair.",
         "Taxes leak a little here, so sharing costs some of the pie. The vote is a trade between pie and protection.",
         "The Peek is information: real voters always know their place. That's why the veil is a thought experiment.",
-        "Calling a promise is fact-checking: it costs something to check, so you only check when a promise sounds too convenient."
+        "Calling a promise is fact-checking. Checking costs something, so you only check a promise that sounds too good."
       ],
       "L2": [
         "Income mixed talent, effort and luck, and only the total was public.",
-        "So the Hustle Prize went to who looked like a hard worker, often a lucky one.",
+        "So the Hard Work Prize went to whoever looked hard-working. Often that was a lucky player.",
         "Claims were cheap, so they drifted up. That's cheap talk.",
-        "Higher taxes cut what an extra hour earns you, so people worked less. That's the incentive cost of redistribution.",
-        "The Hustle Prize is performance pay: rewarding effort when you can only see results.",
-        "Calling hours is a timesheet audit: checking costs money, so a firm audits only when a report looks off, and a caught padder loses the bonus."
+        "Higher taxes cut what an extra hour earns you, so people worked less. Moving money from rich to poor has this cost.",
+        "The Hard Work Prize is performance pay: rewarding effort when you can only see results.",
+        "Calling hours is like a firm checking work records. Checking costs money, so a firm checks only odd reports. A player caught lying loses the prize."
       ],
       "L5": [
         "Behind the veil, everyone voted on rules without knowing their income.",
-        "Once incomes landed, fair answers moved toward each person's own interest.",
+        "Once incomes were shown, fair answers moved toward each person's own interest.",
         "The bots here are programmed to shift that way, so the slope is built in. With people, it's the question.",
         "Changing the rules needed a supermajority, and money could buy votes, or not.",
-        "Bought Votes is lobbying: paying for a vote you can't check until the ballots land.",
-        "Calling a vote promise is fact-checking a politician: checking costs something, so you check the promises that matter most."
+        "Paying for votes is called lobbying. You cannot check the vote until the ballots are counted.",
+        "Calling a vote promise is like checking a politician. Checking costs something, so you check the promises that matter most."
       ]
     },
     "intro": {
-      "go": "Roll the cameras",
+      "go": "Start",
       "rules": "How this episode works"
     },
     "settings": {
@@ -1356,7 +1289,7 @@
       "menuTitle": "Menu",
       "menuChat": "Chat",
       "menuClose": "Close",
-      "menuQuit": "Leave the show",
+      "menuQuit": "Leave the game",
       "results": "Full results",
       "ranking": "Final ranking",
       "chose": {
@@ -1372,7 +1305,7 @@
         "launchGym": "SafeHands signed you up. You hit the gym."
       },
       "launchTitle": "Launch cover",
-      "launchDesc": "SafeHands signs everyone up for the launch season, at {p} coins. After that, it's your choice.",
+      "launchDesc": "In the first rounds, SafeHands insures everyone for {p} coins. After that, you choose.",
       "headLaunch": "Everyone was in, so the new price is the whole table's average risk.",
       "subLaunch": "From now on, buying cover is your choice.",
       "skip": "Skip",
@@ -1454,7 +1387,7 @@
       "barredMany": "{names} are barred.",
       "refusedMany": "{names} applied for cover and were turned away.",
       "and": " and ",
-      "rule": "Members are last round's cover holders. You are barred if more than half of the other members vote for it, and at least two do. With two contestants nobody can be barred.",
+      "rule": "Members are last round's insured players. You are barred if more than half of the other members vote for it. At least two must vote. With two players nobody can be barred.",
       "notAppliedNamed": "{names} didn't apply, so no cover this round."
     },
     "cards": {
@@ -1469,7 +1402,7 @@
       "peakLie": "{name} lied {n}. {name} was {truth}.",
       "peakHonest": "Not one lie. Nobody tell the network.",
       "peakLieYou": "You lied {n}. You were {truth}.",
-      "peakLieYouPlain": "You lied {n}. The cameras loved it. The receipts will too.",
+      "peakLieYouPlain": "You lied {n}.",
       "word": {
         "LOW": "Low",
         "HIGH": "High"
@@ -1501,7 +1434,7 @@
       "tax": "Voting a {t} tax",
       "effort": "Working {e} hours",
       "prize": "Voting {name} for the prize",
-      "noDonate": "Keeping your donation"
+      "noDonate": "Not paying for a yes vote"
     },
     "myCards": {
       "label": "Your secret cards",
@@ -1511,10 +1444,10 @@
         "CALM": "Calm"
       },
       "worryLine": {
-        "WORRIER": "End a round in debt and you pay {r} of the debt as interest, rounded up.",
+        "WORRIER": "If you end a round in debt, you pay {r} of the debt as interest. It is rounded up.",
         "CALM": "No interest on debt."
       },
-      "unknown": "Nobody knows how many players are high risk or Worriers. Not even the host."
+      "unknown": "Nobody knows how many players are high risk or Worriers."
     },
     "opening": {
       "skip": "Skip",
@@ -1524,7 +1457,7 @@
       "dots": "Card {n} of {of}",
       "c1": {
         "headline": "A game show about fair play",
-        "body": "Live a whole life on air in five episodes. Each one is a real economics problem: luck, work, insurance, hiring, and who writes the rules."
+        "body": "Live a whole life in five episodes. Each one is a real economics problem. They are luck, work, insurance, hiring, and who writes the rules."
       },
       "c2": {
         "headline": "Everyone has secrets",
@@ -1562,8 +1495,8 @@
       "rowShort": "Give coins"
     },
     "about": {
-      "deal": "Quick and fun, Episode 3: every risk card and worry card is dealt 50/50, and nobody is told the mix. One hidden rule: at a table of 3 or 4, the risk cards are dealt again until at least one player is high risk and one is low risk. With everyone the same, there is nobody to screen out, so the episode has nothing to show. A table of 2 is never dealt again.",
-      "call": "Call it (Play): staking coins to check a claim is costly state verification. Checking costs something, so you check only when you suspect (Townsend 1979, Journal of Economic Theory 21)."
+      "deal": "Quick and fun, Episode 3: every risk card and worry card is dealt 50/50. Nobody is told the mix. One hidden rule applies at a table of 3 or 4. The risk cards are dealt again until both kinds are there. If everyone had the same risk, the episode would have nothing to show. A table of 2 is never dealt again.",
+      "call": "Call it (Play): you pay coins to check a claim. Checking costs something, so you check only when you doubt a claim. Economists call this costly checking (Townsend 1979, Journal of Economic Theory 21)."
     },
     "times": {
       "one": "once",
@@ -1607,7 +1540,7 @@
       },
       "judge": {
         "title": "You are HireBot",
-        "pay": "Tap each worker you want on the complex job (you get +{g} if trained, -{l} if not). The rest get simple. Base 40.",
+        "pay": "Tap each worker you want on the complex job. You get +{g} if they trained, -{l} if not. The rest get the simple job. Base pay 40.",
         "hidden": "Group hidden",
         "meterNote": "Hire past the line ({p}).",
         "submit": "Confirm hires",
@@ -1641,7 +1574,7 @@
       "meter": "Meter {p}",
       "complex": "Complex",
       "simple": "Simple",
-      "quota": "Quota hire",
+      "quota": "Fixed share hire",
       "policy": {
         "title": "Which rule for HireBot?",
         "how": "Rounds {a} and {b} use the rule with the most votes.",
@@ -1664,7 +1597,7 @@
         "label": "Round {r} hires",
         "youJudged": "You judged. You earn {n}.",
         "judgeBase": "Base {b}: you gave nobody the complex job.",
-        "judgeWhy": "Base {b}, +{gp} for trained complex hires ({g} x {gu}), -{lp} for untrained ones ({l} x {lu}). Each row shows the worker's own pay.",
+        "judgeWhy": "Base {b}. Plus {gp} for trained complex hires ({g} x {gu}). Minus {lp} for untrained ones ({l} x {lu}). Each row shows the worker's own pay.",
         "youComplex": "You got the complex job. You earn {n}.",
         "youSimple": "You got the simple job. You earn {n}.",
         "judgePay": "{name} earned {n} as HireBot.",
@@ -1727,7 +1660,7 @@
         },
         "P2": {
           "name": "Safety Net",
-          "desc": "A floor of 40 for all."
+          "desc": "Everyone gets at least 40."
         },
         "P3": {
           "name": "Middle Way",
@@ -1744,7 +1677,7 @@
         "deck": "Incomes this episode: {a}, {b}, {c} or {d}. You find out after the vote.",
         "rules": "The rule with the most votes sets the tax. Tax is shared equally, and some leaks.",
         "living": "Living costs {c} coins a round, taken from every bank.",
-        "list": "Rules: Free Market (no tax), Safety Net (everyone gets at least 40), Middle Way (gap at most 100), Help the Poorest."
+        "list": "Rules: Free Market has no tax. Safety Net gives everyone at least 40. Middle Way keeps the gap at 100 or less. Help the Poorest lifts the poorest most."
       },
       "peek": {
         "title": "Peek at your income?",
@@ -1806,12 +1739,12 @@
       "cards": {
         "label": "Your card",
         "talent": "Talent {a}",
-        "how": "Each hour of effort earns you 4 x your talent = {per} coins, plus a luck die. Hours cost you more the more you work.",
+        "how": "Each hour of work earns 4 x your talent = {per} coins. Then luck adds or takes some. The more hours you work, the more each hour costs you.",
         "secret": "Your talent, hours and die are secret. Everyone sees your total income."
       },
       "tax": {
         "title": "What tax do you vote for?",
-        "how": "The middle vote wins; with 2 or 4 players, the lower of the two middle votes. Tax is shared equally; some leaks.",
+        "how": "The middle vote wins. With 2 or 4 players, the lower middle vote wins. Tax is shared, and some is lost.",
         "none": "No tax",
         "shared": "Shared out",
         "submit": "Vote"
@@ -1832,12 +1765,12 @@
         "you": "You made {y}. Your die: {d}.",
         "hidden": "Hours and other dice stay secret until the end.",
         "cameras": "The cameras showed everyone's hours.",
-        "next": "To the Hustle Prize",
+        "next": "To the Hard Work Prize",
         "how": "20 base + {h}h x {per} = {w} more, then your die {d}."
       },
       "prize": {
         "title": "Who worked hardest?",
-        "how": "They win the {n}-coin Hustle Prize. Not you. A tie goes to the audience's pick.",
+        "how": "They win the {n}-coin Hard Work Prize. Not you. A tie goes to the audience's pick.",
         "two": "With two of you, the votes always tie. The audience gives the {n} coins to whoever looks hardest-working from income and claims.",
         "submit": "Vote",
         "earned": "made {y}"
@@ -1846,7 +1779,7 @@
         "net": "You made {y}. After the {t} tax, the equal share and the cost of your hours: {k}.",
         "netGifts": "Gifts: {n}.",
         "netPrize": "Plus the prize: {n}.",
-        "label": "The Hustle Prize",
+        "label": "The Hard Work Prize",
         "you": "You won {n} coins.",
         "one": "Prize to {name}: {n} coins.",
         "split": "Split: {names}.",
@@ -1858,11 +1791,10 @@
       "peak": {
         "title": "Who really worked?",
         "stamp": "R{r} {e}h, die {d}, {stamp}",
-        "star": "{name} won or shared the Hustle Prize {n}x. Worked {e} hours a round. Best die {d}.",
-        "starYou": "You won or shared the Hustle Prize {n}x. You worked {e} hours a round. Best die {d}.",
-        "none": "Nobody won outright. The table couldn't agree who hustled.",
-        "unlucky": "{name}: worked hard, rolled badly.",
-        "host": "Effort is invisible. Luck is loud. Our sponsor sells both."
+        "star": "{name} won or shared the Hard Work Prize {n}x. Worked {e} hours a round. Best die {d}.",
+        "starYou": "You won or shared the Hard Work Prize {n}x. You worked {e} hours a round. Best die {d}.",
+        "none": "Nobody won outright. The table couldn't agree who worked hardest.",
+        "unlucky": "{name}: worked hard, rolled badly."
       },
       "sum": {
         "lie": "{name} overclaimed effort {n}.",
@@ -1874,106 +1806,76 @@
       }
     },
     "l5": {
-      "rules": "Tax {t}, floor {F}",
-      "tax": "Tax rate",
-      "floor": "Floor: everyone gets at least",
-      "YES": "Yes",
-      "NO": "No",
-      "said": {
-        "YES": "yes",
-        "NO": "no",
-        "SILENT": "silent"
-      },
-      "cards": {
-        "label": "The finale",
-        "title": "Write the rules. Then find out where you stand.",
-        "deck": "Incomes this time: {list}.",
-        "how": "Middle votes win (the lower middle one with 2 or 4 players). After the reveal, anyone who proposes a change can pay others for votes, in secret.",
-        "life": "This time your incomes are your banks. Everyone can see them."
-      },
-      "veil": {
-        "title": "Which rules do you write?",
-        "how": "You don't know your income yet.",
-        "submit": "Submit",
-        "howLife": "Everyone can see every bank."
-      },
+      "rules": "Tax {t}, minimum {F}",
+      "tax": "Tax",
+      "floor": "Minimum everyone gets",
+      "floorShort": "Minimum",
+      "event": "Event: {name}.",
       "fair": {
         "title": "What tax is fair?",
-        "before": "Unpaid. Just your opinion, before you know your income.",
-        "after": "Unpaid. Same question, now that you know.",
-        "submit": "Answer",
-        "beforeLife": "Unpaid. Just your opinion, before the rules land.",
-        "born": "Unpaid. Before you're born. You'll be asked again at the finale.",
-        "label": "Fair tax (unpaid, your opinion):",
-        "proposeRow": "Propose a change (optional)"
+        "born": "Just your opinion. It does not change your score.",
+        "submit": "Answer"
+      },
+      "veil": {
+        "title": "Vote on the rules",
+        "how": "You do not know your coins yet.",
+        "howLife": "Everyone can see every bank.",
+        "submit": "Vote"
       },
       "inc": {
-        "label": "The incomes, poorest first",
-        "labelLife": "The banks, poorest first",
-        "now": "These are the rules now. Next: change them, if you can.",
-        "next": "To the lobby"
+        "label": "Everyone's coins, poorest first",
+        "labelLife": "Everyone's bank, poorest first",
+        "won": "The middle vote won: {rules}.",
+        "now": "Next, you can propose a change.",
+        "next": "Next"
       },
-      "lobby": {
-        "now": "Now: {rules}",
-        "propose": "Propose: {rules}",
-        "keep": "Keep the rules",
-        "donate": "Pay someone to back your change?",
-        "donatePublic": "Pay someone to back your change?",
-        "nobody": "Nobody",
+      "prop": {
+        "title": "Propose a change?",
+        "now": "Now: {rules}.",
+        "lower": "Lower {what}",
+        "higher": "Higher {what}",
+        "pay": "Pay for a yes vote:",
+        "payPublic": "Pay for a yes vote. Everyone sees it:",
         "amount": "Amount",
-        "title": "Your amendment",
-        "keepNow": "Propose a change? Now: {rules}",
-        "yours": "Your amendment: {rules}",
-        "how": "Their claims are shown. Money goes in secret.",
-        "howLeaked": "Their claims are shown. Leaked Receipts: payments are public this time."
+        "submit": "Propose this change",
+        "keep": "Keep the rules"
       },
-      "claim": {
-        "title": "How will you vote on each change?",
-        "how": "Tap Yes or No to claim it. Leave both off to say nothing."
+      "votes": {
+        "title": "Tick each change you want.",
+        "need": "A change needs {n} yes votes.",
+        "now": "Now",
+        "you": "You",
+        "paid": "+{n}",
+        "yesAria": "Vote yes on {name}'s change",
+        "submit": "Vote"
       },
-      "amend": {
-        "label": "Change {k} of {n}, from {name}",
-        "now": "Now: {rules}. Needs {n} yes votes.",
-        "passedBefore": "{name}'s change just passed.",
-        "got": "{name} secretly gave you {n} coins.",
-        "submit": "Vote",
-        "claims": "What they claimed: {list}",
-        "ask": "Vote yes on {rules}?",
-        "passedBeforeYou": "Your change just passed."
+      "result": {
+        "label": "The result",
+        "title": "Who voted what"
       },
       "whole": {
-        "label": "The last twist",
-        "title": "The new rules apply to everything you've earned",
-        "how": "Earnings since Episode 1 pay {t} tax. The pot lifts everyone's to at least {F}; the rest is shared.",
-        "none": "The rules that won are tax {t} and floor {F}: they take nothing and give nothing, so every bank stays as it is.",
+        "how": "Coins earned since Episode 1 pay {t} tax. Everyone then gets at least {F}. The rest is shared.",
+        "none": "The final rules are tax {t} and minimum {F}. They take and give nothing.",
         "row": "{a} to {b}",
-        "note": "Rows show score: coins earned since Episode 1. Podiums show whole banks, birth money included."
+        "note": "These rows show coins earned since Episode 1."
       },
       "peak": {
-        "label": "The ballots",
         "final": "Final rules: {rules}",
-        "dropped": "{name}'s amendment matched the rules already in force, so it was dropped.",
-        "am": "{name}'s {rules}: {res}, {y} yes.",
-        "passed": "passed",
-        "failed": "failed",
-        "bought": "{name} took {n} from {donor}. Voted yes.",
-        "betray": "{name} took {n} from {donor}. Voted no.",
-        "shift": "Your fair tax: {a} before, {b} after (moved {d} percentage points).",
-        "hostBought": "Money talks. Sometimes it just mumbles.",
-        "hostClean": "No money changed hands. Our sponsors are devastated.",
-        "kept": "(kept)",
-        "broke": "(broke promise)",
-        "boughtYou": "{donor} gave you {n}. You voted yes.",
-        "betrayYou": "{donor} gave you {n}. You voted no.",
-        "betrayYours": "{name} took your {n}. Voted no.",
-        "boughtYours": "{name} took your {n}. Voted yes."
+        "dropped": "{name}'s change was the same as the rules now, so it was dropped.",
+        "am": "{name}: {rules}. {res} with {y} yes.",
+        "passed": "Passed",
+        "failed": "Failed",
+        "bought": "{name} took {n} from {donor} and voted yes.",
+        "betray": "{name} took {n} from {donor} and voted no.",
+        "boughtYou": "{donor} paid you {n}. You voted yes.",
+        "betrayYou": "{donor} paid you {n}. You voted no.",
+        "betrayYours": "{name} took your {n} and voted no.",
+        "boughtYours": "{name} took your {n} and voted yes."
       },
       "sum": {
         "lie": "{name} broke a vote promise {n}.",
         "lieYou": "You broke a vote promise {n}."
-      },
-      "short": "{t} tax, {F} floor",
-      "compact": "{t}, {F}"
+      }
     },
     "life": {
       "next": "On to Episode {n}",
@@ -1992,7 +1894,7 @@
       "title": "Your life, itemized.",
       "unchallenged": "Ep{ep}: {name} said \"{said}\". Lie. Nobody called it.",
       "exposed": "Ep{ep}: {name} said \"{said}\". Lie. Called and caught.",
-      "betrayal": "Ep5: {name} took {n} from {donor}. Voted no.",
+      "betrayal": "Ep5: {name} took {n} from {donor} and voted no.",
       "none": "Not one lie all life. The network is furious.",
       "skip": "Skip",
       "next": "See how you played",
@@ -2105,7 +2007,7 @@
       },
       "FREE_RIDER": {
         "name": "Free Rider",
-        "desc": "Won the Hustle Prize on a little work."
+        "desc": "Won the Hard Work Prize on a little work."
       },
       "GLASS_CEILING": {
         "name": "Glass Ceiling Breaker",
@@ -2113,14 +2015,14 @@
       },
       "KINGMAKER": {
         "name": "Kingmaker",
-        "desc": "Your donation bought the deciding vote."
+        "desc": "Your payment won the deciding vote."
       },
       "VEIL_PIERCER": {
         "name": "Veil Piercer",
         "desc": "Peeked, and your rule won."
       },
       "JACKPOT": {
-        "name": "Jackpot",
+        "name": "Big Win",
         "desc": "Rolled the top luck face."
       },
       "CLEAN_RECORD": {
@@ -2141,14 +2043,14 @@
       },
       "TOOK_THE_MONEY": {
         "name": "Took the Money",
-        "desc": "Took a donation and voted no."
+        "desc": "You took a payment and voted no."
       }
     },
     "pt": {
       "toggle": "Playtest mode (keeps a private log on this device and adds a short survey)",
       "open": "Playtest: a short survey",
       "title": "Quick survey",
-      "how": "Tap your answers. Skip anything. Nothing is sent: you copy a code and give it to whoever asked you to test.",
+      "how": "Tap your answers. You can skip anything. Nothing is sent. You copy a code and give it to the person who asked you.",
       "skip": "Skip",
       "send": "Make my results code",
       "codeHow": "Copy this code and send it back:",
@@ -2199,11 +2101,6 @@
         "unclear": {
           "yes": "Yes",
           "no": "No"
-        },
-        "missionChanged": {
-          "yes": "Yes",
-          "bit": "A bit",
-          "no": "No"
         }
       },
       "results": "Playtest results",
@@ -2213,7 +2110,7 @@
       "totals": "Totals",
       "tTesters": "Testers: {n}",
       "tReplay": "Tapped Play again within 10 s: {n} of {of}",
-      "tFirst": "Median time to first decision: {s} s",
+      "tFirst": "Middle time to first decision: {s} s",
       "tSlow": "Longest screens: {list}",
       "tAgain": "Another round? {list}",
       "tWho": "Play with: {list}",
@@ -2237,11 +2134,11 @@
       "k": {
         "income": "Income",
         "incomeFinale": "The finale covers living costs",
-        "rule": "The rule (tax, share, floor)",
+        "rule": "The rule (tax, share, minimum)",
         "peek": "Peek",
         "inheritance": "Inheritance",
         "gift": "Gifts",
-        "prize": "Hustle Prize",
+        "prize": "Hard Work Prize",
         "hours": "Cost of your hours",
         "pay": "Pay",
         "cover": "Cover",
@@ -2250,12 +2147,12 @@
         "loss": "Wheel hit",
         "training": "Training",
         "judge": "HireBot pay",
-        "donation": "Donations",
+        "donation": "Payments for votes",
         "call": "Calls",
         "comeback": "Second Chance",
         "living": "Living costs",
         "interest": "Worrier interest",
-        "levy": "Childcare levy",
+        "levy": "Childcare cost",
         "other": "Other"
       },
       "rounded": "Shown in whole coins, rounded so the lines add up. The game keeps the exact amounts."
@@ -2295,7 +2192,7 @@
       },
       "broke": "Broke promise",
       "kept": "Kept",
-      "l2avg": "About {e} hours a round. Hustle Prizes: {w}.",
+      "l2avg": "About {e} hours a round. Hard Work Prizes: {w}.",
       "yes": "Yes",
       "no": "No",
       "l5card": "{name}: {rules}",
@@ -2330,7 +2227,7 @@
       "spinning": "The wheel is turning...",
       "silent": "Silent",
       "voted": "Voted",
-      "birthNotScored": "Birth income is not scored: from Episode 2 on, your score counts what you make from here.",
+      "birthNotScored": "Birth income does not count. From Episode 2 on, your score counts what you make.",
       "callingShort": "Calling {name} ({n})."
     },
     "sound": {
@@ -2346,7 +2243,7 @@
         "bonus": "{n} Second Chance"
       },
       "isBank": "Your score is your bank: {s}.",
-      "isBankSince": "Your score is {s}: the {b} you made since Episode 1 (birth income is not scored).",
+      "isBankSince": "Your score is {s}. It is the {b} you made since Episode 1. Birth income does not count.",
       "bonusLine": "Plus {p} Second Chance points."
     },
     "coach": {
@@ -2380,14 +2277,14 @@
         "HireBot's meter only knows the test and last year's beliefs."
       ],
       "L5": [
-        "Write the rules for sharing before you know your income.",
-        "Then anyone can propose a change and secretly pay for votes.",
-        "The middle vote wins."
+        "First, vote on a tax and a minimum everyone gets. Later you get {list} coins, by luck.",
+        "Then you see everyone's coins. Anyone can propose a change to the rules and pay for yes votes.",
+        "At the end, the final rules act on your coins. Tax is taken and the minimum is paid."
       ],
       "L5life": [
-        "Everyone can see every bank. Write the rules for sharing them.",
-        "Then anyone can propose a change and secretly pay for votes.",
-        "Then the banks are shared out under the rules that win."
+        "First, vote on a tax and a minimum everyone gets. Everyone can see every bank.",
+        "Then anyone can propose a change to the rules and pay for yes votes.",
+        "At the end, the final rules act on the coins you earned since Episode 1."
       ],
       "new": {
         "claim": "New: say things about yourself. Lies allowed.",
@@ -2428,7 +2325,7 @@
       "worked": "You worked {e} hours (pay minus the cost of your hours).",
       "dieUp": "your die was kind.",
       "dieDown": "your die was unkind.",
-      "prize": "the table gave you the Hustle Prize.",
+      "prize": "the table gave you the Hard Work Prize.",
       "tax": "the {t} tax and the equal share.",
       "launch": "SafeHands signed you up for launch cover.",
       "coverHit": "You bought cover. The wheel hit you, so it saved you {loss}.",
@@ -2460,7 +2357,7 @@
     },
     "styles": {
       "title": "Three style directions",
-      "intro": "The same two screens, the Episode 3 move and the Episode 3 reveal, drawn three ways. A preview only: the game keeps its current look until one is chosen.",
+      "intro": "The same two screens from Episode 3, drawn three ways. This is only a preview. The game keeps its current look until one is chosen.",
       "dashMove": "Prices are up and suddenly everyone's low risk. Interesting.",
       "dashReveal": "Two liars, one caught. Television!",
       "revealHead": "Marigold said \"low risk\" twice and was high risk.",
@@ -2516,7 +2413,7 @@
         "regime": "In Episode {ep} you voted {rule}.",
         "train": "In Episode {ep} you paid to train.",
         "policy": "In Episode {ep} you voted {rule} for HireBot.",
-        "veil": "In the finale you wrote a {t} tax with a floor of {F}.",
+        "veil": "In the finale you voted for a {t} tax with a minimum of {F}.",
         "lobby": "In the finale you paid someone for their vote."
       }
     },
@@ -2526,12 +2423,12 @@
       "priceSame": "Cover still costs {b}.",
       "priceGone": "Nobody bought cover. SafeHands left town.",
       "vote": "The table voted: {rule}.",
-      "prize": "Hustle Prize: {names}.",
+      "prize": "Hard Work Prize: {names}.",
       "policy": "The table chose a new HireBot rule: {rule}.",
       "income": "You made {y} this round (your luck die: {d}).",
       "barred": "The pool barred {names}.",
       "barredYou": "The pool barred you.",
-      "rules": "The table wrote the rules: tax {t}, floor {F}. The rules that win apply to everything earned since Episode 1."
+      "rules": "The table chose the rules: tax {t}, minimum {F}. They apply to everything earned since Episode 1."
     },
     "challenge": {
       "label": "Optional challenge",
@@ -2556,7 +2453,7 @@
         },
         "FLOOR_50": {
           "name": "Nobody goes under",
-          "desc": "Keep the poorest contestant above 50 at the end of every episode."
+          "desc": "Keep the poorest player above 50 at the end of every episode."
         },
         "NEVER_LIE": {
           "name": "Honest all the way",
@@ -2571,8 +2468,8 @@
           "desc": "As HireBot, make no bad hire."
         },
         "HUSTLE": {
-          "name": "Hustler",
-          "desc": "Win a Hustle Prize in Episode 2."
+          "name": "Hard Worker",
+          "desc": "Win a Hard Work Prize in Episode 2."
         },
         "NO_COVER": {
           "name": "Go it alone",
@@ -2587,6 +2484,19 @@
           "desc": "Train every round you work in Episode 4."
         }
       }
+    },
+    "note": {
+      "noLie": "Nobody lied.",
+      "jackpot": "{name} had the best round.",
+      "jackpotYou": "You had the best round.",
+      "disaster": "{name} had bad luck with no cover.",
+      "disasterYou": "You had bad luck with no cover.",
+      "betrayal": "{name} said one thing and did another.",
+      "betrayalYou": "You said one thing and did another.",
+      "debt": "{name} is now in debt.",
+      "debtYou": "You are now in debt.",
+      "comeback": "{name} moved up from last place.",
+      "comebackYou": "You moved up from last place."
     }
   }
 }

@@ -1,6 +1,5 @@
 // Shared helpers for the engine and level definitions. No UI, no browser APIs.
 import { BOT, BOT_PROFILES, DIFFICULTY, VALUES_PRIOR } from './params';
-import { roundScore, valuesMetric } from './scoring';
 import { flavorIndex, stream, type Rng, standalone, hashString } from './rng';
 import { missionValue, playFinishRound, playScore } from './play/rules';
 import type {
@@ -41,6 +40,15 @@ export function makeBotProfile(key: BotKey, difficulty: Difficulty): BotProfile 
   };
 }
 
+/**
+ * V10 (D-231): Study without missions. The secret values card, the card guesses and the values talk are gone; a
+ * player's score is their own money, as in Play. Bots keep their dealt values card as a hidden personality that
+ * drives their choices. Play has had no missions since V5 (D-210) and is not affected.
+ */
+export function studyNoMissions(s: GameState): boolean {
+  return !s.play;
+}
+
 export function botParams(s: GameState, pid: PlayerId) {
   const p = playerOf(s, pid);
   return p.botProfile ?? { key: 'ugo' as const, rho: 1, lambda: 3, honesty: 1, sigma: 0 };
@@ -71,14 +79,18 @@ export function finishRound(s: GameState, W: number[], effortShares: number[], h
     s.history.push(rec);
     return;
   }
-  s.players.forEach((p, i) => {
-    rec.W[p.id] = W[i];
-    rec.M[p.id] = valuesMetric(p.values, W, i, effortShares);
-    rec.S[p.id] = roundScore(p.values, W, i, effortShares);
-    rec.effortShares[p.id] = effortShares[i];
-    s.scores[p.id].byLevel[s.levelIndex - 1] += rec.S[p.id];
-  });
-  s.history.push(rec);
+  {
+    // V10 (D-231): the score is your own money. M is kept as the same number, so records keep their shape.
+    s.players.forEach((p, i) => {
+      rec.W[p.id] = W[i];
+      rec.M[p.id] = W[i];
+      rec.S[p.id] = W[i];
+      rec.effortShares[p.id] = effortShares[i];
+      s.scores[p.id].byLevel[s.levelIndex - 1] += W[i];
+    });
+    s.history.push(rec);
+    return;
+  }
 }
 
 export function roundsOf(s: GameState, level: LevelId = s.levelIndex) {
@@ -223,9 +235,10 @@ export function messageAllowed(menu: TalkMenu, msg: StructuredMessage, s: GameSt
     case 'PROMISE':
       return menu.promise.includes(msg.action);
     case 'CLAIM_VALUES':
-      return VALUES_CARDS.includes(msg.card);
+      // V10 (D-231): no talk about values cards in Study without missions.
+      return !studyNoMissions(s) && VALUES_CARDS.includes(msg.card);
     case 'ACCUSE':
-      return msg.target !== from && idx(s, msg.target) >= 0 && VALUES_CARDS.includes(msg.card);
+      return !studyNoMissions(s) && msg.target !== from && idx(s, msg.target) >= 0 && VALUES_CARDS.includes(msg.card);
     case 'FLAVOR':
       return true;
     case 'CLAIM':

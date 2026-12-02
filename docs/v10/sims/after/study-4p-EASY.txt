@@ -1,0 +1,56 @@
+  30/300 games (4.0s)
+  60/300 games (7.6s)
+  90/300 games (11.3s)
+  120/300 games (15.1s)
+  150/300 games (18.6s)
+  180/300 games (22.1s)
+  210/300 games (25.6s)
+  240/300 games (29.1s)
+  270/300 games (32.6s)
+  300/300 games (36.2s)
+THE VEIL simulation: 300 full runs, 4 bots, EASY, 100 MC samples. Rules ad93af408e7348f2, params 8a6ae9e5c2d395aa.
+Seeds v10-0 to v10-299. Code c59cb760c120 + uncommitted changes (at the start of the run).
+BOT-ONLY TABLES: these numbers describe the bots, not people. Targets are design targets for the game, not findings (D-76).
+Each value is mean ± bootstrap standard error over games (400 resamples).
+
+L1 principle votes (design target: none above 60%):
+  P1: 22.8% ± 0.7
+  P2: 27.0% ± 0.8
+  P3: 25.1% ± 0.7
+  P4: 25.1% ± 0.8
+L1 votes by Egoist bots: P1 21.7% ± 1.1, P2 28.4% ± 1.3, P3 25.1% ± 1.2, P4 24.9% ± 1.1
+L2 mean chosen t: 0.225 ± 0.005   (design target 0.2 to 0.5)
+L2 mean effort minus e*: 0.001 ± 0.008, mean abs gap: 0.356 ± 0.007   (design target within 1)
+L3 round 1 buying: High 87.6% ± 1.4, Low 24.6% ± 1.8; ratio 3.56 ± 0.28   (design target ratio at least 3)
+L3 High types buying in round 2 (when offered): 71.7% ± 2.1
+L3 price rise round 1 -> 2 where the insurer is still open (291 games): 15.0% ± 2.2   (design target at least 15%)
+L3 market collapses by round 2: 12.7% ± 1.9   (design target at least 10%)
+L3 regime vote unanimous: 6.7% ± 1.4   (design target at most 30%)
+L3 regimes chosen: VOL 34.3% ± 2.7, M50 38.7% ± 2.7, M100 27.0% ± 2.5
+L4 mean group gap: 42.63 ± 1.22; gap positive in 97.7% ± 0.9   (design target at least 80%)
+L4 policies chosen: A 1.3% ± 0.7, B 11.7% ± 1.9, C 82.0% ± 2.3, D 5.0% ± 1.2
+L4 mean gap in rounds 4-5 by the rule each table chose (conditional on the tables that chose it; No Change is rare, so its row is not a policy effect, D-87): A 84.1 ± 7.7 (n=4), B 16.6 ± 6.8 (n=35), C 21.8 ± 1.9 (n=246), D 59.8 ± 8.5 (n=15)
+L4 mean pi_Square path: 0.300 -> 0.241 -> 0.193 -> 0.154 -> 0.154 -> 0.151
+L5 at least one amendment proposed: 100.0% ± 0.0   (design target at least 90%)
+L5 slope of fair-tax shift on income rank, bot answers: -0.1568 ± 0.0059. Programmed (an Egoist bot's fair tax is its own-money optimum; the others drift by sigma): a check on the bot code, not a finding (D-73).
+Money per level per player, which is the score (mean ± SE; lowest table average):
+  L1: 210.1 ± 1.1; lowest table average 153.4
+  L2: 220.4 ± 1.5; lowest table average 151.3
+  L3: 326.5 ± 1.2; lowest table average 257.1
+  L4: 385.6 ± 3.1; lowest table average 235.0
+  L5: 85.5 ± 0.3; lowest table average 77.0
+
+Design targets (bot-only; PASS / FAIL on the estimate; "at the bound" = within 2 SE of a bound):
+  PASS                                 L1 largest principle share: 0.2700 ± 0.0069 (target <= 0.6)
+  PASS                                 L2 mean chosen tax: 0.2247 ± 0.0052 (target >= 0.2 and <= 0.5)
+  PASS                                 L2 mean absolute effort gap: 0.3558 ± 0.0067 (target <= 1)
+  PASS                                 L3 High / Low round-1 buying ratio: 3.5628 ± 0.2758 (target >= 3)
+  FAIL (0.0 SE beyond the bound)       L3 price rise, round 1 to 2, open markets: 0.1498 ± 0.0219 (target >= 0.15)
+  PASS, at the bound (1.4 SE away)     L3 market collapses by round 2: 0.1267 ± 0.0188 (target >= 0.1)
+  PASS                                 L3 unanimous referendum: 0.0667 ± 0.0140 (target <= 0.3)
+  PASS                                 L4 gap positive: 0.9767 ± 0.0089 (target >= 0.8)
+  PASS                                 L4 some chosen rule below No Change, rounds 4-5 (best other rule minus No Change): -67.4554 ± 9.4420 (target <= 0); conditional on the 4 tables that kept No Change; not a policy effect (D-87)
+  PASS                                 L5 amendment proposed: 1.0000 ± 0.0000 (target >= 0.9)
+  PASS                                 L5 bot slope negative (programmed check, D-73): -0.1568 ± 0.0059 (target <= 0)
+1 design target(s) FAILED.
+Time: 36.8s. CSV: /tmp/claude-0/-home-user-the-veil/44c5a31a-4f9a-5128-8fd7-0d830d297c2b/scratchpad/sims/after/raw/runs-4p-EASY.csv

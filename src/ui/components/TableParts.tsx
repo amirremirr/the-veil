@@ -1,12 +1,10 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { StructuredMessage, ValuesCard, ViewState } from '../../engine/types';
-import { VALUES_CARDS } from '../../engine/types';
-import { HARDSHIP, TALK } from '../../engine/params';
-import { hardshipPenalty } from '../../engine/scoring';
+import type { StructuredMessage, ViewState } from '../../engine/types';
+import { TALK } from '../../engine/params';
 import { useStore } from '../store';
 import { t } from '../i18n';
-import { actionName, cardName, coins, optionName } from '../labels';
+import { actionName, coins, optionName } from '../labels';
 import { currentRecord, headlineText, humanLevelScore, nameOf, renderMessage, shortName, useTalkFrom, useView, type VPlayer } from '../game';
 import { OnlineStatus, ReadyButton, Thinking, usePending } from './Online';
 import { useRoom } from '../room';
@@ -216,12 +214,10 @@ export function MessageComposer({ v }: { v: ViewState }) {
   if (menu.support.length) types.push('SUPPORT');
   if (menu.oppose.length) types.push('OPPOSE');
   if (menu.promise.length) types.push('PROMISE');
-  types.push('CLAIM_VALUES', 'ACCUSE', 'FLAVOR');
+  // V10 (D-231): no talk about secret values cards; Study has no missions.
+  types.push('FLAVOR');
   const [type, setType] = useState<MsgType>(types[0]);
   const [option, setOption] = useState('');
-  const [card, setCard] = useState<ValuesCard>('RAWLSIAN');
-  const others = v.players.filter((p) => p.id !== v.viewer);
-  const [target, setTarget] = useState(others[0]?.id ?? '');
   const left = TALK.MAX_MESSAGES - v.talkSent;
   const opts = type === 'SUPPORT' ? menu.support : type === 'OPPOSE' ? menu.oppose : type === 'PROMISE' ? menu.promise : [];
   const chosen = opts.includes(option) ? option : opts[0];
@@ -229,8 +225,6 @@ export function MessageComposer({ v }: { v: ViewState }) {
     let msg: StructuredMessage;
     if (type === 'SUPPORT' || type === 'OPPOSE') msg = { type, option: chosen };
     else if (type === 'PROMISE') msg = { type, action: chosen };
-    else if (type === 'CLAIM_VALUES') msg = { type, card };
-    else if (type === 'ACCUSE') msg = { type, target, card };
     else msg = { type: 'FLAVOR' };
     dispatch({ type: 'SEND_MESSAGE', from: v.viewer, msg });
   };
@@ -255,30 +249,6 @@ export function MessageComposer({ v }: { v: ViewState }) {
               {opts.map((o) => (
                 <option key={o} value={o}>
                   {type === 'PROMISE' ? actionName(v.levelIndex, o, !!v.play) : optionName(v.levelIndex, o, !!v.play)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {type === 'ACCUSE' && (
-          <label className="block">
-            <span className="label">{t('talk.target')}</span>
-            <select className="mt-1 min-h-[44px] w-full rounded-md border-2 border-line bg-card px-2" value={target} onChange={(e) => setTarget(e.target.value)}>
-              {others.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {(type === 'CLAIM_VALUES' || type === 'ACCUSE') && (
-          <label className="block">
-            <span className="label">{t('talk.card')}</span>
-            <select className="mt-1 min-h-[44px] w-full rounded-md border-2 border-line bg-card px-2" value={card} onChange={(e) => setCard(e.target.value as ValuesCard)}>
-              {VALUES_CARDS.map((c) => (
-                <option key={c} value={c}>
-                  {cardName(c, !!v.play)}
                 </option>
               ))}
             </select>
@@ -329,31 +299,9 @@ export function Newsletter({ text }: { text: string }) {
 export function SummaryBlock({ v, showMoney = true }: { v: ViewState; showMoney?: boolean }) {
   const rec = currentRecord(v);
   if (!rec) return null;
-  const me = v.players.find((p) => p.id === v.viewer);
-  const card = me?.values;
+  // V10 (D-231): the score is your own money, as in Play. No secret card, no goal half.
+  const line = t('summary.breakdownMoney', { s: Math.round(rec.W[v.viewer] ?? 0) });
   const rows = v.players.slice().sort((a, b) => rec.W[b.id] - rec.W[a.id]);
-  const S = rec.S[v.viewer] ?? 0;
-  // The engine's own numbers: S = 0.5 W + 0.5 k M. Rounded so the shown parts add up exactly.
-  const egoist = card === 'EGOIST';
-  const W = rec.W[v.viewer];
-  // Whole numbers: round the total, the money half, and the hardship penalty; the goal half is the
-  // remainder, so the parts always add up exactly (D-39).
-  const sShown = Math.round(S);
-  const pen = hardshipPenalty(W);
-  // The Egoist loses the whole penalty; other cards lose half, like the rest of their money (D-50).
-  const hShown = Math.round(egoist ? pen : 0.5 * pen);
-  const short = String(Math.round(Math.max(0, HARDSHIP.LINE - W) * 10) / 10);
-  const wPart = Math.round(0.5 * W);
-  const gPart = sShown - wPart + hShown;
-  let line: string;
-  if (egoist)
-    line = pen > 0 ? t('summary.breakdownEgoistHardship', { s: sShown, w: sShown + hShown, h: hShown, c: short }) : t('summary.breakdownEgoist', { s: sShown });
-  else
-    line =
-      pen > 0
-        ? t('summary.breakdownHardship', { s: sShown, w: wPart, g: gPart, h: hShown, c: short })
-        : t('summary.breakdown', { s: sShown, w: wPart, g: gPart });
-  const noWork = card === 'MERITOCRAT' && [1, 3, 5].includes(v.levelIndex);
   return (
     <FormCard form={t('summary.title', { r: v.round })}>
       {showMoney && (
@@ -378,14 +326,11 @@ export function SummaryBlock({ v, showMoney = true }: { v: ViewState; showMoney?
         <p className="font-semibold leading-snug">
           {line}
         </p>
-        {card && <p className="mt-1 text-sm text-soft">{t('summary.goalReminder', { card: t(`values.${card}.short`) })}</p>}
-        {noWork && <p className="mt-1 text-sm text-soft">{t('values.MERITOCRAT.noWork')}</p>}
         <p className="mt-2 flex justify-between text-sm">
           <span>{t('summary.levelScore')}</span>
           <span className="num font-semibold">{coins(humanLevelScore(v))}</span>
         </p>
       </div>
-      <p className="mt-2 text-xs text-soft">{t('summary.scoreNote')}</p>
       <Newsletter text={headlineText(rec, v)} />
       {v.levelIndex === 1 && v.round === 1 && <Tip id="results" text={t('tips.results')} />}
     </FormCard>

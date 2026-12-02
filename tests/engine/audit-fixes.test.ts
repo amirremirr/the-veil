@@ -105,7 +105,8 @@ describe('D-73: Level 5 measures use human answers only', () => {
     expect(all).not.toMatch(/That is the self-serving bias/);
     expect((en as Record<string, unknown>).verdicts).toBeUndefined();
     expect(en.debrief.l5.botsProgrammed).toMatch(/programmed/);
-    expect(en.debrief.l5.botsProgrammed).toMatch(/Egoist/);
+    // V10 (D-231): no values card names in player text (Study has no missions).
+    expect(en.debrief.l5.botsProgrammed).not.toMatch(/Egoist|Rawlsian|Utilitarian|Meritocrat/);
     expect(en.debrief.l5.ownShiftNote).toMatch(/several causes/);
   });
 });

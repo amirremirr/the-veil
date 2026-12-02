@@ -23,6 +23,7 @@ export function StagedReveal({
   doneLabel,
   beatNext = false,
   data = 'cards',
+  finalFooter,
 }: {
   v: ViewState;
   label: string;
@@ -33,6 +34,8 @@ export function StagedReveal({
   doneLabel?: string;
   beatNext?: boolean;
   data?: string;
+  /** V10 (D-233): the last beat's own buttons (the finale's result screen ends the episode). */
+  finalFooter?: ReactNode;
 }) {
   const off = useMotionOff();
   // UI V4 (V4): at least 1.5 s per item, at most 6 s in all (an even pick when there are more than four).
@@ -60,7 +63,9 @@ export function StagedReveal({
       cast={cur.cue}
       onTap={done ? undefined : () => setK(steps.length)}
       footer={
-        done ? (
+        done && finalFooter ? (
+          finalFooter
+        ) : done ? (
           <BigButton beatNext={beatNext} onClick={onDone}>
             {doneLabel ?? t('play.stage.tap')}
           </BigButton>

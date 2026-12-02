@@ -2,13 +2,12 @@
 // puppets in the Retro TV palette with big expressive eyes. Each contestant is its
 // old motif with eyes, a mouth and two short legs: Marigold the flower, Chet the triangle, Ugo the square
 // with glasses, Dot the dot grid. The human picks one of six shapes. No feature suggests ethnicity or
-// gender. Six expressions each; Dash Fortuna, the microphone-headed host, has four.
+// gender. Six expressions each. (The host, Dash Fortuna, was removed in V10.)
 import type { BotKey } from '../../engine/types';
 import { CAST_COLORS as C } from './tokens';
 
 export type Expr = 'neutral' | 'pleased' | 'smug' | 'shocked' | 'sad' | 'caught';
 export const EXPRS: Expr[] = ['neutral', 'pleased', 'smug', 'shocked', 'sad', 'caught'];
-export type DashExpr = 'neutral' | 'excited' | 'worried' | 'wink';
 
 export const HUMAN_AVATARS = ['hex', 'round', 'diamond', 'pill', 'cloud', 'star'] as const;
 export type HumanAvatar = (typeof HUMAN_AVATARS)[number];
@@ -249,26 +248,3 @@ export function ShapePerson({ kind, expr = 'neutral', size = 72, label }: { kind
   );
 }
 
-/** Dash Fortuna: a microphone for a head, a bow tie, four expressions. */
-export function DashHost({ expr = 'neutral', size = 64 }: { expr?: DashExpr; size?: number }) {
-  const D = C.dash;
-  const face: Expr = expr === 'excited' ? 'pleased' : expr === 'worried' ? 'caught' : 'neutral';
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden data-dash={expr} style={{ overflow: 'visible' }}>
-      <path d="M38 62 L62 62 L57 97 H43Z" fill={D.handle} stroke={C.ink} strokeWidth="2.5" strokeLinejoin="round" />
-      <rect x="34" y="58" width="32" height="9" rx="3" fill={D.band} stroke={C.ink} strokeWidth="2" />
-      <path d="M50 76 L38 70 V84Z M50 76 L62 70 V84Z" fill={D.tie} stroke={C.ink} strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="50" cy="32" r="29" fill={D.grille} stroke={C.ink} strokeWidth="2.5" />
-      <g stroke={D.mesh} strokeWidth="1.2" opacity="0.7">
-        {[14, 22, 30, 38, 46].map((y) => (
-          <path key={y} d={`M${50 - Math.sqrt(Math.max(0, 27 * 27 - (y - 32) ** 2))} ${y} H${50 + Math.sqrt(Math.max(0, 27 * 27 - (y - 32) ** 2))}`} />
-        ))}
-      </g>
-      <circle cx="31" cy="40" r="4.5" fill={D.cheek} opacity="0.8" />
-      <circle cx="69" cy="40" r="4.5" fill={D.cheek} opacity="0.8" />
-      <path d="M36 5 Q50 -4 64 5" fill="none" stroke={D.band} strokeWidth="4" strokeLinecap="round" />
-      {expr === 'excited' && <path d="M84 8 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill={D.band} stroke={C.ink} strokeWidth="1.2" />}
-      <Face expr={face} cx={50} cy={32} s={1.05} wink={expr === 'wink'} />
-    </svg>
-  );
-}

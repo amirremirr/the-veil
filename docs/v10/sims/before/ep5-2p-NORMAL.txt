@@ -1,0 +1,20 @@
+Play Episode 5: 1000 bot games, 2 seats, NORMAL, seeds v10-0..999
+rules {"rules":"583fc014cb82eb51","params":"7f2fa965d0ab4110","commit":"unknown"}
+
+PASS   [gate]     E5 slope of the bots' fair-answer shift on wealth rank (1 = poorest), programmed (must be < 0): -0.272 ± 0.009 (target <= -0.0001; n=1000)
+REPORT [reported] Bots who donate: 14.5% ± 0.7 (target reported; n=2000)
+REPORT [reported] Donations whose recipient voted yes on the donor's amendment: 85.2% ± 2.1 (target reported; n=291)
+REPORT [reported] "Took your money. Voted no." per donation voted on: 14.8% ± 2.1 (target reported; n=291)
+REPORT [reported] Amendments passed per amendment voted: 39.7% ± 1.2 (target reported; n=1831)
+REPORT [reported] Vote claims broken: 1.6% ± 0.2 (target reported; n=3662)
+PASS   [reported] Lie success (R1: claimed yes, got a donation from that proposer, voted no) per false yes: 74.1% ± 6.0 (target 0.3 to 0.75; n=58)
+FAIL   [reported] "Took your 40. Voted no." happens in a game: 4.3% ± 0.7 (target 0.2 to 0.6; n=1000)
+PASS   [reported] S-c some donation changed a vote outcome (a passed amendment won by the recipient's yes): 20.9% ± 1.2 (target 0.2 to 0.5; n=1000)
+PASS   [reported] S-a bots lie where lying would pay: 21.2% ± 3.2 (target 0.15 to 0.5; n=170)
+FAIL   [reported] F-d big moment (an event, an 80+ coin gap to the round median, or a lie that changed an outcome): 65.3% ± 1.5 (target >= 0.9; n=1000)
+FAIL   [reported] F-f some contestant goes into debt: 0.0% ± 0.0 (target 0.3 to 0.7; n=1000)
+REPORT [reported] wins by bot values trait (per seat; no target): EGOIST 26.1%, RAWLSIAN 18.3%, UTILITARIAN 27.1%, MERITOCRAT 28.3%
+FAIL   [reported] final bank by seat (mean 154.9; each seat within 1 SE): seat 1 157.8 ± 2.9 (+2.9), seat 2 152.0 ± 3.1 (-2.9)
+
+All gating targets pass.
+Time: 5.6s.
