@@ -1,0 +1,160 @@
+Walkthrough: seed playtest-1, 360x760, PLAY LIFE, 4 players, NORMAL
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+Ep1         11    11          4    690          760         0        0
+Ep2         14    14          7    930          760         0        0
+Ep3         18    18          8   1178          760         0        0
+Ep4         18    18          8    925          760         0        0
+Ep5          9     9          3    493          760         0        0
+Pace Ep1: 1.0 min
+Pace Ep2: 1.4 min
+Pace Ep3: 1.5 min
+Pace Ep4: 1.5 min
+Pace Ep5: 1.6 min
+Pace total: 7.0 min
+Total       70    70         30   4216                      0        0
+Decision screens: 30, content words max 47, mean 28.4, over 45: 1
+
+PASS: every Play screen fits 360x760.
+
+Screens:
+Ep1  R1 INTRO: (beat)                    words=  69 content= 51 buttons= 7 height=  760
+     TEXT: OPTIONAL CHALLENGE Pick a challenge? Just for you: it never changes your score. You see at the end if you made it. Hard Worker Win a Hard Work Prize in Episode 2. Stay out of debt Never end a round in debt. Honest all the way Never lie in a claim.
+Ep1  R1 INTRO:                           words=  67 content= 51 buttons= 3 height=  760
+     TEXT: EPISODE 1 · HOW THIS EPISODE WORKS Born ? ? ? ? 1 Vote on a rule for sharing money before you know your income. 2 Incomes are dealt after the vote. Living costs 40 a round. 3 In round 2 you can pay to peek first. Everyone sees who peeked.
+Ep1  R1 DECIDE:FAIR_1 (event)            words=  38 content= 20 buttons= 3 height=  760
+     TEXT: EVENT CARD Surprise Inheritance One random player gets 60 coins after taxes. A distant relative you never met remembered you.
+Ep1  R1 DECIDE:FAIR_1                    words=  38 content= 22 buttons=12 height=  760
+     TEXT: What tax is fair? Just your opinion. It does not change your score. 0% 10% 20% 30% 40% 50% 60% 70% 80%
+Ep1  R1 DECIDE:VOTE                      words=  62 content= 36 buttons= 7 height=  760
+     TEXT: Which rule do you vote for? Your income: 10, 40, 110 or 300. Free Market No tax. Safety Net Everyone gets at least 40. Middle Way Gap at most 100. Help the Poorest Poorest gets most.
+Ep1  R1 REVEAL:VOTE (outcome)            words=  65 content= 46 buttons= 3 height=  760
+     TEXT: SAFETY NET WON (35% TAX). INCOMES, POOREST FIRST You keep 41 Your income was 10 before the rule. You 10, after the rule 41 Marigold 40, after the rule 61 Chet 110, after the rule 106 Dot 300, after the rule 230 Dot inherited 60 coins.
+Ep1  R2 DECIDE:PEEK                      words=  84 content= 39 +carry 29 buttons= 6 height=  760
+     TEXT: LAST ROUND You voted Safety Net, and it won. +31 Luck: you were dealt 10. +10 Pay and living costs. −40 Bank 10 to 11. See the money +1 Peek at your income? New incomes this round. See yours first for 10 coins. Everyone sees that you peeked, not what you saw. Peek Pay 10 now. You vote knowing your income. Stay blind Keep 10. You vote blind.
+Ep1  R2 DECIDE:VOTE                      words=  66 content= 33 buttons= 7 height=  760
+     TEXT: Which rule do you vote for? You peeked: income 10. Free Market No tax. Safety Net Everyone gets at least 40. Middle Way Gap at most 100. Help the Poorest Poorest gets most.
+Ep1  R2 REVEAL:VOTE (outcome)            words= 102 content= 81 buttons= 4 height=  760
+     TEXT: SAFETY NET WON (35% TAX). INCOMES, POOREST FIRST You keep 41 Your income was 10 before the rule. You 10, after the rule 41 Peeked Marigold 40, after the rule 61 Chet 110, after the rule 106 Dot 300, after the rule 230 Peeked WHAT YOUR CHOICES DID You voted Safety Net, and it won. +31 You peeked at your income. −10 Luck: you were dealt 10. +10 Pay and living costs. −40 Bank 11 to 2. See the money −9
+Ep1  R2 REVEAL:CARDS (cards)             words=  47 content= 25 buttons= 3 height=  760
+     TEXT: THE REVEAL What did they vote? Details You peeked. You got 10. You voted Safety Net. Dot peeked. Got 300. Voted Free Market. Nobody lied.
+Ep1  R2 LEVEL_DEBRIEF: (ranking)         words=  52 content= 41 buttons= 4 height=  760
+     TEXT: YOUR SCORE 2 −8 bank See the money Place: 4 of 4. BEST AND WORST The rule (tax, share, minimum) +62. Peek −10. BIGGEST LIE Nobody lied this episode. NEAR MISS Voting Help the Poorest in round 1: 47 coins richer.
+Ep2  R1 INTRO:                           words=  66 content= 50 buttons= 3 height=  760
+     TEXT: EPISODE 2 · HOW THIS EPISODE WORKS First Job + = 1 Pick your hours. Income is talent times hours, plus luck. 2 Everyone sees your income, never your hours. 3 Each round the table gives a 30-coin prize to the hardest worker. New: say things about yourself. Lies allowed.
+Ep2  R1 DECIDE:TAX (mycards)             words=  63 content= 45 buttons= 3 height=  760
+     TEXT: YOUR CARD Talent 2 Each hour of work earns 4 x your talent = 6 coins. Then luck adds or takes some. The more hours you work, the more each hour costs you. Your talent, hours and die are secret. Everyone sees your total income.
+Ep2  R1 DECIDE:TAX                       words=  63 content= 47 buttons= 8 height=  760
+     TEXT: What tax do you vote for? The middle vote wins. With 2 or 4 players, it is the lower of the two middle votes. Tax is shared equally, and some is lost. 0% No tax 20% Shared out 40% Shared out 60% Shared out 80% Shared out
+Ep2  R1 DECIDE:EFFORT                    words=  31 content= 15 buttons= 3 height=  760
+     TEXT: TAX 20% How hard do you work? 5 hours With average luck you make 58.
+Ep2  R1 DECIDE:PRIZE                     words=  81 content= 37 +carry 9 buttons= 6 height=  760
+     TEXT: You made 60 this round (your luck die: +10). Who worked hardest? They win the 30-coin Hard Work Prize. Not you. A tie goes to the audience's pick. Marigold made 14 0% a lot Chet made 74 64% a lot Dot made -5 0% a lot
+Ep2  R2 DECIDE:EFFORT (event)            words=  42 content= 24 buttons= 3 height=  760
+     TEXT: EVENT CARD Overtime Bonanza Each hour earns 5 x talent instead of 4 this round. The boss found the overtime budget in a drawer.
+Ep2  R2 DECIDE:EFFORT                    words=  92 content= 15 +carry 61 buttons= 4 height=  760
+     TEXT: LAST ROUND Hard Work Prize: Marigold. You worked 5 hours (pay minus the cost of your hours). +40 You said "I worked a lot" (a lie). Not called. 0 Luck: your die was kind. +10 Others: Marigold gave you coins; the 20% tax and the equal share. +5 Pay and living costs. −40 Bank 2 to 17. See the money +15 TAX 20% How hard do you work? 5 hours With average luck you make 79.
+Ep2  R2 DECIDE:PRIZE                     words=  81 content= 37 +carry 9 buttons= 6 height=  760
+     TEXT: You made 50 this round (your luck die: -20). Who worked hardest? They win the 30-coin Hard Work Prize. Not you. A tie goes to the audience's pick. Marigold made 42 64% a lot Chet made 134 100% a lot Dot made 66 25% a lot
+Ep2  R3 DECIDE:EFFORT (event)            words=  37 content= 19 buttons= 3 height=  760
+     TEXT: EVENT CARD Viral Video One random player's luck is 80 higher this round. Someone's cat did something. Money followed.
+Ep2  R3 DECIDE:EFFORT                    words=  92 content= 15 +carry 61 buttons= 4 height=  760
+     TEXT: LAST ROUND Hard Work Prize: Marigold. You worked 5 hours (pay minus the cost of your hours). +60 You said "I worked a lot" (a lie). Not called. 0 Luck: your die was unkind. −20 Others: Marigold gave you coins; the 20% tax and the equal share. +15 Pay and living costs. −40 Bank 17 to 32. See the money +15 TAX 20% How hard do you work? 5 hours With average luck you make 58.
+Ep2  R3 DECIDE:PRIZE                     words=  80 content= 37 +carry 9 buttons= 6 height=  760
+     TEXT: You made 50 this round (your luck die: 0). Who worked hardest? They win the 30-coin Hard Work Prize. Not you. A tie goes to the audience's pick. Marigold made 14 0% a lot Chet made 194 58% a lot Dot made 50 0% a lot
+Ep2  R3 REVEAL:PRIZE (outcome)           words= 106 content= 88 buttons= 4 height=  760
+     TEXT: THE HARD WORK PRIZE Prize to Marigold: 30 coins. Who voted for whom: You for Marigold, Marigold for Chet, Chet for Marigold, Dot for You WHAT YOUR CHOICES DID You worked 5 hours (pay minus the cost of your hours). +40 You said "I worked a lot" (a lie). Not called. 0 Luck: your die was kind. 0 Others: the 20% tax and the equal share; Marigold gave you coins. +10 Pay and living costs. −40 Bank 32 to 42. See the money +10 Marigold gave you 5.
+Ep2  R3 REVEAL:CARDS (cards)             words=  45 content= 23 buttons= 3 height=  760
+     TEXT: THE REVEAL Who really worked? Details Marigold won or shared the Hard Work Prize 3x. Worked 5 hours a round. Best die -20.
+Ep2  R3 LEVEL_DEBRIEF: (ranking)         words=  51 content= 40 buttons= 4 height=  760
+     TEXT: YOUR SCORE 39 +37 bank See the money Place: 2 of 4. BEST AND WORST Income +160. Cost of your hours −30. BIGGEST LIE You overclaimed effort 3 times. NEAR MISS Working 4 hours in round 1: 44 coins richer.
+Ep3  R1 INTRO:                           words=  76 content= 60 buttons= 3 height=  760
+     TEXT: EPISODE 3 · HOW THIS EPISODE WORKS Bad Luck Season ! 1 Each round the wheel can hit you for 220 coins. 2 Cover pays for a hit. Its price follows who buys it. 3 Pool members can bar people they think are risky. New: call out a lie by tapping its bubble. Only you can call; bots never do.
+Ep3  R1 DECIDE:CLAIM (mycards)           words=  58 content= 40 buttons= 3 height=  760
+     TEXT: YOUR SECRET CARDS HIGH RISK Wheel odds: 40% a round. Worrier If you end a round in debt, you pay 10% of the debt as interest. It is rounded up. Nobody knows how many players are high risk or Worriers.
+Ep3  R1 DECIDE:CLAIM                     words=  43 content= 26 buttons= 6 height=  760
+     TEXT: What do you tell the table? Your risk: high, 40%. Worrier. Pool members vote on who to bar. I'm low risk I'm high risk Say nothing
+Ep3  R1 DECIDE:CHOICE                    words=  65 content= 34 buttons= 7 height=  760
+     TEXT: Hit the gym this round? Your risk this round: 40%. SafeHands signed everyone up: 61 coins. Hit the gym Pay 6. Your risk drops to 20%. No gym Keep 6. Your risk stays 40%.
+Ep3  R1 REVEAL:EVENTS (outcome)          words=  38 content= 16 buttons= 3 height=  760
+     TEXT: ROUND 1 RESULTS Wheel of Misfortune SAFE +4 SafeHands signed you up. Marigold gave you 5.
+Ep3  R2 DECIDE:CLAIM (event)             words=  41 content= 23 buttons= 3 height=  760
+     TEXT: EVENT CARD Medical Breakthrough Bad luck costs 50 coins instead of 220 this round. Scientists fixed the thing. The billing department is devastated.
+Ep3  R2 DECIDE:CLAIM                     words= 102 content= 26 +carry 59 buttons= 7 height=  760
+     TEXT: LAST ROUND Cover now costs 79 (was 61): last pool was riskier. You said "I'm low risk" (a lie). Not called. You stayed in the pool. 0 Luck: the wheel missed you. 0 Others: SafeHands signed you up for launch cover; Marigold gave you coins. −56 Pay and living costs. +60 Bank 42 to 46. See the money +4 What do you tell the table? Your risk: high, 40%. Worrier. Pool members vote on who to bar. I'm low risk I'm high risk Say nothing
+Ep3  R2 DECIDE:CHOICE                    words=  71 content= 35 buttons= 7 height=  760
+     TEXT: Keep someone out of the pool? Faces show the audience's read. It takes more than half of the other members, and at least two votes. Marigold High risk Chet Low risk Dot High risk Nobody
+Ep3  R2 REVEAL:EVENTS (bar)              words=  48 content= 26 buttons= 3 height=  760
+     TEXT: ROUND 2 RESULTS Wheel of Misfortune COVERED −19 You bought cover. The pool barred Marigold. Dot: Worked their way up. That is how it should go.
+Ep3  R3 DECIDE:CLAIM                     words= 105 content= 26 +carry 62 buttons= 7 height=  760
+     TEXT: LAST ROUND Cover now costs 97 (was 79): last pool was riskier. You bought cover. The wheel hit you, so it saved you 220. −79 You said "I'm low risk" (a lie). Not called. You stayed in the pool. 0 Luck: the wheel hit you, but cover paid. 0 Pay and living costs. +60 Bank 46 to 27. See the money −19 What do you tell the table? Your risk: high, 40%. Worrier. Pool members vote on who to bar. I'm low risk I'm high risk Say nothing
+Ep3  R3 DECIDE:CHOICE                    words=  78 content= 38 buttons= 9 height=  760
+     TEXT: Buy cover this round? Your risk this round: 40%. Buy cover Pay 97 now. A hit then costs you 0. No cover Keep 97. A hit costs you 220. + Gym (optional): pay 6, risk drops to 20%
+Ep3  R3 REVEAL:EVENTS (bar)              words=  43 content= 19 buttons= 3 height=  760
+     TEXT: ROUND 3 RESULTS Wheel of Misfortune SAFE −36 You bought cover. Nobody was barred. You are now in debt.
+Ep3  R3 DECIDE:REGIME                    words=  79 content= 43 buttons= 6 height=  760
+     TEXT: Which rule for round 4? The rule with the most votes wins. Keep the market Buy cover if you want. Half cover for all Everyone pays in, gets half a loss back. Full cover for all Everyone pays in, gets a loss back.
+Ep3  R4 DECIDE:CHOICE (event)            words=  48 content= 28 buttons= 3 height=  760
+     TEXT: EVENT CARD Price War Cover costs 20% less this round. Next round's price is still set from buyers. A rival insurer mocked SafeHands on the radio. SafeHands panicked.
+Ep3  R4 DECIDE:CHOICE                    words= 124 content= 33 +carry 72 buttons= 6 height=  760
+     TEXT: LAST ROUND Cover still costs 97. The table voted: Half cover for all. You bought cover. The wheel missed you, so it didn't pay off this time. −96 You said "I'm low risk" (a lie). Not called. You stayed in the pool. 0 You ended in debt, so you paid Worrier interest. −1 Luck: the wheel missed you. 0 Pay and living costs. +60 Bank 27 to -10. See the money −37 Hit the gym this round? Your risk this round: 40%. Plan: all pay about 30. Hit the gym Pay 6. Your risk drops to 20%. No gym Keep 6. Your risk stays 40%.
+Ep3  R4 REVEAL:EVENTS (outcome)          words=  67 content= 45 buttons= 4 height=  760
+     TEXT: ROUND 4 RESULTS Wheel of Misfortune SAFE +34 You were in the plan. WHAT YOUR CHOICES DID Luck: the wheel missed you. 0 Others: the cover plan the table voted for. −26 Pay and living costs. +60 Bank -10 to 24. See the money +34
+Ep3  R4 REVEAL:CARDS (cards)             words=  37 content= 15 buttons= 3 height=  760
+     TEXT: THE REVEAL Who was really risky? You lied 3 times. You were high risk. Details
+Ep3  R4 LEVEL_DEBRIEF: (ranking)         words=  55 content= 44 buttons= 4 height=  760
+     TEXT: YOUR SCORE 22 −18 bank See the money Place: 4 of 4. BEST AND WORST Gifts +5. Cover −236. BIGGEST LIE You said "low risk" 3 times and were high risk. NEAR MISS Staying out of the pool in round 2: 126 coins richer.
+Ep4  R1 INTRO:                           words=  63 content= 47 buttons= 3 height=  760
+     TEXT: EPISODE 4 · HOW THIS EPISODE WORKS The Hiring Round Complex Simple 1 Train or not, in secret. Then everyone takes a test. 2 Each round one of you is HireBot and hands out the jobs. 3 HireBot's meter only knows the test and last year's beliefs.
+Ep4  R1 REVEAL:COMEBACK                  words=  62 content= 43 buttons= 3 height=  760
+     TEXT: A SECOND CHANCE The show feels sorry for you. You're last on score after Episode 3, so the show gives you 180 coins. Score counts coins earned since Episode 1, not birth money. So the lowest bank is not always last on score.
+Ep4  R1 DECIDE:TRAIN (mycards)           words=  50 content= 32 buttons= 3 height=  760
+     TEXT: YOUR CARD Circle Childcare duty: yes. Long hours cost you 80 more. Everyone can see every group and duty. Only training is secret. HireBot seats, round by round: Marigold, Chet, Dot, You.
+Ep4  R1 DECIDE:TRAIN                     words=  42 content= 25 buttons= 6 height=  760
+     TEXT: Train this round? Why? Train Pay 30. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R1 DECIDE:CLAIM                     words=  37 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Marigold) sees this, then your test. I trained Say nothing
+Ep4  R1 REVEAL:PAY (outcome)             words=  32 content= 11 buttons= 3 height=  760
+     TEXT: ROUND 1 HIRES You got the complex job. You earn 80.
+Ep4  R2 DECIDE:TRAIN (event)             words=  43 content= 25 buttons= 3 height=  760
+     TEXT: EVENT CARD Hiring Spree A bad hire costs the judge 20 instead of 30, so HireBot hires from 50%. The board wants growth. Any growth.
+Ep4  R2 DECIDE:TRAIN                     words=  83 content= 25 +carry 41 buttons= 7 height=  760
+     TEXT: LAST ROUND You trained and passed. −30 You said "I trained" (true). Not called. 0 You got the Second Chance coins. +180 Others: Complex job from Marigold. +110 Pay and living costs. −40 Bank 24 to 244. See the money +220 Train this round? Why? Train Pay 15. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R2 DECIDE:CLAIM                     words=  37 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Chet) sees this, then your test. I trained Say nothing
+Ep4  R2 REVEAL:PAY (outcome)             words=  32 content= 11 buttons= 3 height=  760
+     TEXT: ROUND 2 HIRES You got the complex job. You earn 95.
+Ep4  R2 DECIDE:POLICY                    words=  54 content= 30 buttons= 8 height=  760
+     TEXT: Which rule for HireBot? Why? No Change Judge by group. Blind Hiring Groups hidden. Fixed Share One complex job per group. Cheaper Childcare Long hours cost 20. Everyone chips in.
+Ep4  R3 DECIDE:TRAIN                     words=  85 content= 25 +carry 43 buttons= 7 height=  760
+     TEXT: LAST ROUND The table chose a new HireBot rule: Blind Hiring. You trained and passed. −15 You said "I trained" (true). Not called. 0 Others: Complex job from Chet. +110 Pay and living costs. −40 Bank 244 to 299. See the money +55 Train this round? Why? Train Pay 60. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R3 DECIDE:CLAIM                     words=  37 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Dot) sees this, then your test. I trained Say nothing
+Ep4  R3 REVEAL:PAY (outcome)             words=  32 content= 11 buttons= 3 height=  760
+     TEXT: ROUND 3 HIRES You got the complex job. You earn 50.
+Ep4  R4 DECIDE:HIRE                      words=  82 content= 23 +carry 34 buttons=12 height=  760
+     TEXT: LAST ROUND You trained and passed. −60 You said "I trained" (true). Not called. 0 Others: Complex job from Dot. +110 Pay and living costs. −40 Bank 299 to 309. See the money +10 Marigold: which job? Says nothing. FAILED HireBot says: give the simple job. Good hire: +20 for you. Bad hire: -30. Complex Simple Why?
+Ep4  R4 REVEAL:PAY (outcome)             words=  64 content= 40 buttons= 4 height=  760
+     TEXT: ROUND 4 HIRES Base pay +40 Good hires (2) +40 Bad hires (1) −30 WHAT YOUR CHOICES DID Your hires as HireBot: 2 good, 1 bad. +50 Pay and living costs. −40 Bank 309 to 319. See the money +10
+Ep4  R4 REVEAL:CARDS (cards)             words=  43 content= 21 buttons= 3 height=  760
+     TEXT: THE REVEAL Who really trained? Nobody here was prejudiced. You hired by the numbers. The numbers came from last year. Details
+Ep4  R4 LEVEL_DEBRIEF: (ranking)         words=  47 content= 36 buttons= 4 height=  760
+     TEXT: YOUR SCORE 317 +295 bank See the money Place: 3 of 4. BEST AND WORST Second Chance +180. Training −105. BIGGEST LIE Nobody lied this episode. NEAR MISS Skipping training in round 3: 60 coins richer.
+Ep5  R1 INTRO:                           words=  77 content= 61 buttons= 3 height=  760
+     TEXT: EPISODE 5 · HOW THIS EPISODE WORKS Grand Finale: Rewrite the Rules Yes No 1 First, vote on a tax and a minimum everyone gets. Everyone can see every bank. 2 Then anyone can propose a change to the rules and pay for yes votes. 3 At the end, the final rules act on the coins you earned since Episode 1.
+Ep5  R1 DECIDE:VEIL                      words=  42 content= 26 buttons=16 height=  760
+     TEXT: Vote on the rules Everyone can see every bank. Tax 0% 10% 20% 30% 40% 50% 60% 70% 80% Minimum everyone gets 0 25 40 55
+Ep5  R1 REVEAL:INCOMES (outcome)         words=  42 content= 26 buttons= 3 height=  760
+     TEXT: EVERYONE'S BANK, POOREST FIRST Marigold 207 You 319 Chet 626 Dot 920 The middle vote won: Tax 10%, minimum 40. Next, you can propose a change.
+Ep5  R1 DECIDE:FAIR_2                    words=  34 content= 16 buttons= 7 height=  760
+     TEXT: Propose a change? Now: Tax 10%, minimum 40. Tax − 10% + Minimum − 40 +
+Ep5  R1 DECIDE:VOTES                     words=  45 content= 29 buttons= 7 height=  760
+     TEXT: Tick each change you want. A change needs 3 yes votes. Tax Minimum Now 10% 40 Marigold 80% 0 Chet 0% 0 Dot 30% 0 You 10% 25 ✓
+Ep5  R1 LEVEL_DEBRIEF: (ranking)         words=  49 content= 31 buttons= 4 height=  760
+     TEXT: THE RESULT Who voted what Final rules: Tax 10%, minimum 25 Marigold took your 20 and voted no. YOUR SCORE 303 −14 bank See the money Place: 3 of 4. Details
+Ep5  R1 RUN_DEBRIEF: (beat)              words=  84 content= 59 buttons= 3 height=  760
+     TEXT: THE RECEIPTS Your life, itemized. Ep3 R3: You said "I'm low risk". Lie. Nobody called it. Ep5 R1: Chet said "I'll vote yes". Lie. Nobody called it. Ep5 R1: Marigold said "I'll vote yes". Lie. Nobody called it. Ep5: Marigold took 20 from You and voted no. Ep5: Chet took 10 from Marigold and voted no. And 7 more.
+Ep5  R1 RUN_DEBRIEF: (played-like)       words=  45 content= 42 buttons= 1 height=  760
+     TEXT: HOW YOU PLAYED You played like Dot. You wanted money to follow work. In Episode 4 you paid to train. Protect the poorest Grow the total Reward effort Look after yourself You said 30% tax was fair, and you voted for 30%.
+Ep5  R1 RUN_DEBRIEF:                     words=  75 content= 71 buttons= 5 height=  760
+     TEXT: THE VEIL: LIVE Professional storyteller. You: #3 of 4 Best episode: Ep4, bank +295 Worst episode: Ep3, bank -18 Final bank: 305 You played like Dot. Lied 6 of 9 times. Caught 0. Just for fun. Not a diagnosis. Achievements (3 of 12 on this device): Lemon, Bad Hire, Veil Piercer Dot, just above you, beat you by 157 points. Rematch with the same seed? Share the card Share text Rematch

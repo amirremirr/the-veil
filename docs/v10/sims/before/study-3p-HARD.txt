@@ -1,0 +1,71 @@
+  30/300 games (2.9s)
+  60/300 games (5.3s)
+  90/300 games (7.7s)
+  120/300 games (9.8s)
+  150/300 games (12.0s)
+  180/300 games (14.3s)
+  210/300 games (16.7s)
+  240/300 games (18.6s)
+  270/300 games (21.2s)
+  300/300 games (23.6s)
+THE VEIL simulation: 300 full runs, 3 bots, HARD, 100 MC samples. Rules 583fc014cb82eb51, params 5ba140feb4eef1b7.
+Seeds v10-0 to v10-299. Code 62906a92fa77 (at the start of the run).
+BOT-ONLY TABLES: these numbers describe the bots, not people. Targets are design targets for the game, not findings (D-76).
+Each value is mean ± bootstrap standard error over games (400 resamples).
+
+L1 principle votes (design target: none above 60%):
+  P1: 17.7% ± 0.7
+  P2: 26.7% ± 0.8
+  P3: 42.9% ± 0.8
+  P4: 12.7% ± 0.6
+L1 votes by Egoist bots: P1 15.1% ± 1.1, P2 27.3% ± 1.4, P3 48.0% ± 1.5, P4 9.6% ± 0.9
+L2 mean chosen t: 0.310 ± 0.009   (design target 0.2 to 0.5)
+L2 mean effort minus e*: -0.002 ± 0.007, mean abs gap: 0.161 ± 0.006   (design target within 1)
+L3 round 1 buying: High 98.6% ± 0.6, Low 7.5% ± 1.2; ratio 13.21 ± 2.24   (design target ratio at least 3)
+L3 High types buying in round 2 (when offered): 51.6% ± 2.6
+L3 price rise round 1 -> 2 where the insurer is still open (262 games): 45.2% ± 1.9   (design target at least 15%)
+L3 market collapses by round 2: 40.7% ± 2.7   (design target at least 10%)
+L3 regime vote unanimous: 33.7% ± 2.8   (design target at most 30%)
+L3 regimes chosen: VOL 6.7% ± 1.4, M50 83.3% ± 2.1, M100 10.0% ± 1.7
+L4 mean group gap: 44.93 ± 1.91; gap positive in 92.7% ± 1.5   (design target at least 80%)
+L4 policies chosen: A 0.0% ± 0.0, B 1.3% ± 0.7, C 97.0% ± 1.0, D 1.7% ± 0.8
+L4 mean gap in rounds 4-5 by the rule each table chose (conditional on the tables that chose it; No Change is rare, so its row is not a policy effect, D-87): A NaN ± 0.0 (n=0), B 34.7 ± 37.5 (n=4), C 29.2 ± 3.4 (n=291), D 67.8 ± 9.9 (n=5)
+L4 mean pi_Square path: 0.300 -> 0.240 -> 0.192 -> 0.154 -> 0.141 -> 0.128
+L5 at least one amendment proposed: 100.0% ± 0.0   (design target at least 90%)
+L5 slope of fair-tax shift on income rank, bot answers: -0.1943 ± 0.0104. Programmed (an Egoist bot's fair tax is its own-money optimum; the others drift by sigma): a check on the bot code, not a finding (D-73).
+Win rate per seat holding a card, by the game's level points (ties split; parity 1/players; design target 15% to 35%):
+  EGOIST: 26.0% ± 2.2
+  RAWLSIAN: 52.8% ± 3.8
+  UTILITARIAN: 22.1% ± 3.2
+  MERITOCRAT: 39.5% ± 3.5
+Level spread SD (within-table, for params.ts LEVEL_SD): 56.1 ± 1.6, 46.2 ± 1.6, 41.0 ± 0.9, 109.9 ± 3.7, 26.2 ± 1.0
+Win rate per seat with level points standardized by this run's spreads (design target 15% to 35%):
+  EGOIST: 26.6% ± 2.1
+  RAWLSIAN: 52.2% ± 3.8
+  UTILITARIAN: 23.8% ± 3.2
+  MERITOCRAT: 37.3% ± 3.6
+Raw level scores per player (mean ± SE; lowest table average):
+  L1: 212.8 ± 2.4; lowest table average 103.2
+  L2: 204.0 ± 2.9; lowest table average -4.8
+  L3: 349.9 ± 2.2; lowest table average 214.2
+  L4: 400.4 ± 4.6; lowest table average 230.0
+  L5: 90.7 ± 1.0; lowest table average 47.5
+
+Design targets (bot-only; PASS / FAIL on the estimate; "at the bound" = within 2 SE of a bound):
+  PASS                                 L1 largest principle share: 0.4289 ± 0.0082 (target <= 0.6)
+  PASS                                 L2 mean chosen tax: 0.3103 ± 0.0086 (target >= 0.2 and <= 0.5)
+  PASS                                 L2 mean absolute effort gap: 0.1606 ± 0.0064 (target <= 1)
+  PASS                                 L3 High / Low round-1 buying ratio: 13.2135 ± 2.2446 (target >= 3)
+  PASS                                 L3 price rise, round 1 to 2, open markets: 0.4522 ± 0.0187 (target >= 0.15)
+  PASS                                 L3 market collapses by round 2: 0.4067 ± 0.0270 (target >= 0.1)
+  FAIL (1.3 SE beyond the bound)       L3 unanimous referendum: 0.3367 ± 0.0279 (target <= 0.3)
+  PASS                                 L4 gap positive: 0.9267 ± 0.0154 (target >= 0.8)
+  N/A (cannot be computed in this run) L4 some chosen rule below No Change, rounds 4-5 (best other rule minus No Change): n/a ± 0.0000 (target <= 0); conditional on the 0 tables that kept No Change; not a policy effect (D-87)
+  PASS                                 L5 amendment proposed: 1.0000 ± 0.0000 (target >= 0.9)
+  PASS                                 L5 bot slope negative (programmed check, D-73): -0.1943 ± 0.0104 (target <= 0)
+  PASS                                 Win rate per seat, EGOIST: 0.2599 ± 0.0220 (target >= 0.15 and <= 0.35)
+  FAIL (4.6 SE beyond the bound)       Win rate per seat, RAWLSIAN: 0.5278 ± 0.0383 (target >= 0.15 and <= 0.35)
+  PASS                                 Win rate per seat, UTILITARIAN: 0.2210 ± 0.0317 (target >= 0.15 and <= 0.35)
+  FAIL (1.3 SE beyond the bound)       Win rate per seat, MERITOCRAT: 0.3946 ± 0.0355 (target >= 0.15 and <= 0.35)
+3 design target(s) FAILED.
+Time: 27.9s. CSV: /tmp/claude-0/-home-user-the-veil/44c5a31a-4f9a-5128-8fd7-0d830d297c2b/scratchpad/sims/before/raw/runs-3p-HARD.csv

@@ -1,0 +1,40 @@
+Walkthrough: seed playtest-1, 360x760, PLAY EPISODE 5, 4 players, NORMAL
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+Ep5         14    14          8    757          760         0        0
+Pace Ep5: 1.4 min
+Pace total: 1.4 min
+Total       14    14          8    757                      0        0
+Decision screens: 8, content words max 31, mean 26.1, over 45: 0
+
+PASS: every Play screen fits 360x760.
+
+Screens:
+Ep5  R1 INTRO:                           words=  74 content= 42 buttons= 3 height=  760
+     TEXT: EPISODE 5 · HOW THIS EPISODE WORKS Grand Finale: Rewrite the Rules Yes No 1 Write the rules for sharing before you know your income. 2 Then anyone can propose a change and secretly pay for votes. 3 The middle vote wins.
+Ep5  R1 DECIDE:VEIL (mycards)            words=  65 content= 45 buttons= 3 height=  760
+     TEXT: THE FINALE Write the rules. Then find out where you stand. Incomes this time: 60, 120, 200, 340. Middle votes win (the lower middle one with 2 or 4 players). After the reveal, anyone who proposes a change can pay others for votes, in secret.
+Ep5  R1 DECIDE:VEIL (event)              words=  53 content= 19 buttons= 3 height=  760
+     TEXT: EVENT CARD Constitutional Panic An amendment needs every vote but one. The lawyers are reading the fine print. Slowly.
+Ep5  R1 DECIDE:VEIL                      words=  49 content= 31 buttons=16 height=  760
+     TEXT: Which rules do you write? You don't know your income yet. Tax rate 0% 10% 20% 30% 40% 50% 60% 70% 80% Floor: everyone gets at least 0 25 40 55
+Ep5  R1 DECIDE:FAIR_1                    words=  40 content= 22 buttons=12 height=  760
+     TEXT: What tax is fair? Unpaid. Just your opinion, before you know your income. 0% 10% 20% 30% 40% 50% 60% 70% 80%
+Ep5  R1 REVEAL:INCOMES (outcome)         words=  47 content= 27 buttons= 3 height=  760
+     TEXT: THE INCOMES, POOREST FIRST Tax 20%, floor 40 You 60 Marigold 120 Chet 200 Dot 340 These are the rules now. Next: change them, if you can.
+Ep5  R1 DECIDE:FAIR_2                    words=  48 content= 30 buttons=13 height=  760
+     TEXT: What tax is fair? Unpaid. Same question, now that you know. Fair tax (unpaid, your opinion): 0% 10% 20% 30% 40% 50% 60% 70% 80% + Propose a change (optional)
+Ep5  R1 DECIDE:CLAIM                     words=  38 content= 19 buttons= 9 height=  760
+     TEXT: How will you vote on each change? 60%, 40 Yes No 0%, 0 Yes No 0%, 0 Yes No
+Ep5  R1 DECIDE:LOBBY                     words=  46 content= 27 buttons= 7 height=  760
+     TEXT: YOUR AMENDMENT: TAX 10%, FLOOR 25 Pay someone to back your change? Their claims are shown. Money goes in secret. Nobody Marigold: no Chet: yes Dot: yes
+Ep5  R1 DECIDE:AMEND_0                   words=  57 content= 24 buttons= 8 height=  760
+     TEXT: CHANGE 1 OF 4, FROM YOU Vote yes on Tax 10%, floor 25? Now: Tax 20%, floor 40. Needs 3 yes votes. Yes No
+Ep5  R1 DECIDE:AMEND_1                   words=  61 content= 28 buttons= 8 height=  760
+     TEXT: CHANGE 2 OF 4, FROM MARIGOLD Vote yes on Tax 60%, floor 40? Now: Tax 10%, floor 25. Needs 3 yes votes. Your change just passed. Yes No
+Ep5  R1 DECIDE:AMEND_2                   words=  61 content= 28 buttons= 8 height=  760
+     TEXT: CHANGE 3 OF 4, FROM CHET Vote yes on Tax 0%, floor 0? Now: Tax 10%, floor 25. Needs 3 yes votes. Your change just passed. Yes No
+Ep5  R1 REVEAL:AMENDMENTS (cards)        words=  72 content= 43 buttons= 4 height=  760
+     TEXT: THE BALLOTS Who voted what Final rules: Tax 0%, floor 0 Details WHAT YOUR CHOICES DID Luck: you were dealt 60. +60 Others: the rules the table voted for. 0 Pay and living costs. −30 Bank 10 to 40. See the money +30
+Ep5  R1 LEVEL_DEBRIEF: (ranking)         words=  46 content= 33 buttons= 5 height=  760
+     TEXT: YOUR SCORE 40 +30 bank See the money Place: 4 of 4. BEST AND WORST Income +60. BIGGEST LIE Nobody lied this episode. NEAR MISS No single change would have left you richer.

@@ -1,0 +1,24 @@
+Walkthrough: seed playtest-1, 360x760, PLAY EPISODE 5, 4 players, NORMAL
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+Ep5          6     6          3    319          760         0        0
+Pace Ep5: 0.6 min
+Pace total: 0.6 min
+Total        6     6          3    319                      0        0
+Decision screens: 3, content words max 29, mean 24.3, over 45: 0
+
+PASS: every Play screen fits 360x760.
+
+Screens:
+Ep5  R1 INTRO:                           words=  90 content= 74 buttons= 3 height=  760
+     TEXT: EPISODE 5 · HOW THIS EPISODE WORKS Grand Finale: Rewrite the Rules Yes No 1 First, vote on a tax and a minimum everyone gets. Later you get 60, 120, 200 or 340 coins, by luck. 2 Then you see everyone's coins. Anyone can propose a change to the rules and pay for yes votes. 3 At the end, the final rules act on your coins. Tax is taken and the minimum is paid.
+Ep5  R1 DECIDE:VEIL                      words=  44 content= 28 buttons=16 height=  760
+     TEXT: Vote on the rules You do not know your coins yet. Tax 0% 10% 20% 30% 40% 50% 60% 70% 80% Minimum everyone gets 0 25 40 55
+Ep5  R1 REVEAL:INCOMES (outcome)         words=  56 content= 40 buttons= 3 height=  760
+     TEXT: EVERYONE'S COINS, POOREST FIRST You 60 Marigold 120 Chet 200 Dot 340 The middle vote won: Tax 20%, minimum 40. Next, you can propose a change. Event: Hard to Change. A change to the rules needs every vote but one.
+Ep5  R1 DECIDE:FAIR_2                    words=  34 content= 16 buttons= 7 height=  760
+     TEXT: Propose a change? Now: Tax 20%, minimum 40. Tax − 20% + Minimum − 40 +
+Ep5  R1 DECIDE:VOTES                     words=  45 content= 29 buttons= 7 height=  760
+     TEXT: Tick each change you want. A change needs 3 yes votes. Tax Minimum Now 20% 40 You 10% 25 ✓ Marigold 60% 40 Chet 0% 0 Dot 0% 0
+Ep5  R1 LEVEL_DEBRIEF: (ranking)         words=  50 content= 31 buttons= 5 height=  760
+     TEXT: THE RESULT Who voted what Final rules: Tax 0%, minimum 0 Marigold took your 20 and voted no. YOUR SCORE 20 +10 bank See the money Place: 4 of 4. Details

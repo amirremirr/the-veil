@@ -141,3 +141,16 @@ ROUND 4 DONE
 | 2 Episode 3 debt at 2 and 3 seats | DONE | unchanged | same | 6 sweep runs of 500, confirming grid 2,000 / 1,000; docs/v8/ep3-*.txt |
 
 Report: docs/V8_REPORT.md. Human validation: NOT DONE.
+
+## V10 (from Amir's playtest, branch v10 from origin/v8; origin/v9 does not exist)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 ON AIR removed | DONE | top bar keeps round, bank, sound, menu |
+| 2 Dash removed | DONE | 138 host lines + 5 en.json lines deleted; facts now plain text (D-234) |
+| 3 Study missions removed | DONE | D-231; golden re-recorded in its own commit e505e97 (D-232) |
+| 4 Episode 5 | DONE | 6 screens, 3 decisions at 360 x 760 (D-233); no human claims or calls in the finale |
+| 5 Plain English | DONE for en.json, events, bot lines, wheel | scanner test; archives.json not rewritten (D-234) |
+| 6 Fit 360 x 760 | DONE | every Play screen fits in a whole life; decision screens at most 45 words |
+
+Needs Amir: (a) origin/v9 was missing, v10 is built on v8; (b) the human makes no vote claims and no call in the finale (D-233); (c) the new names (Fixed Share, Hard Work Prize, First Job, minimum everyone gets); (d) archives.json is still above B1. Report: docs/V10_REPORT.md. Human validation: NOT DONE.
