@@ -1744,7 +1744,7 @@
       },
       "tax": {
         "title": "What tax do you vote for?",
-        "how": "The middle vote wins. With 2 or 4 players, it is the lower of the two middle votes. Tax is shared equally, and some is lost.",
+        "how": "The middle vote wins. With 2 or 4 players, the lower middle vote wins. Tax is shared, and some is lost.",
         "none": "No tax",
         "shared": "Shared out",
         "submit": "Vote"
