@@ -13,7 +13,7 @@ import type { LevelDefinition } from '../levels/types';
 import { POLICIES, type Group, type Job, type Policy, type Priors } from '../levels/level4';
 import { PLAY } from './params';
 import { botCall, callChance, callsOn, callsThisRound, lieBelief, settleCalls, validCall } from './calls';
-import { activeEvent, addBetweenRounds, giftNet, playEffortShares, playRanks, playRoundValue, setRoundLedger } from './rules';
+import { activeEvent, addBetweenRounds, giftNet, mayGive, playEffortShares, playRanks, playRoundValue, setRoundLedger } from './rules';
 import { chooseClaim, claimsOf, honestyRange, postClaims, SILENT } from './claims';
 
 export interface Gift4 {
@@ -41,6 +41,10 @@ export interface P4Round {
   judgePay: number;
   /** Loop cycle 8: each worker's job pay before training costs and gifts (shown to that worker). */
   jobPay?: Record<PlayerId, number>;
+  /** D-225: each contestant's share of the round's childcare subsidy under Cheaper Childcare (0 otherwise). */
+  levy?: number;
+  /** D-225: each worker's childcare subsidy this round (extra complex pay under D over the old rule). */
+  subsidy?: Record<PlayerId, number>;
   good: PlayerId[];
   bad: PlayerId[];
   gifts: Record<PlayerId, Gift4>;
@@ -105,6 +109,16 @@ const chaosOf = (policy: Policy) => (policy === 'D' ? L4.CHAOS_COST_SUBSIDIZED :
 export function pay4(job: Job, care: boolean, policy: Policy, P: P4Params): number {
   if (job === 'SIMPLE') return P.wageSimple;
   return Math.max(P.wageFlex, P.wageGreedy - (care ? chaosOf(policy) : 0));
+}
+
+/**
+ * Gameplay audit (D-225): under Cheaper Childcare the table funds the subsidy. A care worker's extra complex
+ * pay over the old rule is the subsidy; every contestant pays an equal share of the round's total (the levy),
+ * so the policy moves money between players instead of adding it from outside the game.
+ */
+export function careSubsidy(job: Job, care: boolean, policy: Policy, P: P4Params): number {
+  if (!PLAY.L4.CARE_LEVY || policy !== 'D' || job !== 'COMPLEX' || !care) return 0;
+  return pay4('COMPLEX', true, 'D', P) - pay4('COMPLEX', true, 'A', P);
 }
 
 const priorOf = (l: P4State, id: PlayerId) => (l.policy === 'B' && l.priors.POOL !== null ? l.priors.POOL : l.priors[l.groups[id]]);
@@ -348,12 +362,16 @@ function botPolicy(s: GameState, pid: PlayerId): Policy {
     for (let r = baseline4(s) + 1; r <= rounds4(s); r++) {
       l.judge = judgeOf(s, r);
       const P = p4Params(s, false);
+      let levy = 0;
       const W = s.players.map((p) => {
         if (p.id === l.judge) return P.judgeBase;
         const q = trainChance(s, p.id, P);
+        const pi = priorOf(l, p.id);
+        levy += (q * hireChance(pi, true, P.threshold) + (1 - q) * hireChance(pi, false, P.threshold)) * careSubsidy('COMPLEX', l.care[p.id], pol, P);
         return q * workerMoney(s, p.id, true, P) + (1 - q) * workerMoney(s, p.id, false, P);
       });
-      total += valueOf(s, i, W);
+      // D-225: everyone pays an equal share of the expected childcare subsidy.
+      total += valueOf(s, i, W.map((w) => w - levy / s.players.length));
     }
     l.policy = saved.policy;
     l.priors = { ...saved.priors };
@@ -451,7 +469,7 @@ export const playLevel4: LevelDefinition = {
   validate(s, step, pid, d) {
     const gift = (x: unknown): Gift4 | null => {
       const gf = x as Gift4 | null | undefined;
-      return gf && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
+      return gf && mayGive(s, pid) && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
     };
     if (step === 'POLICY') return POLICIES.includes(d as Policy) ? d : null;
     if (step === 'CLAIM') return d === 'TRAINED' || d === SILENT ? d : null;
@@ -550,7 +568,11 @@ export const playLevel4: LevelDefinition = {
       if (m.kept) s.reliability[m.from].kept++;
     }
     c.jobPay = Object.fromEntries(c.workers!.map((w) => [w, pay4(job[w], l.care[w], l.policy, P)]));
-    let W = s.players.map((p) => (p.id === l.judge ? jp.pay : pay4(job[p.id], l.care[p.id], l.policy, P) - (c.train![p.id] ? costOf(s, p.id, P) : 0)) + callNet[p.id]);
+    // D-225: the childcare levy, an equal share of this round's subsidy, from every contestant.
+    c.subsidy = Object.fromEntries(c.workers!.map((w) => [w, careSubsidy(job[w], l.care[w], l.policy, P)]));
+    const levy = Object.values(c.subsidy).reduce((a, x) => a + x, 0) / s.players.length;
+    c.levy = levy;
+    let W = s.players.map((p) => (p.id === l.judge ? jp.pay : pay4(job[p.id], l.care[p.id], l.policy, P) - (c.train![p.id] ? costOf(s, p.id, P) : 0)) + callNet[p.id] - levy);
     for (const [from, gf] of Object.entries(c.gifts!)) W = withGift(W, idx(s, from), gf, s);
     c.W = Object.fromEntries(s.players.map((p, i) => [p.id, W[i]]));
     const pl = s.play!;
@@ -561,12 +583,13 @@ export const playLevel4: LevelDefinition = {
     l.rounds.push(c as P4Round);
     const gn = giftNet(s.players.map((p) => p.id), c.gifts!);
     setRoundLedger(s, Object.fromEntries(s.players.map((p) => [p.id, p.id === l.judge
-      ? [{ k: 'judge' as const, n: jp.pay }, { k: 'gift' as const, n: gn[p.id] }, { k: 'call' as const, n: callNet[p.id] }]
+      ? [{ k: 'judge' as const, n: jp.pay }, { k: 'gift' as const, n: gn[p.id] }, { k: 'call' as const, n: callNet[p.id] }, { k: 'levy' as const, n: -levy }]
       : [
           { k: 'pay' as const, n: pay4(job[p.id], l.care[p.id], l.policy, P) },
           { k: 'training' as const, n: c.train![p.id] ? -costOf(s, p.id, P) : 0 },
           { k: 'gift' as const, n: gn[p.id] },
           { k: 'call' as const, n: callNet[p.id] },
+          { k: 'levy' as const, n: -levy },
         ]])));
     finishRound(s, W, playEffortShares(s), headline(s, 'l4.play', {}));
   },

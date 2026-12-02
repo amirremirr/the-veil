@@ -9,7 +9,7 @@ import { observe } from '../../src/engine/play/claims';
 import { debtStressFor, futureStress, playScore, roundsLeft, worrierInterest } from '../../src/engine/play/rules';
 import { baselineBanks } from '../../src/engine/play/nearMiss';
 import { canResume, currentRules, gameRecord, paramsHash, RulesMismatchError } from '../../src/engine/version';
-import type { L3Debrief } from '../../src/engine/levels/level3';
+import { barNeeds, type L3Debrief } from '../../src/engine/levels/level3';
 import type { GameState, SetupConfig } from '../../src/engine/types';
 
 const cfg = (seed: string, extra: Partial<SetupConfig> = {}): SetupConfig => ({ mode: 'EPISODE', level: 3, ruleset: 'PLAY', nPlayers: 4, difficulty: 'NORMAL', seed, botSamples: 30, ...extra });
@@ -307,7 +307,7 @@ describe('v2 spine: claims, honesty and beliefs (PLAY_V2_SPEC.md Section 3)', ()
 
 describe('The Pool: the Bar and Leaked Medical Files (PLAY_V2_SPEC.md Sections 4 and 5)', () => {
   const games = Array.from({ length: 40 }, (_, k) => botsOnly(`pool-${k}`));
-  it('only last round\'s members vote; at least half of the other members bar an applicant, who gets no cover (D-133)', () => {
+  it('only last round\'s members vote; a strict majority of the other members, at least two, bars an applicant, who gets no cover (D-224)', () => {
     let bars = 0;
     for (const s of games) {
       const d = s.levelResults[3] as L3Debrief;
@@ -317,7 +317,10 @@ describe('The Pool: the Bar and Leaked Medical Files (PLAY_V2_SPEC.md Sections 4
         expect(r.bar.members).toEqual(s.players.map((p) => p.id).filter((id) => prev.choices[id].buy));
         const counts: Record<string, number> = {};
         for (const v of Object.values(r.bar.votes)) if (v) counts[v] = (counts[v] ?? 0) + 1;
-        const need = (j: string) => Math.max(1, Math.ceil(r.bar!.members.filter((m) => m !== j).length / 2));
+        const need = (j: string) => {
+          const voters = r.bar!.members.filter((m) => m !== j).length;
+          return voters >= 2 ? Math.max(2, Math.floor(voters / 2) + 1) : Infinity;
+        };
         expect(r.bar.barred).toEqual(s.players.map((p) => p.id).filter((j) => (counts[j] ?? 0) >= need(j)));
         for (const [m, v] of Object.entries(r.bar.votes)) expect(v).not.toBe(m);
         for (const j of r.bar.barred) {
@@ -329,6 +332,32 @@ describe('The Pool: the Bar and Leaked Medical Files (PLAY_V2_SPEC.md Sections 4
       expect(d.rounds[0].bar).toBeUndefined();
     }
     expect(bars).toBeGreaterThan(0);
+  });
+  it('the bar threshold at every table size: one member alone never bars anyone (D-224)', () => {
+    const m = (k: number) => Array.from({ length: k }, (_, i) => `p${i}`);
+    // Applicant outside the pool: every member votes.
+    expect(barNeeds(m(1), 'x')).toBe(Infinity);
+    expect(barNeeds(m(2), 'x')).toBe(2);
+    expect(barNeeds(m(3), 'x')).toBe(2);
+    // Applicant inside the pool: the other members vote.
+    expect(barNeeds(m(2), 'p0')).toBe(Infinity);
+    expect(barNeeds(m(3), 'p0')).toBe(2);
+    expect(barNeeds(m(4), 'p0')).toBe(2);
+    expect(barNeeds(m(5), 'p0')).toBe(3);
+  });
+  it('no bar ever passes at 2 seats, and 3-seat bars need both other members (D-224)', () => {
+    for (const n of [2, 3] as const) {
+      for (let k = 0; k < 30; k++) {
+        const s = createInitialState({ mode: 'EPISODE', level: 3, ruleset: 'PLAY', nPlayers: n, difficulty: 'HARD', seed: `bar-n${n}-${k}`, allBots: true } as Parameters<typeof createInitialState>[0]);
+        let g = 0;
+        while (s.phase.kind !== 'END' && g++ < 5000) step(s, { type: 'ADVANCE' });
+        for (const r of (s.levelState as { rounds: Array<{ bar?: { votes: Record<string, string | null>; barred: string[] } }> }).rounds) {
+          if (!r.bar) continue;
+          if (n === 2) expect(r.bar.barred).toEqual([]);
+          for (const j of r.bar.barred) expect(Object.values(r.bar.votes).filter((v) => v === j).length).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
   });
   it('a bar vote from a non-member is dropped', () => {
     const states = playSolo('bar-member');

@@ -77,6 +77,9 @@ export const PLAY = {
   /**
    * D-141, a hidden rule (on after its test): at 3 or 4 seats, Episode 3's risk cards are redrawn until at
    * least one HIGH and one LOW are dealt. Never shown in play; About mentions it.
+   * Gameplay audit (D-224): 2 seats stay independent on purpose. A forced mix at 2 seats would tell each
+   * contestant the other's card (the opposite of their own), which removes the hidden information Episode 3
+   * is about. A 2-seat table is homogeneous half the time; that is accepted.
    */
   L3_MIXED_DEAL: true,
   /** D-122: bots count the debt stress a bank will still cost in the episode's later rounds. */
@@ -116,6 +119,8 @@ export const PLAY = {
   CALL_PAYOUT: 20,
   /** H3 (D-194): bots call too. Off: in 4 sweeps bot calls were right 0% to 15% of the time (target 40% to 70%). */
   CALL_BOTS: false,
+  /** Gameplay audit (D-227): humans may give. Off: a human's score is their bank, so a gift can only lower it. */
+  HUMAN_GIVE: false,
   /** G3 (D-189): an Episode 3 bot gives only when its best gift raises its own expected Play score. */
   GIFT_ONLY_IF_GAIN: true,
   /**
@@ -162,7 +167,9 @@ export const PLAY = {
     ROUNDS_BY_SEATS: { 2: 4, 3: 3, 4: 4 } as Record<number, number>,
     BASELINE_ROUNDS: 2,
     /** V6 (D-221): rounds before the policy vote, by seat count, so the chosen rule runs 2 rounds at every table. */
-    BASELINE_BY_SEATS: { 2: 2, 3: 1, 4: 2 } as Record<number, number>, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean> },
+    BASELINE_BY_SEATS: { 2: 2, 3: 1, 4: 2 } as Record<number, number>,
+    /** Gameplay audit (D-225): under Cheaper Childcare (D) every contestant pays an equal share of the subsidy. */
+    CARE_LEVY: true, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean> },
   /** R2 (D-159): how far a judge trusts "I trained": k = this x the worker's chance of being honest (0 = meter only). */
   CLAIM_WEIGHT_EP4: 0.25,
   /** D-151: Meritocrat effort for one round of training (Episode 2 effort is in hours, 0 to 10). */
