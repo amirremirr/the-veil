@@ -6,7 +6,7 @@ import { reduce, visibleState, totalScore, HUMAN_ID } from '../../src/engine/eng
 import type { GameState } from '../../src/engine/types';
 import { playFull } from './helpers';
 
-const run = playFull({ studyV10: true, seed: 'no-missions' });
+const run = playFull({ seed: 'no-missions' });
 const end = run[run.length - 1];
 
 describe('Study without missions (V10, D-231)', () => {

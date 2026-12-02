@@ -40,7 +40,7 @@ const seedBase = arg('seed', 'sim');
 const BOOT = Number(arg('boot', '400'));
 
 function playOne(seed: string): GameState {
-  const s = createInitialState({ mode: 'FULL_RUN', nPlayers, difficulty, seed, allBots: true, botSamples: samples, skipCounterfactual: true, studyV10: true });
+  const s = createInitialState({ mode: 'FULL_RUN', nPlayers, difficulty, seed, allBots: true, botSamples: samples, skipCounterfactual: true });
   let guard = 0;
   while (s.phase.kind !== 'END' && guard++ < 10000) if (!step(s, { type: 'ADVANCE' })) throw new Error(`stuck ${s.phase.kind}`);
   return s;

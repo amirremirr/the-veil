@@ -47,9 +47,9 @@ describe('Test 8: hidden information', () => {
       for (const r of v.history) expect(Object.keys(r.S)).toEqual([HUMAN_ID]);
     }
   });
-  it('reveals Values cards at the run debrief', () => {
+  it('V10 (D-231): never reveals a values card, not even at the run debrief', () => {
     const end = states.find((s: GameState) => s.phase.kind === 'RUN_DEBRIEF')!;
     const v = visibleState(end, HUMAN_ID);
-    for (const p of v.players) expect(p.values).toBeDefined();
+    for (const p of v.players) expect(p.values).toBeUndefined();
   });
 });

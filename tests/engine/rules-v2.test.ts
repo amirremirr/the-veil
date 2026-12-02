@@ -1,6 +1,7 @@
 // Rules v2: hardship line (Part A), unpaid fair-tax shift (Part B), amendment skip and level points (Part E).
 import { describe, expect, it } from 'vitest';
-import { createInitialState, HUMAN_ID, levelPoints, step } from '../../src/engine/engine';
+import { createInitialState, HUMAN_ID, step } from '../../src/engine/engine';
+import { playFull } from './helpers';
 import { orderedDraws } from '../../src/engine/core';
 import { principleOutcome, principleTax } from '../../src/engine/levels/level1';
 import { rnChoice, rnValue } from '../../src/engine/levels/level3';
@@ -121,20 +122,21 @@ describe('Part E: amendments that match the rules in force are withdrawn', () =>
   });
 });
 
-describe('Part E: level points and guess bonus', () => {
-  it('level points are 100 + 50 x (score - table average) / level spread', () => {
-    const sd = SCORE.LEVEL_SD[0];
-    const pts = levelPoints([10, 20, 30], 1);
-    expect(pts[1]).toBeCloseTo(100, 10);
-    expect(pts[2] - pts[1]).toBeCloseTo((50 * 10) / sd, 10);
-    expect(pts.reduce((x, y) => x + y, 0) / 3).toBeCloseTo(100, 10);
+describe('Part E (V10, D-231): a level score is own money; no level points, no guess bonus', () => {
+  it('each level\'s points are the money earned in it, and the total is their sum', () => {
+    const states = playFull({ seed: 'part-e' });
+    const end = states[states.length - 1];
+    for (const p of end.players) {
+      for (let L = 1; L <= 5; L++) {
+        const money = end.history.filter((r) => r.level === L).reduce((a, r) => a + r.W[p.id], 0);
+        expect(end.scores[p.id].byLevel[L - 1]).toBeCloseTo(money, 9);
+        expect(end.scores[p.id].points[L - 1]).toBeCloseTo(money, 9);
+      }
+      expect(end.scores[p.id].guessBonus).toBe(0);
+    }
+    expect(SCORE).not.toHaveProperty('GUESS_BONUS');
+    expect(SCORE).not.toHaveProperty('LEVEL_SD');
   });
-  it('a negative table average is harmless', () => {
-    const pts = levelPoints([-110, -20, 30, 40], 4);
-    for (const p of pts) expect(Number.isFinite(p)).toBe(true);
-    expect(pts.reduce((x, y) => x + y, 0) / 4).toBeCloseTo(100, 10);
-  });
-  it('guess bonus is 25 level points', () => expect(SCORE.GUESS_BONUS).toBe(25));
 });
 
 describe('D-57: Level 4 training costs offset the hardship line', () => {

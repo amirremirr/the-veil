@@ -1,5 +1,6 @@
-// Golden Study replay (Play mode spec, Section 0.2): Study mode is frozen. Every game below was recorded
-// on main at a73559d (rules 262e9b5b2934d866) before any Play-mode work, by tests/engine/golden/record.ts.
+// Golden Study replay (Play mode spec, Section 0.2): Study mode is frozen. The games below were first recorded
+// on main at a73559d (rules 262e9b5b2934d866) before any Play-mode work, by tests/engine/golden/record.ts, and
+// re-recorded once in V10 when Study lost its missions, on the owner's instruction (D-231, D-232).
 // Each log must replay to exactly the same final state and the same final view for every human seat.
 // If this fails, Study mode changed: fix the change, never re-record the fixture.
 import { describe, expect, it } from 'vitest';

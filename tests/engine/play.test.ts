@@ -69,7 +69,8 @@ describe('ruleset plumbing', () => {
 });
 
 describe('rules version', () => {
-  it('the Study params hash is still main\'s (Play params are kept out of it)', () => expect(paramsHash()).toBe('5ba140feb4eef1b7'));
+  // V10 (D-231): the Study params changed once (level points and the guess bonus left with the missions).
+  it('the Study params hash is V10\'s (Play params are kept out of it)', () => expect(paramsHash()).toBe('8a6ae9e5c2d395aa'));
   it('Play and Study versions differ; the rules field is the same source hash', () => {
     const study = currentRules('STUDY');
     const play = currentRules('PLAY');

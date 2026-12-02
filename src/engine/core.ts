@@ -1,6 +1,5 @@
 // Shared helpers for the engine and level definitions. No UI, no browser APIs.
 import { BOT, BOT_PROFILES, DIFFICULTY, VALUES_PRIOR } from './params';
-import { roundScore, valuesMetric } from './scoring';
 import { flavorIndex, stream, type Rng, standalone, hashString } from './rng';
 import { missionValue, playFinishRound, playScore } from './play/rules';
 import type {
@@ -47,7 +46,7 @@ export function makeBotProfile(key: BotKey, difficulty: Difficulty): BotProfile 
  * drives their choices. Play has had no missions since V5 (D-210) and is not affected.
  */
 export function studyNoMissions(s: GameState): boolean {
-  return !s.play && !!s.config.studyV10;
+  return !s.play;
 }
 
 export function botParams(s: GameState, pid: PlayerId) {
@@ -80,7 +79,7 @@ export function finishRound(s: GameState, W: number[], effortShares: number[], h
     s.history.push(rec);
     return;
   }
-  if (studyNoMissions(s)) {
+  {
     // V10 (D-231): the score is your own money. M is kept as the same number, so records keep their shape.
     s.players.forEach((p, i) => {
       rec.W[p.id] = W[i];
@@ -92,14 +91,6 @@ export function finishRound(s: GameState, W: number[], effortShares: number[], h
     s.history.push(rec);
     return;
   }
-  s.players.forEach((p, i) => {
-    rec.W[p.id] = W[i];
-    rec.M[p.id] = valuesMetric(p.values, W, i, effortShares);
-    rec.S[p.id] = roundScore(p.values, W, i, effortShares);
-    rec.effortShares[p.id] = effortShares[i];
-    s.scores[p.id].byLevel[s.levelIndex - 1] += rec.S[p.id];
-  });
-  s.history.push(rec);
 }
 
 export function roundsOf(s: GameState, level: LevelId = s.levelIndex) {

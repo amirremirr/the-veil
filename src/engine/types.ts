@@ -61,8 +61,8 @@ export interface SetupConfig {
   /** Absent means STUDY, so Study configs and states are byte-identical to before Play mode (D-93). */
   ruleset?: Ruleset;
   /**
-   * V10 (D-231): a Study game without missions (no secret values card, no guesses, score = own money).
-   * Temporary marker while the golden fixture is re-recorded; see DECISIONS D-231.
+   * V10 (D-231, D-232): the marker that switched Study to no missions while the golden fixture was re-recorded.
+   * The fixture's logs still carry it; the engine ignores it, because every Study game now has no missions.
    */
   studyV10?: true;
   /** Simulation only: every seat is a bot. */

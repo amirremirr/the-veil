@@ -19,7 +19,7 @@ type Sums = Record<ValuesCard, [number, number]>;
 const perGame: Sums[] = [];
 const t0 = Date.now();
 for (let g = 0; g < games; g++) {
-  const s = createInitialState({ mode: 'FULL_RUN', nPlayers: 4, difficulty: 'NORMAL', seed: `cal-${g}`, allBots: true, botSamples: samples, skipCounterfactual: true, studyV10: true });
+  const s = createInitialState({ mode: 'FULL_RUN', nPlayers: 4, difficulty: 'NORMAL', seed: `cal-${g}`, allBots: true, botSamples: samples, skipCounterfactual: true });
   while (s.phase.kind !== 'END') step(s, { type: 'ADVANCE' });
   const sums = Object.fromEntries(VALUES_CARDS.map((c) => [c, [0, 0]])) as unknown as Sums;
   // V10 (D-231): the record's M is now own money, so the metric the bots value is computed here.

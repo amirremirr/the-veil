@@ -11,20 +11,15 @@ export const VALUES_PRIOR: Record<ValuesCard, number> = {
   MERITOCRAT: 0.2,
 };
 
+/**
+ * V10 (D-231): a player's score is their own money. These weights now only shape each bot's hidden utility:
+ * half own money (net of the hardship line) and half the metric of the values card it was dealt (roundScore).
+ * The level points (D-45, D-54) and the guess bonus (D-46) are gone with the missions.
+ */
 export const SCORE = {
   WEALTH_WEIGHT: 0.5,
   METRIC_WEIGHT: 0.5,
   MERITOCRAT_MISMATCH_WEIGHT: 0.5,
-  /** Run bonus per correct Values guess, in level points (D-46). */
-  GUESS_BONUS: 25,
-  /**
-   * Level points (D-45, D-54): BASE + SPREAD x (your level score - table average) / LEVEL_SD[level].
-   * LEVEL_SD is the typical within-table spread of each level's raw scores, measured by the simulator
-   * (`npm run sim`, line "Level spread SD"). Recalibrate it whenever level rules change.
-   */
-  LEVEL_POINTS_BASE: 100,
-  LEVEL_POINTS_SPREAD: 50,
-  LEVEL_SD: [49.5, 57.3, 39.7, 115.0, 28.6],
 };
 
 /**
