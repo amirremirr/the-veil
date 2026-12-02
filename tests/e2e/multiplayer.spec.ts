@@ -53,8 +53,8 @@ test('three players: create, join by code, one round, a timeout, a dropped conne
 
   await ana.getByRole('button', { name: 'Start the game' }).click();
 
-  // Values card and level intro: everyone presses Ready.
-  for (let screen = 0; screen < 2; screen++) {
+  // Level intro: everyone presses Ready (V10, D-231: no values card screen).
+  for (let screen = 0; screen < 1; screen++) {
     for (const p of [ana, ben, cai]) {
       await expect(p.locator('[data-countdown]')).toBeVisible();
       await p.getByRole('button', { name: 'Ready', exact: true }).click();
@@ -70,10 +70,10 @@ test('three players: create, join by code, one round, a timeout, a dropped conne
   await expect(cai.getByText('Locked in', { exact: false }).first()).toBeVisible();
   // Cai can still talk after Ana locked in.
   await cai.getByRole('button', { name: 'Reply' }).first().click();
-  await cai.getByRole('button', { name: 'My card is...' }).click();
+  await cai.getByRole('button', { name: 'Just chat' }).click();
   await cai.getByRole('button', { name: 'Send' }).click();
   await cai.getByRole('button', { name: 'Back to my choice' }).click();
-  await expect(ana.getByText('My card is Rawlsian.').locator('visible=true').first()).toBeVisible();
+  await expect(ana.getByText('Have you considered that I am right?').locator('visible=true').first()).toBeVisible();
   await ben.getByRole('button', { name: /No Tax/ }).click();
   await ben.getByRole('button', { name: 'Vote', exact: true }).click();
   await expect(ben.locator('[data-locked-in]')).toContainText('Waiting for 1 player');
