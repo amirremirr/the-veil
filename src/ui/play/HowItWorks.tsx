@@ -6,6 +6,7 @@ import { PLAY } from '../../engine/play/params';
 import { t } from '../i18n';
 import { coins } from '../labels';
 import { newVerb } from './logic';
+import { soloCalls } from './Call';
 
 const INK = '#120e24';
 
@@ -142,7 +143,7 @@ export function HowItWorks({ v, compact = false }: { v: ViewState; compact?: boo
       </ol>
       {nv && (
         <p className="mt-2 inline-block rounded-full bg-spot px-2 text-small font-bold text-onspot" data-new-verb={nv}>
-          {t(`play.howto.new.${nv}`)}
+          {t(nv === 'call' && soloCalls(v) ? 'play.howto.new.callSolo' : `play.howto.new.${nv}`)}
         </p>
       )}
     </section>

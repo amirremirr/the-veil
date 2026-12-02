@@ -147,13 +147,15 @@ export function PrizeScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
   const lv = lv2(v);
   const c = lv.current!;
-  const [x, setX] = useState<string | null>(null);
+  const rivals = v.players.filter((p) => p.id !== v.viewer);
+  // D-223: at 2 seats the only vote is for the other contestant, so it is filled in and the audience decides.
+  const [x, setX] = useState<string | null>(rivals.length === 1 ? rivals[0].id : null);
   const [call, setCall] = useState<string | null>(null);
   const poll = v.play!.pollMode === 'NEVER' ? {} : lv.poll;
   return (
     <Stage v={v} footer={<BigButton disabled={!x} onClick={() => act(call ? { vote: x, call } : x)}>{t('play.l2.prize.submit')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l2.prize.title')}</h1>
-      <p className="mt-1 text-small">{t('play.l2.prize.how', { n: PLAY.HUSTLE_PRIZE })}</p>
+      <p className="mt-1 text-small">{t(rivals.length === 1 ? 'play.l2.prize.two' : 'play.l2.prize.how', { n: PLAY.HUSTLE_PRIZE })}</p>
       <ul className="mt-2 space-y-1.5" aria-label={t('play.l2.prize.title')}>
         {v.players
           .filter((p) => p.id !== v.viewer)
@@ -180,7 +182,8 @@ export function PrizeBeat({ v, next }: { v: ViewState; next: () => void }) {
   const r = lv.rounds[lv.rounds.length - 1];
   const w = r.winners ?? [];
   const last = v.round >= PLAY.L2.ROUNDS;
-  const head = w.length === 1 ? (w[0] === v.viewer ? t('play.l2.won.you', { n: PLAY.HUSTLE_PRIZE }) : t('play.l2.won.one', { name: shortName(v, w[0]), n: PLAY.HUSTLE_PRIZE })) : w.length === v.players.length && w.length > 2 ? t('play.l2.won.splitAll', { n: w.length }) : t('play.l2.won.split', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) });
+  const tied = (r as { tied?: string[] }).tied;
+  const head = w.length === 1 && tied ? (w[0] === v.viewer ? t('play.l2.won.audienceYou', { n: PLAY.HUSTLE_PRIZE }) : t('play.l2.won.audience', { name: shortName(v, w[0]), n: PLAY.HUSTLE_PRIZE })) : w.length === 1 ? (w[0] === v.viewer ? t('play.l2.won.you', { n: PLAY.HUSTLE_PRIZE }) : t('play.l2.won.one', { name: shortName(v, w[0]), n: PLAY.HUSTLE_PRIZE })) : w.length === v.players.length && w.length > 2 ? t('play.l2.won.splitAll', { n: w.length }) : t('play.l2.won.split', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) });
   return (
     <Stage v={v} onTap={next} footer={<AutoButton onClick={next}>{last ? t('play.l1.toReveal') : t('play.stage.nextRound', { r: v.round + 1 })}</AutoButton>}>
       <div className="my-auto" data-outcome>

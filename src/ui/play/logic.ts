@@ -246,5 +246,6 @@ export function verbOn(v: Pick<ViewState, 'mode' | 'levelIndex'>, verb: Verb): b
 /** The verb a life's episode unlocks, if any. */
 export function newVerb(v: Pick<ViewState, 'mode' | 'levelIndex'>): Verb | null {
   if (v.mode !== 'LIFE') return null;
-  return (Object.keys(VERB_FROM) as Verb[]).find((k) => VERB_FROM[k] === v.levelIndex) ?? null;
+  // D-227: Give is off for human players, so it is never announced.
+  return (Object.keys(VERB_FROM) as Verb[]).find((k) => VERB_FROM[k] === v.levelIndex && (k !== 'give' || PLAY.HUMAN_GIVE)) ?? null;
 }

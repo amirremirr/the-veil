@@ -239,6 +239,8 @@ function ComebackScreen({ v }: { v: ViewState }) {
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.comeback.label')}</p>
         <h1 className="h-show mt-1 text-hero leading-tight text-spot">{mine ? t('play.comeback.title') : t('play.comeback.titleOther', { name })}</h1>
         <p className="mt-2 text-body">{mine ? t('play.comeback.you', { c: PLAY.SECOND_CHANCE_COINS }) : t('play.comeback.other', { name, c: PLAY.SECOND_CHANCE_COINS })}</p>
+        {/* Gameplay audit (D-229): why the lowest bank is not always the one helped. */}
+        <p className="mt-2 text-small text-soft" data-comeback-why>{t('play.comeback.why')}</p>
       </div>
     </Stage>
   );

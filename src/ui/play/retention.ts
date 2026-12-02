@@ -32,7 +32,7 @@ export function shareText(v: ViewState): string {
   const lines = [1, 2, 3, 4, 5].map((l) => {
     const banked = (ch[l] ?? 0) > 0 ? '💰' : '📉';
     const lied = msgs.some((m) => m.level === l && m.from === v.viewer && m.msg.type === 'CLAIM' && m.kept === false) ? '🤥' : '😇';
-    const caught = rs.some((r) => r.level === l && r.pid === v.viewer && r.kind === 'caught') ? '🚨' : '⬜';
+    const caught = rs.some((r) => r.level === l && r.pid === v.viewer && r.kind === 'exposed') ? '🚨' : '⬜';
     const debt = hist.some((h) => h.level === l && h.banks[v.viewer] < 0) ? '🔴' : '🟢';
     return `${l} ${banked}${lied}${caught}${debt}`;
   });

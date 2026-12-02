@@ -21,7 +21,8 @@ import { onTap, playtestOn } from '../playtest';
 import { earned, isDaily, rivalLine, saveAchievements, shareText, type Achievement } from './retention';
 
 export interface Receipt {
-  kind: 'worked' | 'caught' | 'betrayal' | 'call';
+  /** Gameplay audit (D-226): a lie is 'exposed' only when a call caught it; otherwise it went 'unchallenged'. */
+  kind: 'unchallenged' | 'exposed' | 'betrayal' | 'call';
   level: LevelId;
   pid: string;
   text: string;
@@ -52,18 +53,19 @@ function claimText(m: Message): string {
 }
 
 /**
- * D-155: a lie "worked" when the liar's bank grew more that episode than the table's median change (the lie
- * was not punished where it counts); otherwise it was caught. Betrayals: Episode 5 donations voted against.
+ * Gameplay audit (D-226, was D-155): a false claim is "exposed" only when someone called it and the call found
+ * the lie; otherwise it is "unchallenged". Money is not used: a bank that grew may be luck, not the lie, so the
+ * receipts never say a lie paid. Wrong calls and right calls have their own lines. Betrayals: Episode 5
+ * donations voted against.
  */
 export function receipts(v: ViewState): Receipt[] {
-  const ch = episodeChanges(v);
   const out: Receipt[] = [];
+  const calls = v.play?.calls ?? [];
   for (const m of v.messages as Message[]) {
     if (m.msg.type !== 'CLAIM' || m.kept !== false) continue;
-    const xs = v.players.map((p) => ch[p.id][m.level] ?? 0).sort((a, b) => a - b);
-    const med = (xs[Math.floor((xs.length - 1) / 2)] + xs[Math.ceil((xs.length - 1) / 2)]) / 2;
-    const worked = (ch[m.from][m.level] ?? 0) > med;
-    out.push({ kind: worked ? 'worked' : 'caught', level: m.level as LevelId, pid: m.from, text: t(`play.receipts.${worked ? 'worked' : 'caught'}`, { name: shortName(v, m.from), said: claimText(m), ep: `${m.level} R${m.round}` }) });
+    const exposed = calls.some((c) => c.level === m.level && c.round === m.round && c.target === m.from && c.lie);
+    const kind = exposed ? 'exposed' : 'unchallenged';
+    out.push({ kind, level: m.level as LevelId, pid: m.from, text: t(`play.receipts.${kind}`, { name: shortName(v, m.from), said: claimText(m), ep: `${m.level} R${m.round}` }) });
   }
   const lv5 = v.levelIndex === 5 ? (v.levelView as { lobby?: Record<string, { donateTo: string | null; amount: number }>; amendments?: Array<{ proposer: string; votes: Record<string, boolean>; withdrawn?: boolean }> }) : null;
   for (const [from, lb] of Object.entries(lv5?.lobby ?? {})) {
@@ -73,7 +75,7 @@ export function receipts(v: ViewState): Receipt[] {
   }
   // H4 (D-194): every call, in the order it happened ("Ugo called Chet. Chet was lying. +20.").
   for (const c of v.play?.calls ?? []) out.push({ kind: 'call', level: c.level as LevelId, pid: c.caller, text: `Ep${c.level}: ${callLine(v, c)}` });
-  const order = { worked: 0, caught: 1, call: 2, betrayal: 3 };
+  const order = { unchallenged: 0, exposed: 1, call: 2, betrayal: 3 };
   return out.sort((a, b) => order[a.kind] - order[b.kind] || a.level - b.level);
 }
 
@@ -82,7 +84,7 @@ export function honesty(v: ViewState, id = v.viewer): { made: number; lies: numb
   const mine = (v.messages as Message[]).filter((m) => m.from === id && m.msg.type === 'CLAIM' && m.resolved);
   const rs = receipts(v);
   const lies = mine.filter((m) => m.kept === false).length;
-  const caught = rs.filter((r) => r.kind === 'caught' && r.pid === id).length;
+  const caught = rs.filter((r) => r.kind === 'exposed' && r.pid === id).length;
   return { made: mine.length, lies, caught };
 }
 
@@ -105,8 +107,8 @@ export function lifeTitle(v: ViewState): string {
 
 /** How a receipt lands on its contestant: a stamp and a face (UI V3 U2). */
 function receiptMark(r: Receipt): { stamp: CastStamp; expr: Expr } {
-  if (r.kind === 'worked') return { stamp: { text: t('play.cast.r.worked'), tone: 'good' }, expr: 'smug' };
-  if (r.kind === 'caught') return { stamp: { text: t('play.call.stampCaught'), tone: 'stamp' }, expr: 'caught' };
+  if (r.kind === 'unchallenged') return { stamp: { text: t('play.cast.r.unchallenged'), tone: 'ink' }, expr: 'smug' };
+  if (r.kind === 'exposed') return { stamp: { text: t('play.call.stampCaught'), tone: 'stamp' }, expr: 'caught' };
   if (r.kind === 'betrayal') return { stamp: { text: t('play.cast.r.betrayal'), tone: 'stamp' }, expr: 'smug' };
   const right = /\+\d/.test(r.text);
   return { stamp: { text: t('play.cast.r.call'), tone: right ? 'good' : 'ink' }, expr: right ? 'pleased' : 'sad' };
@@ -131,7 +133,7 @@ export function ReceiptsReel({ v, next }: { v: ViewState; next: () => void }) {
   }, [k, off, items.length, step]);
   const done = k >= items.length;
   const cur = done ? null : items[k];
-  const tally = (id: string) => all.filter((r) => r.pid === id && (r.kind === 'worked' || r.kind === 'caught' || r.kind === 'betrayal')).length;
+  const tally = (id: string) => all.filter((r) => r.pid === id && (r.kind === 'unchallenged' || r.kind === 'exposed' || r.kind === 'betrayal')).length;
   const cue: CastCue = cur
     ? { focus: cur.pid, stamps: { [cur.pid]: receiptMark(cur).stamp }, expr: { [cur.pid]: receiptMark(cur).expr } }
     : {
@@ -144,13 +146,13 @@ export function ReceiptsReel({ v, next }: { v: ViewState; next: () => void }) {
       <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.receipts.label')}</p>
       <h1 className="h-show text-title leading-tight text-spot">{t('play.receipts.title')}</h1>
       {cur ? (
-        <p key={k} className={`mt-3 rounded-2xl p-3 text-lead font-bold leading-snug ${cur.kind === 'worked' ? 'bg-good text-onspot' : cur.kind === 'caught' ? 'bg-card' : 'bg-stamp text-onspot'}`} data-receipt={cur.kind} aria-live="polite">
+        <p key={k} className={`mt-3 rounded-2xl p-3 text-lead font-bold leading-snug ${cur.kind === 'unchallenged' || cur.kind === 'exposed' ? 'bg-card' : 'bg-stamp text-onspot'}`} data-receipt={cur.kind} aria-live="polite">
           {cur.text}
         </p>
       ) : (
         <ul className="mt-2 space-y-1" data-receipts>
           {recent.map((r, i) => (
-            <li key={`${r.level}-${i}-${r.text}`} className={`rounded-xl px-2 py-1 text-small ${r.kind === 'worked' ? 'bg-good text-onspot' : r.kind === 'caught' ? 'bg-card' : 'bg-stamp text-onspot'}`}>
+            <li key={`${r.level}-${i}-${r.text}`} className={`rounded-xl px-2 py-1 text-small ${r.kind === 'unchallenged' || r.kind === 'exposed' ? 'bg-card' : 'bg-stamp text-onspot'}`}>
               {r.text}
             </li>
           ))}

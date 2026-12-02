@@ -2,8 +2,10 @@
 //   npx tsx sim/runaway.ts --games 1000 [--play '{"L2":{...}}'] [--seed runaway]
 // After each episode: the ratio of the top bank to the bottom bank (lives where the bottom bank is above 0;
 // the rest are counted) and the gap. Then how often the final rank order equals the order after Episode 2,
-// and how often the leader after Episode 4 loses the lead in the finale. Ranks are the game's own score
-// ranks (playRanks, recorded in the bank history after every round). Mean ± bootstrap SE over lives.
+// and what the finale's rule does to earnings since Episode 1: gap compression, the bottom earner's change,
+// coins moved, and whether the floor binds (gameplay audit, D-229). The rule is monotonic in earnings, so it can
+// tie but never reorder earners; "the Ep4 leader loses the finale" is reported only, not a target. Ranks are the
+// game's own score ranks (playRanks, recorded in the bank history after every round). Mean ± bootstrap SE over lives.
 import { createInitialState, step } from '../src/engine/engine';
 import { standalone } from '../src/engine/rng';
 import { PLAY } from '../src/engine/play/params';
@@ -38,6 +40,14 @@ interface Life {
   gapShare: number | null;
   /** The contestant with the lowest bank after Episode 1 finishes first. */
   poorestWins: number;
+  /** D-229: 1 - (earnings gap after the finale rule / before it); null when there was no gap. */
+  compress: number | null;
+  /** D-229: the bottom earner's change from the finale rule, in coins. */
+  bottomGain: number;
+  /** D-229: coins the rule moves to those it helps (sum of positive changes). */
+  moved: number;
+  /** D-229: the floor is above someone's earnings before the rule. */
+  floorBinds: number;
 }
 
 /** Ids in rank order (ties broken by seat), as a string, from a ranks map. */
@@ -72,6 +82,12 @@ function playOne(seed: string): Life {
   const leaders = ids.filter((id) => r4[id] === 1);
   const scores = ids.map((id) => sc[id]).sort((a, b) => b - a);
   const b1 = lastOf(1).banks;
+  const w = (s.levelState as { whole?: { before: Record<string, number>; after: Record<string, number>; base: Record<string, number>; rule: { F: number } } }).whole!;
+  const ch = ids.map((id) => w.after[id] - w.before[id]);
+  const eb = ids.map((id) => w.before[id] - w.base[id]);
+  const ea = eb.map((e, j) => e + ch[j]);
+  const gb = Math.max(...eb) - Math.min(...eb);
+  const bottom = eb.indexOf(Math.min(...eb));
   const poorest = ids.slice().sort((a, b) => b1[a] - b1[b] || ids.indexOf(a) - ids.indexOf(b))[0];
   return {
     ratio,
@@ -82,6 +98,10 @@ function playOne(seed: string): Life {
     poorestWins: finalRanks[poorest] === 1 ? 1 : 0,
     leaderDefined: leaders.length === 1 ? 1 : 0,
     leaderLost: leaders.length === 1 && finalRanks[leaders[0]] !== 1 ? 1 : 0,
+    compress: gb > 0 ? 1 - (Math.max(...ea) - Math.min(...ea)) / gb : null,
+    bottomGain: ch[bottom],
+    moved: ch.reduce((a, x) => a + Math.max(0, x), 0),
+    floorBinds: eb.some((e) => e < w.rule.F) ? 1 : 0,
   };
 }
 
@@ -115,7 +135,12 @@ const def = lives.filter((x) => x.leaderDefined);
 const lost = boot(def.map((x) => x.leaderLost));
 out.push(`Final order = order after Ep2: ${(100 * same.m).toFixed(1)}% ± ${(100 * same.se).toFixed(1)} (target at most 35%)`);
 out.push(`Final order = order after Ep3: ${(100 * same3.m).toFixed(1)}% ± ${(100 * same3.se).toFixed(1)} (reported)`);
-out.push(`Leader after Ep4 loses the lead in the finale: ${(100 * lost.m).toFixed(1)}% ± ${(100 * lost.se).toFixed(1)} of ${def.length} lives with one leader (target at least 20%)`);
+out.push(`Leader after Ep4 loses the lead in the finale: ${(100 * lost.m).toFixed(1)}% ± ${(100 * lost.se).toFixed(1)} of ${def.length} lives with one leader (reported only, D-229: the finale rule cannot reorder earners, so only donations and calls can)`);
+const cp = boot(lives.map((x) => x.compress).filter((x): x is number => x !== null));
+const bg = boot(lives.map((x) => x.bottomGain));
+const mv = boot(lives.map((x) => x.moved));
+const fb = boot(lives.map((x) => x.floorBinds));
+out.push(`Finale rule, earnings since Ep1 (D-229): gap compression ${(100 * cp.m).toFixed(1)}% ± ${(100 * cp.se).toFixed(1)}; bottom earner ${bg.m >= 0 ? '+' : ''}${bg.m.toFixed(1)} ± ${bg.se.toFixed(1)} coins; coins moved to those helped ${mv.m.toFixed(1)} ± ${mv.se.toFixed(1)}; floor binds in ${(100 * fb.m).toFixed(1)}% ± ${(100 * fb.se).toFixed(1)} of lives`);
 const gs = lives.map((x) => x.gapShare).filter((x): x is number => x !== null);
 const gsm = boot(gs, median);
 const pw = boot(lives.map((x) => x.poorestWins));

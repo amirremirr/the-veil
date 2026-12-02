@@ -18,7 +18,17 @@ Each player secretly holds a Values card (Egoist, Rawlsian, Utilitarian, Meritoc
 
 Author: Amirreza Akhavan. Spec: Phase 1 (solo vs. bots, browser, English).
 
-**Two ways to play.** "With the economics" is the game described here (Study mode, frozen). "Quick and fun" is Play mode, *The Veil: Live*: the same engine and mechanisms as a satirical reality show, with a bank that carries over, debt, event cards, a host and secret missions (PLAY_MODE_SPEC.md). Play mode exaggerates the numbers for drama; the mechanisms are real. Milestone P1 built the framework and Episode 3, "Bad Luck Season" (DECISIONS.md D-92 to D-107). Play v2 (docs/PLAY_V2_SPEC.md) makes the mechanisms happen through the players: milestone Q1 adds public claims that can be false, an honesty record, bots that bluff, and Episode 3 rebuilt as The Pool, where pool members can bar people they think are risky (D-110 to D-119; review fixes D-120 to D-127: two of four are high risk, a launch round, and bots that count debt over the whole episode; D-128 to D-132: a second private card, Worrier or Calm, so wanting cover no longer gives away your risk; D-133 to D-138: bots bar by what it saves them on next round's price, and half of the other members can bar). New players see three short opening cards before picking a show (D-139). The Episode 3 review (D-141 to D-148) brings back 2 to 4 seats with every card dealt 50/50 and the mix unknown, adds gifts and a mission preview on every move, spells out debt stress, makes difficulty change what you see (the audience poll, bot honesty, the bar), shows your chosen name instead of "You", and renames the show code to a challenge code.
+**Two ways to play.** "With the economics" is the game described here (Study mode, frozen). "Quick and fun" is Play mode, *The Veil: Live*: the same engine and mechanisms as a satirical reality show. Play mode exaggerates the numbers for drama; the mechanisms are real.
+
+**Play mode as it stands (V6 plus the gameplay audit, December 2026).** A LIFE runs five episodes with one bank. Your score is your own money: coins earned since the end of Episode 1 (birth money is not scored), plus the Second Chance if you get it. There are no secret missions or Values cards for the human (removed in V5, D-210); bots keep a hidden values trait as their personality. Verbs unlock over a life: vote and peek in Episode 1, public claims (which may be lies) from Episode 2, "Call it" from Episode 3 (stake 10 coins on another contestant's claim; a caught lie pays 20). Bots do not call (D-194), so in solo games only you can, and the game says so. Give is off for human players, because a gift can only lower a score that is your own bank; bots still give as part of their personality (D-227). The episodes:
+
+1. **Born.** Vote for one of four sharing rules before you know your income; from round 2 you may pay 10 to peek, and everyone sees who peeked. Every rule can be claimed truthfully (D-222).
+2. **First Hustle.** Vote a tax, choose hours each round, claim how hard you worked, vote the 30-coin Hustle Prize to someone else. A tie on votes goes to the audience, who back whoever looks hardest-working from income and claims; at 2 seats that decides every round (D-223).
+3. **Bad Luck Season / The Pool.** Hidden risk and worry cards, claims, cover, the gym and the wheel. Last round's cover holders can bar an applicant with a strict majority of the other members and at least two votes; at 2 seats nobody can be barred (D-224). Then a vote on compulsory cover.
+4. **The Hiring Round.** Every seat judges equally often, starting from a random seat (D-217). Train or not, claim it or not; as HireBot, give the complex or simple job. The table then votes a HireBot rule; Cheaper Childcare is paid by an equal levy on everyone (D-225).
+5. **Grand Finale.** Choose a tax and floor behind the veil, see the banks, propose amendments, donate for votes. The winning rule taxes everyone's earnings since Episode 1, tops them up to the floor and shares the rest. It narrows gaps but cannot reorder earners; only donations and calls can.
+
+History: PLAY_MODE_SPEC.md, docs/PLAY_V2_SPEC.md, docs/V5_REPORT.md, docs/V6_REPORT.md, docs/GAMEPLAY_AUDIT_REPORT.md and DECISIONS.md.
 
 Play it: https://the-veil-mauve.vercel.app
 
@@ -57,7 +67,7 @@ Simulator flags: `--games`, `--players 2|3|4`, `--difficulty EASY|NORMAL|HARD`, 
 ```
 src/engine/   pure TypeScript game engine (no UI or browser dependencies)
   params.ts         every Study numeric constant
-  play/             Play mode: PLAY params, bank, debt stress, missions, events, claims and beliefs, near misses, the Play view
+  play/             Play mode: PLAY params, bank, debt stress, events, claims and beliefs, calls, near misses, the Play view
   engine.ts         the reducer: reduce(state, action) and visibleState(state, viewer)
   levels/level1-5   one LevelDefinition per level (phases, rules, bot policies, debrief data)
   bots/             CARA utility, logit choice, beliefs, messaging
@@ -142,6 +152,7 @@ The room server listens on http://127.0.0.1:8787, and in development the site co
 | Audit fixes (October 2026) | DECISIONS.md D-72 to D-82; post-merge review fixes D-83 to D-91. |
 | Play mode v2 Q1 | The spine and Episode 3 as The Pool on branch `play-mode`. Golden Study replay test passes; E3a to E3d, S-e, S-a, lie success, bar recall, F-d and F-f pass; S-b is reported (D-136). |
 | Play mode v2, AUTORUN (branch `autorun`, November 2026) | All five episodes, LIFE mode, the Receipts, result card v2, Daily Life, achievements and the rival line, built unattended (DECISIONS.md D-150 to D-157; report in docs/AUTORUN_REPORT.md). Round 2 (D-158 to D-166): claims that pay in every episode, life stakes, the first fair answer in Episode 1, an AI big-picture review with fixes, a playtest kit (`?playtest=1`, `?playtest=results`) and a case study draft. Every E check passes in the bot simulator. **Human playtests (Gates 1 and 2) have not been done.** Not merged: merging to `main` needs the room server redeployed first (the rules hash changed). Party link and Play multiplayer not built. |
+| Gameplay audit (branch `audit-fixes`, December 2026) | Fixes from the gameplay audit on top of V6 (D-222 to D-229, docs/GAMEPLAY_AUDIT_REPORT.md): P4 claimable, Hustle Prize ties to the audience, strict-majority Bar, funded Cheaper Childcare, honest Receipts, solo call notice, no Give for humans, score versus bank explained. Rules hash `e0bf17b5d009476a`. Not merged or deployed. **Still no human playtest.** |
 | Tests | On `autorun`: 204 unit tests (Vitest, including the golden Study replays) and 15 e2e tests pass, run without the local room server, so the multiplayer and versions specs were not run (D-150). On `main`: 176 unit tests and 14 e2e tests. |
 
 Open items for the author: the final name, the hosting location, and whether to add opt-in result sharing in Phase 2. The About screen will link to the source repository once there is one.

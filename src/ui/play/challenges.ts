@@ -3,6 +3,7 @@
 // A challenge never changes the score: at the end it shows as done or not, and on the result card. Like the
 // achievements (retention.ts), every check reads only public facts from the end-of-life view.
 import type { Message, ViewState } from '../../engine/types';
+// Gameplay audit (D-227): "Open hand" (GIVE_20) was dropped when Give was turned off for human players.
 
 export const CHALLENGES = [
   'NO_DEBT',
@@ -12,7 +13,6 @@ export const CHALLENGES = [
   'NEVER_LIE',
   'NEVER_PEEK',
   'NO_BAD_HIRE',
-  'GIVE_20',
   'HUSTLE',
   'NO_COVER',
   'TOP_TWO',
@@ -81,10 +81,6 @@ export function challengeDone(v: ViewState, c: Challenge): boolean {
       const l4 = r[4] as { rounds?: Array<{ judge: string; bad: string[] }> } | undefined;
       const judged = (l4?.rounds ?? []).filter((x) => x.judge === me);
       return judged.length > 0 && judged.every((x) => x.bad.length === 0);
-    }
-    case 'GIVE_20': {
-      const l4 = r[4] as { rounds?: Array<{ gifts?: Record<string, { amount: number }> }> } | undefined;
-      return (l4?.rounds ?? []).reduce((a, x) => a + (x.gifts?.[me]?.amount ?? 0), 0) >= 20;
     }
     case 'HUSTLE': {
       const l2 = r[2] as { rounds?: Array<{ winners: string[] }> } | undefined;
