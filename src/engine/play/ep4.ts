@@ -119,6 +119,9 @@ export function comebackSeat(s: GameState): PlayerId {
 /** V6 (D-217): Episode 4's rounds at this table: every seat judges equally often (3 seats: 3 rounds, else 4). */
 export const rounds4 = (s: GameState): number => PLAY.L4.ROUNDS_BY_SEATS[s.players.length] ?? PLAY.L4.ROUNDS;
 
+/** V6 (D-221): the round after which the table votes on HireBot's rule (1 at 3 seats, else 2). */
+export const baseline4 = (s: GameState): number => PLAY.L4.BASELINE_BY_SEATS[s.players.length] ?? PLAY.L4.BASELINE_ROUNDS;
+
 /** The judge seat for a round: seat order from a random starting seat (V6, D-217), wrapping around the table. */
 export const judgeOf = (s: GameState, round: number, start = (s.levelState as P4State | undefined)?.judgeStart ?? 0): PlayerId =>
   s.players[(start + round - 1) % s.players.length].id;
@@ -342,7 +345,7 @@ function botPolicy(s: GameState, pid: PlayerId): Policy {
     l.policy = pol;
     if (pol === 'B') l.priors.POOL = pooled(l);
     let total = 0;
-    for (let r = PLAY.L4.BASELINE_ROUNDS + 1; r <= rounds4(s); r++) {
+    for (let r = baseline4(s) + 1; r <= rounds4(s); r++) {
       l.judge = judgeOf(s, r);
       const P = p4Params(s, false);
       const W = s.players.map((p) => {
@@ -354,7 +357,7 @@ function botPolicy(s: GameState, pid: PlayerId): Policy {
     }
     l.policy = saved.policy;
     l.priors = { ...saved.priors };
-    return total / (rounds4(s) - PLAY.L4.BASELINE_ROUNDS);
+    return total / (rounds4(s) - baseline4(s));
   });
   l.judge = saved.judge;
   return POLICIES[logitChoice(u, botParams(s, pid).lambda, botRng(s))];
@@ -403,7 +406,7 @@ export const playLevel4: LevelDefinition = {
         { kind: 'REVEAL', step: 'PAY', round: r },
         { kind: 'ROUND_SUMMARY', round: r },
       );
-      if (r === PLAY.L4.BASELINE_ROUNDS) out.push({ kind: 'DECIDE', step: 'POLICY', round: r }, { kind: 'REVEAL', step: 'POLICY', round: r });
+      if (r === baseline4(s)) out.push({ kind: 'DECIDE', step: 'POLICY', round: r }, { kind: 'REVEAL', step: 'POLICY', round: r });
     }
     out.push({ kind: 'REVEAL', step: 'CARDS', round: R });
     return out;
@@ -612,6 +615,7 @@ export const playLevel4: LevelDefinition = {
       judge: l.judge,
       // V6 (D-217): the judge for each round, public from the start.
       judges: Array.from({ length: rounds4(s) }, (_, k) => judgeOf(s, k + 1)),
+      policyAfter: baseline4(s),
       myCost: s.players.some((p) => p.id === viewer) ? Math.max(0, l.costs[viewer] - p4Params(s).costCut) : undefined,
       myCostBase: s.players.some((p) => p.id === viewer) ? l.costs[viewer] : undefined,
       rounds: l.rounds.map((r) => hideTrain(r)),
@@ -636,7 +640,7 @@ export function p4Plans(s: GameState, h: PlayerId): Record<string, unknown> {
       out[`${round}:CLAIM`] = r.claims[h];
     }
   });
-  if (l.policyVotes?.[h]) out[`${PLAY.L4.BASELINE_ROUNDS}:POLICY`] = l.policyVotes[h];
+  if (l.policyVotes?.[h]) out[`${baseline4(s)}:POLICY`] = l.policyVotes[h];
   return out;
 }
 

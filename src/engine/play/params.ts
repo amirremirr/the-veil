@@ -160,7 +160,9 @@ export const PLAY = {
     ROUNDS: 4,
     /** V6 (D-217): rounds by seat count, so every seat judges the same number of times (3 seats: 3 rounds). */
     ROUNDS_BY_SEATS: { 2: 4, 3: 3, 4: 4 } as Record<number, number>,
-    BASELINE_ROUNDS: 2, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean> },
+    BASELINE_ROUNDS: 2,
+    /** V6 (D-221): rounds before the policy vote, by seat count, so the chosen rule runs 2 rounds at every table. */
+    BASELINE_BY_SEATS: { 2: 2, 3: 1, 4: 2 } as Record<number, number>, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean> },
   /** R2 (D-159): how far a judge trusts "I trained": k = this x the worker's chance of being honest (0 = meter only). */
   CLAIM_WEIGHT_EP4: 0.25,
   /** D-151: Meritocrat effort for one round of training (Episode 2 effort is in hours, 0 to 10). */
