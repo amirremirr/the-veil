@@ -1651,7 +1651,7 @@
           "A": "Judge by group.",
           "B": "Groups hidden.",
           "C": "One complex job per group.",
-          "D": "Long hours cost 20, not 80. Everyone chips in."
+          "D": "Long hours cost 20. Everyone chips in."
         },
         "long": {
           "A": "HireBot keeps judging by group, as now.",
