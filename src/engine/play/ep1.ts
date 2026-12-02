@@ -52,6 +52,8 @@ const claimantsOf = (s: GameState): PlayerId[] => ids(s).filter((id) => { const 
  * Gameplay audit (D-222): Help the Poorest (P4) is claimable too, so every vote can be claimed truthfully.
  */
 export const CLAIMABLE: PrincipleId[] = ['P1', 'P2', 'P3', 'P4'];
+/** D-222: the claims a bot may use as a bluff (the pre-audit set). */
+const BLUFFS: PrincipleId[] = ['P1', 'P2', 'P3'];
 const GRID = taxGrid(L1.TAX_GRID_STEP, L1.TAX_GRID_MAX);
 
 /** The numbers in force this round (Play deck, v1 Section 6.2). */
@@ -161,7 +163,10 @@ function claimOptions(s: GameState, pid: PlayerId): { truth: string; lie: string
     if (!cache.has(v)) cache.set(v, claimValue(s, pid, v, vote));
     return cache.get(v)!;
   };
-  const lies = CLAIMABLE.filter((c) => c !== vote);
+  // D-222: P4 is claimable so a P4 vote can be claimed truthfully, but bots do not bluff with it. Episode 1's lie
+  // cost (CREDIBILITY_VALUE_EP[1]) was tuned when only P1 to P3 could be claimed; with P4 as a bluff, kept
+  // claims at 4 seats fell from 88% to 47% (400 bot games).
+  const lies = BLUFFS.filter((c) => c !== vote);
   const lie = lies.reduce((a, b) => (gain(b) > gain(a) ? b : a), lies[0]);
   return { truth, lie, gain };
 }

@@ -78,16 +78,16 @@ for (const n of [2, 3, 4]) {
     const taxes: Record<string, number> = {};
     for (let g = 0; g < games; g++) {
       const s = run(2, n, `${seedBase}-e2-${n}-${g}`);
-      const l = s.levelState as { t: number; rounds: Array<{ winners: string[]; votes: Record<string, string>; byAudience?: boolean }> };
+      const l = s.levelState as { t: number; rounds: Array<{ winners: string[]; votes: Record<string, string>; tied?: string[] }> };
       taxes[l.t] = (taxes[l.t] ?? 0) + 1;
       for (const rd of l.rounds) {
         rounds++;
         if (rd.winners.length > 1) split++;
         if (!rd.winners.length) none++;
-        if (rd.byAudience) audience++;
+        if (rd.tied) audience++;
       }
     }
-    out.push(`Ep2 Hustle Prize: ${rounds} rounds; split ${pct(split, rounds)}; nobody ${pct(none, rounds)}; tie broken by the audience ${pct(audience, rounds)}`);
+    out.push(`Ep2 Hustle Prize: ${rounds} rounds; split ${pct(split, rounds)}; nobody ${pct(none, rounds)}; tied on votes, decided by the audience ${pct(audience, rounds)}`);
     out.push(`Ep2 tax chosen (share of games): ${Object.entries(taxes).sort((a, b) => Number(a[0]) - Number(b[0])).map(([t, k]) => `${t}: ${pct(k, games)}`).join(', ')}`);
   }
   if (only.includes(3)) {
