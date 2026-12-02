@@ -870,9 +870,6 @@
   "play": {
     "show": "THE VEIL: LIVE",
     "tagline": "One life. One season. No refunds.",
-    "hostName": "Dash Fortuna",
-    "hostLabel": "Your host",
-    "onAir": "ON AIR",
     "disclaimer": "Play mode exaggerates the numbers for drama. The mechanisms are real.",
     "choose": {
       "title": "How do you want to play?",
@@ -1514,7 +1511,7 @@
         "WORRIER": "End a round in debt and you pay {r} of the debt as interest, rounded up.",
         "CALM": "No interest on debt."
       },
-      "unknown": "Nobody knows how many players are high risk or Worriers. Not even the host."
+      "unknown": "Nobody knows how many players are high risk or Worriers."
     },
     "opening": {
       "skip": "Skip",
@@ -1861,8 +1858,7 @@
         "star": "{name} won or shared the Hustle Prize {n}x. Worked {e} hours a round. Best die {d}.",
         "starYou": "You won or shared the Hustle Prize {n}x. You worked {e} hours a round. Best die {d}.",
         "none": "Nobody won outright. The table couldn't agree who hustled.",
-        "unlucky": "{name}: worked hard, rolled badly.",
-        "host": "Effort is invisible. Luck is loud. Our sponsor sells both."
+        "unlucky": "{name}: worked hard, rolled badly."
       },
       "sum": {
         "lie": "{name} overclaimed effort {n}.",
@@ -1959,8 +1955,6 @@
         "bought": "{name} took {n} from {donor}. Voted yes.",
         "betray": "{name} took {n} from {donor}. Voted no.",
         "shift": "Your fair tax: {a} before, {b} after (moved {d} percentage points).",
-        "hostBought": "Money talks. Sometimes it just mumbles.",
-        "hostClean": "No money changed hands. Our sponsors are devastated.",
         "kept": "(kept)",
         "broke": "(broke promise)",
         "boughtYou": "{donor} gave you {n}. You voted yes.",
@@ -2587,6 +2581,19 @@
           "desc": "Train every round you work in Episode 4."
         }
       }
+    },
+    "note": {
+      "noLie": "Nobody lied.",
+      "jackpot": "{name} had the best round.",
+      "jackpotYou": "You had the best round.",
+      "disaster": "{name} had bad luck with no cover.",
+      "disasterYou": "You had bad luck with no cover.",
+      "betrayal": "{name} said one thing and did another.",
+      "betrayalYou": "You said one thing and did another.",
+      "debt": "{name} is now in debt.",
+      "debtYou": "You are now in debt.",
+      "comeback": "{name} moved up from last place.",
+      "comebackYou": "You moved up from last place."
     }
   }
 }

@@ -16,9 +16,9 @@ import { nameOf, shortName } from '../game';
 import type { CastCue } from './Cast';
 import { Chips, Details, StagedReveal, peakMark, spotlightSteps } from './Peak';
 import { Coach } from './Coach';
-import { BigButton, Bubble, Face, Stage } from './OnAir';
+import { BigButton, Face, Stage } from './OnAir';
 import { GiftBar, Tile, roundClaims } from './Episode3';
-import { hostLine, pick, timesWord } from './logic';
+import { timesWord } from './logic';
 
 type Gift = { to: string; amount: number };
 
@@ -430,7 +430,7 @@ export function CardsReveal4({ v }: { v: ViewState }) {
       {record && <p className="mt-1 text-small font-semibold">{record}</p>}
       </Details>
       <div className="mt-2">
-        <Bubble who="Dash" host mood={top && top.lies ? 'excited' : 'wink'} text={hostLine('l4board', pick(v, 'l4peak', 6))} />
+        
       </div>
     </>,
   );

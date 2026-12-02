@@ -6,10 +6,9 @@ import { PLAY } from '../../engine/play/params';
 import type { L3Round } from '../../engine/levels/level3';
 import type { BotKey, LevelId, Message, PlayerId, ValuesCard, ViewState } from '../../engine/types';
 import type { PlayView } from '../../engine/play/types';
-import host from '../copy/play/host.json';
 import confessionals from '../copy/play/confessionals.json';
 import wheel from '../copy/play/wheel.json';
-import { fill, t } from '../i18n';
+import { t } from '../i18n';
 export type OutcomeKey = 'jackpot' | 'disaster' | 'betrayal' | 'debt' | 'comeback' | 'quiet';
 export const OUTCOME_KEYS: OutcomeKey[] = ['jackpot', 'disaster', 'betrayal', 'debt', 'comeback', 'quiet'];
 
@@ -18,13 +17,15 @@ export function pick(v: Pick<ViewState, 'seed' | 'levelIndex' | 'round'>, key: s
   return n > 0 ? hashString(`${v.seed}|play|${v.levelIndex}|${v.round}|${key}`) % n : 0;
 }
 
-type Banks = Record<string, string[]>;
 
 /** One of Dash's lines; the `.you` bank when the subject is the viewer (D-38). At most 15 words each. */
-export function hostLine(key: string, variant: number, vars: Record<string, string> = {}, aboutYou = false): string {
-  const banks = host as unknown as Banks;
-  const bank = (aboutYou && banks[`${key}.you`]) || banks[key] || [];
-  return bank.length ? fill(bank[variant % bank.length], vars) : '';
+/**
+ * V10: what an Episode 3 round was about, as one plain line (Dash's joke banks are gone). Empty for a quiet round.
+ * `you`: the subject is the viewer.
+ */
+export function outcomeNote(key: OutcomeKey, name: string, you = false): string {
+  if (key === 'quiet') return '';
+  return t(`play.note.${key}${you ? 'You' : ''}`, { name });
 }
 
 export function confessional(bot: BotKey, key: OutcomeKey, variant: number): string {

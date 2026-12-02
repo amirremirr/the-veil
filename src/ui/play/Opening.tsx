@@ -3,7 +3,7 @@
 // only: no engine state, no logged action. Seen once is remembered in this browser; if storage fails, the
 // cards simply show again.
 import { t } from '../i18n';
-import { DashHost, ShapePerson } from './Characters';
+import { ShapePerson } from './Characters';
 
 const KEY = 'veil.play.opening.seen';
 
@@ -42,7 +42,6 @@ export function PlayOpening({ onDone, inline = false }: { onDone: () => void; in
         </div>
         <div className="my-auto">
           <div className="flex items-end justify-center gap-1" aria-hidden>
-            <DashHost expr="excited" size={64} />
             {(['marigold', 'chet', 'ugo', 'dot'] as const).map((k, i) => (
               <ShapePerson key={k} kind={k} expr={i % 2 ? 'smug' : 'pleased'} size={56} />
             ))}

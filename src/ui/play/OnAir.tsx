@@ -1,5 +1,5 @@
 // Play's stage (Play spec 7.1, redesign D-108): one beat per screen, nothing to scroll at 375 x 760.
-// The top bar holds only ON AIR, the round, your bank and four small avatars with banks. The mission bar,
+// The top bar holds only the round, your bank and four small avatars with banks. The mission bar (removed in V5),
 // the chat log and leaving the show live in the menu.
 import { onTap as ptTap } from '../playtest';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -11,7 +11,7 @@ import { t } from '../i18n';
 import { coins } from '../labels';
 import { useMotionOff } from '../components/common';
 import { CallContext, CastStage, CueContext, castKind, mergeCues, screenFlash, type CallReg, type CastCue } from './Cast';
-import { DashHost, ShapePerson, type DashExpr } from './Characters';
+import { ShapePerson } from './Characters';
 import { isMuted, onMuted, setMuted, sfx } from './sound';
 import { DURATION } from './tokens';
 import { ChatFeed, MessageComposer, Sheet } from '../components/TableParts';
@@ -106,7 +106,6 @@ export function TopBar({ v, onMenu }: { v: ViewState; onMenu: () => void }) {
   return (
     <header className="mx-auto w-full max-w-md px-4 pt-3" onClick={stop}>
       <div className="flex items-center gap-2">
-        <span className="rounded-full bg-stamp px-2 py-0.5 text-small font-bold tracking-wider text-onspot">{t('play.onAir')}</span>
         <span className="text-small text-soft">{t('play.bar.round', { r: Math.max(1, v.round), n: rounds(v) })}</span>
         <span className="ms-auto text-end leading-none">
           <span className="block text-small uppercase tracking-wider text-soft">{t('play.bar.bank')}</span>
@@ -133,23 +132,6 @@ export const PanelContext = createContext<((p: StagePanel | null) => void) | nul
 /** Open a panel in place on the enclosing stage (null when there is no stage). */
 export function useStagePanel() {
   return useContext(PanelContext);
-}
-
-/** UI V4 (V1): Dash's line sits in one fixed slot of the screen, under the cast, never over content. */
-export type DashLine = { text: string; mood: DashExpr };
-export const DashSlotContext = createContext<((key: string, l: DashLine | null) => void) | null>(null);
-
-function DashSlot({ line, dark }: { line: DashLine; dark: boolean }) {
-  return (
-    <figure className="mt-1 flex min-h-[44px] items-center gap-2" data-voice="host" data-dash-slot>
-      <span aria-hidden className="shrink-0">
-        <DashHost expr={line.mood} size={40} />
-      </span>
-      <p className={`line-clamp-2 flex-1 text-small leading-snug ${dark ? 'text-onspot' : ''}`}>
-        <span className="font-bold">Dash:</span> {line.text}
-      </p>
-    </figure>
-  );
 }
 
 /**
@@ -187,15 +169,6 @@ export function Stage({
   const [call, setCall] = useState<CallReg | null>(null);
   const [extras, setExtras] = useState<Record<string, CastCue>>({});
   const [panel, setPanel] = useState<StagePanel | null>(null);
-  const [dash, setDash] = useState<Record<string, DashLine>>({});
-  const setDashLine = useCallback((key: string, l: DashLine | null) => {
-    setDash((x) => {
-      const y = { ...x };
-      if (l) y[key] = l;
-      else delete y[key];
-      return y;
-    });
-  }, []);
   const setCue = useCallback((key: string, c: CastCue | null) => {
     setExtras((x) => {
       const y = { ...x };
@@ -222,13 +195,10 @@ export function Stage({
     if (!showCast || fit >= 3) return;
     if (document.documentElement.scrollHeight > window.innerHeight) setFit(fit + 1);
   }, [grew, fit, showCast, children, panel]);
-  const dashLines = Object.values(dash);
-  const dashLine = dashLines[dashLines.length - 1];
   return (
     <CallContext.Provider value={setCall}>
     <CueContext.Provider value={setCue}>
     <PanelContext.Provider value={setPanel}>
-    <DashSlotContext.Provider value={setDashLine}>
       <div className={`relative flex min-h-[100dvh] flex-col ${tone === 'breaking' ? 'bg-spot text-onspot' : ''} ${onTap ? 'cursor-pointer' : ''}`} onClick={onTap ? () => { sfx('tap'); onTap(); } : undefined} data-stage data-beat={onTap ? 'tap' : undefined}>
         {theFlash && !off && (
           <motion.div
@@ -243,7 +213,6 @@ export function Stage({
         {bar && <TopBar v={v} onMenu={() => { ptTap('menu'); setMenu(true); }} />}
         <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-2">
           {showCast && <CastStage v={v} cue={mergeCues(cast || {}, ...Object.values(extras))} fit={fit} call={call} />}
-          {dashLine && !panel && <DashSlot line={dashLine} dark={tone === 'breaking'} />}
           <div className="flex flex-1 flex-col pt-2" data-content>
             {/* The content stays mounted (its choices are kept) while a panel shows in its place. */}
             <div className={panel ? 'hidden' : 'contents'}>
@@ -273,47 +242,25 @@ export function Stage({
           </div>
         )}
       </div>
-    </DashSlotContext.Provider>
     </PanelContext.Provider>
     </CueContext.Provider>
     </CallContext.Provider>
   );
 }
 
-/** Dash's mood for a line, from the kind of line it is. */
-export function dashMood(kind?: string): DashExpr {
-  if (!kind) return 'neutral';
-  if (/caught|hit|win|jackpot|guessRight|welcome|finale|peakLie/i.test(kind)) return 'excited';
-  if (/wrong|safe|calm|peakHonest|guessWrong|none/i.test(kind)) return 'wink';
-  if (/debt|spiral|price|left|barred|calledWrong/i.test(kind)) return 'worried';
-  return 'neutral';
+/** V10: a plain line of screen text that says what just happened (no host, no face, no speech bubble). */
+export function Note({ text }: { text: string }) {
+  if (!text) return null;
+  return (
+    <p className="mt-2 text-small font-semibold leading-snug" data-note>
+      {text}
+    </p>
+  );
 }
 
-/** The single voice on a screen: Dash (drawn beside his line), or one contestant. */
-export function Bubble({ who, text, host = false, bot, mood, inline = false }: { who: string; text: string; host?: boolean; bot?: ViewState['players'][number]; mood?: DashExpr; inline?: boolean }) {
-  const slot = useContext(DashSlotContext);
-  // `inline`: a line inside something closed by default (the event card), which stays where it is.
-  const inSlot = host && !!slot && !inline;
-  const m = mood ?? 'neutral';
-  // UI V4 (V1): on a stage, Dash's line goes to the stage's fixed slot; the bubble itself renders nothing.
-  const [key] = useState(() => `d${Math.random().toString(36).slice(2)}`);
-  useEffect(() => {
-    if (!inSlot || !text) return;
-    slot!(key, { text, mood: m });
-    return () => slot!(key, null);
-  }, [inSlot, text, m, key, slot]);
-  if (!text || inSlot) return null;
-  if (host)
-    return (
-      <figure className="flex items-end gap-2" data-voice="host">
-        <span aria-hidden className="shrink-0">
-          <DashHost expr={mood ?? 'neutral'} size={76} />
-        </span>
-        <p className="relative flex-1 rounded-2xl rounded-bl-sm bg-spot px-3 py-2 text-small leading-snug text-onspot">
-          <span className="font-bold">{who}:</span> {text}
-        </p>
-      </figure>
-    );
+/** One contestant's line, in a speech bubble beside their face. */
+export function Bubble({ who, text, bot }: { who: string; text: string; bot?: ViewState['players'][number] }) {
+  if (!text) return null;
   return (
     <figure className="flex items-end gap-2" data-voice="bot">
       {bot && (

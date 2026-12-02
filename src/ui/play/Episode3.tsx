@@ -14,11 +14,11 @@ import { nameOf, shortName, useTalkFrom } from '../game';
 import { useMotionOff } from '../components/common';
 import { ChoicesDid } from './Choices';
 import { Coach } from './Coach';
-import { BigButton, Bubble, Face, Stage } from './OnAir';
+import { BigButton, Bubble, Face, Note, Stage } from './OnAir';
 import { Chips, Details, StagedReveal, peakMark, spotlightSteps } from './Peak';
 import { type CastCue } from './Cast';
 import { buzz, sfx } from './sound';
-import { confessional, hostLine, pick, roundOutcome, timesWord, verbOn } from './logic';
+import { confessional, outcomeNote, pick, roundOutcome, timesWord, verbOn } from './logic';
 import { renderMessage } from '../game';
 
 export type L3View = {
@@ -391,7 +391,7 @@ export function CardsReveal({ v }: { v: ViewState }) {
   const top = rows[0];
   const line = top.lies
     ? t(top.p.id === v.viewer ? 'play.cards.peakLieYou' : 'play.cards.peakLie', { name: nameOf(v, top.p.id), n: timesWord(top.lies), truth: t(`play.cards.${types[top.p.id]}`).toLowerCase() })
-    : hostLine('peakHonest', pick(v, 'peakHonest', 6));
+    : t('play.note.noLie');
   const chips = (cl: Array<{ round: number; value: string; kept: boolean }>) =>
     cl.length ? (
       <Chips items={cl.map((c) => ({ text: t('play.cards.stamp', { r: c.round, claim: t(`play.cards.word.${c.value}`), stamp: t(c.kept ? 'play.cards.TRUE' : 'play.cards.LIE') }), lie: !c.kept }))} />
@@ -430,9 +430,6 @@ export function CardsReveal({ v }: { v: ViewState }) {
         ))}
       </ul>
       </Details>
-      <div className="mt-2">
-        <Bubble who="Dash" host text={hostLine(top.lies ? 'caught' : 'peakHonest', pick(v, 'peakFinal', 6))} mood={top.lies ? 'excited' : 'wink'} />
-      </div>
     </>,
   );
   return <StagedReveal v={v} label={t('play.cards.label')} title={t('play.cards.title')} steps={steps} final={final} onDone={() => act()} />;
@@ -515,7 +512,7 @@ export function WheelBeat({ v, next, last }: { v: ViewState; next: () => void; l
   const subjectBot = v.players.find((p) => p.id === outcome.subject && !p.isHuman && p.botKey);
   const voice = subjectBot
     ? { who: shortName(v, subjectBot.id), text: confessional(subjectBot.botKey!, outcome.key, pick(v, `conf-${subjectBot.id}`, 4)), host: false, bot: subjectBot }
-    : { who: 'Dash', text: hostLine(outcome.key, pick(v, `out-${outcome.key}`, 6), { name: outcome.subject ? nameOf(v, outcome.subject) : '' }, outcome.subject === me), host: true, bot: undefined };
+    : { who: '', text: outcomeNote(outcome.key, outcome.subject ? nameOf(v, outcome.subject) : '', outcome.subject === me), host: true, bot: undefined };
   const advance = () => (done ? next() : setDone(true));
   // UI V3 (U1, U2): ticks that slow down while the wheel turns, then a chime or a thud; the stage reacts.
   useEffect(() => {
@@ -603,10 +600,10 @@ export function WheelBeat({ v, next, last }: { v: ViewState; next: () => void; l
           {giftLine && <span className="sr-only" data-gifts>{giftLine}</span>}
           {!voice.host && (
             <div className="mt-2 text-start">
-              <Bubble who={voice.who} text={voice.text} host={voice.host} bot={voice.bot} />
+              <Bubble who={voice.who} text={voice.text} bot={voice.bot} />
             </div>
           )}
-          {voice.host && <Bubble who={voice.who} text={voice.text} host />}
+          {voice.host && <Note text={voice.text} />}
         </div>
       ) : (
         <p className="mt-6 text-center text-small text-soft">{t('play.cast.spinning')}</p>

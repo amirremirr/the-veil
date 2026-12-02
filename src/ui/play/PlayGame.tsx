@@ -12,13 +12,13 @@ import { nameOf, shortName, useView } from '../game';
 import { useMotionOff } from '../components/common';
 import { LockedInPanel, useOnline, useWaiting } from '../components/Online';
 import { screenDecisionPhase } from '../../shared/flow';
-import { AutoButton, BannerContext, BigButton, Bubble, Stage, useStagePanel } from './OnAir';
+import { AutoButton, BannerContext, BigButton, Stage, useStagePanel } from './OnAir';
 import type { CastCue } from './Cast';
 import { ChoicesDid } from './Choices';
 import { HowItWorks } from './HowItWorks';
 import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
-import { eventText, hostLine, pick, timesWord, verbOn } from './logic';
+import { eventText, timesWord, verbOn } from './logic';
 import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, VoteScreen1, summary1 } from './Episode1';
 import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
 import { AmendReveal, AmendScreen, ClaimScreen5, FairScreen, Finale, IncomesScreen, LobbyScreen, VeilScreen, WholeBankBeat, summary5 } from './Episode5';
@@ -50,7 +50,6 @@ function EpisodeIntro({ v }: { v: ViewState }) {
     <Stage v={v} footer={<BigButton onClick={() => act()}>{t('play.intro.go')}</BigButton>}>
       {/* UI V4 (V2): "How this episode works", the episode's one rules card. */}
       <HowItWorks v={v} />
-      <Bubble who="Dash" host mood="excited" text={hostLine('welcome', (pick({ ...v, levelIndex: 1, round: 0 }, 'welcome', 6) + v.levelIndex) % 6)} />
     </Stage>
   );
 }
@@ -66,7 +65,6 @@ function EventBeat({ v, next }: { v: ViewState; next: () => void }) {
         <h1 className="h-show mt-1 text-hero leading-tight text-spot">{txt.name}</h1>
         <p className="mt-3 text-body font-semibold">{txt.effect}</p>
         <p className="mt-2 text-small italic text-soft">{txt.text}</p>
-        <Bubble who="Dash" host mood="excited" text={hostLine('eventIntro', pick(v, 'eventIntro', 6), { event: txt.name })} />
       </div>
     </Stage>
   );

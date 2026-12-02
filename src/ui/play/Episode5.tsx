@@ -14,7 +14,7 @@ import { coins, pct } from '../labels';
 import { nameOf, shortName } from '../game';
 import type { CastCue } from './Cast';
 import { Details, StagedReveal } from './Peak';
-import { AutoButton, BigButton, Bubble, Face, Stage } from './OnAir';
+import { AutoButton, BigButton, Face, Stage } from './OnAir';
 import { timesWord } from './logic';
 
 export type L5View = {
@@ -311,9 +311,6 @@ export function AmendReveal({ v }: { v: ViewState }) {
       </Details>
       {/* UI V4 (V3): what your choices did; it adds up to the bank change. In a life it shows on the next beat. */}
       {!lv.whole && <ChoicesDid v={v} />}
-      <div className="mt-2">
-        <Bubble who="Dash" host mood={stamps.length ? 'excited' : 'wink'} text={stamps.length ? t('play.l5.peak.hostBought') : t('play.l5.peak.hostClean')} />
-      </div>
     </>
   );
   return <StagedReveal v={v} label={t('play.l5.peak.label')} title={t('play.cast.l5title2')} steps={stepsAm} final={{ cue: finalCue, body: finalBody }} onDone={() => act()} />;
