@@ -1,7 +1,8 @@
-// Records the golden Study replay fixture (Play mode spec, Section 0.2). Run once, before any Play-mode
-// work, on the Study engine as merged in main (a73559d):  npx tsx tests/engine/golden/record.ts
-// The fixture holds fixed seeds, their full action logs and the final-state hashes. The test
-// (golden.test.ts) replays every log and requires identical hashes. Never re-record to make it pass.
+// Records the golden Study replay fixture (Play mode spec, Section 0.2):  npx tsx tests/engine/golden/record.ts
+// First recorded on main at a73559d, before any Play-mode work. Re-recorded once in V10 (D-232), on the owner's
+// instruction, when Study lost its missions (D-231): every game here sets `studyV10`. The fixture holds fixed seeds,
+// their full action logs and the final-state hashes. The test (golden.test.ts) replays every log and requires
+// identical hashes. Never re-record to make it pass.
 import { writeFileSync } from 'node:fs';
 import { reduce, visibleState, waitingOn, HUMAN_ID } from '../../../src/engine/engine';
 import { autoDecision } from '../../../src/engine/auto';
@@ -69,7 +70,6 @@ function playReducer(config: SetupConfig): GameState {
 function playFlow(config: SetupConfig): GameState {
   const rng = standalone(hashString(`golden-flow|${config.seed}`));
   let g = reduce(null as unknown as GameState, { type: 'START_RUN', config });
-  g = act(g, HUMAN_ID); // values card
   for (let i = 0; i < 5000 && g.phase.kind !== 'END'; i++) {
     const k = screenKind(g);
     if (k === 'predecision') {
@@ -141,7 +141,7 @@ function playTable(config: SetupConfig): GameState {
   return t.game;
 }
 
-const base = { difficulty: 'NORMAL' as const, botSamples: 40 };
+const base = { difficulty: 'NORMAL' as const, botSamples: 40, studyV10: true as const };
 const games: Array<{ name: string; play: (c: SetupConfig) => GameState; config: SetupConfig }> = [
   { name: 'full-4p-normal-a', play: playReducer, config: { ...base, mode: 'FULL_RUN', nPlayers: 4, seed: 'golden-a' } },
   { name: 'full-4p-normal-b', play: playReducer, config: { ...base, mode: 'FULL_RUN', nPlayers: 4, seed: 'golden-b' } },
@@ -185,4 +185,4 @@ for (const { name, play, config } of games) {
   });
   console.log(`${name}: ${g.log.length} actions, ${Date.now() - t0} ms`);
 }
-writeFileSync(new URL('./study-golden.json', import.meta.url), JSON.stringify({ recordedOn: 'main a73559d, rules 262e9b5b2934d866', games: out }));
+writeFileSync(new URL('./study-golden.json', import.meta.url), JSON.stringify({ recordedOn: 'V10 (D-232), Study without missions; first recorded on main a73559d', games: out }));
