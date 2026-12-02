@@ -2,7 +2,7 @@
 
 Branch `v6`, made from `main` at `dd7c29d`. Four parts, done in order. Each part was gated, committed and pushed. Choices are recorded in `DECISIONS.md` as D-217 to D-220 [V6, review]. Nothing was merged or deployed. Study is untouched: the golden test passes at every commit.
 
-**New rules hash: `0e8c5a95cc6f7010`** (was `b43294bd2727aac5`). Only part 1 changed the engine, in its own commit (`c2446b1`). Parts 2 to 4 are presentation or simulator only. Merging needs the room server redeployed with this hash first.
+**New rules hash: `a2718a284d20dc10`** (was `b43294bd2727aac5`; `0e8c5a95cc6f7010` after part 1). Part 1 and the follow-up (D-221) changed the engine, each in its own commit (`c2446b1`, `a7f2feb`). Parts 2 to 4 are presentation or simulator only. Merging needs the room server redeployed with this hash first.
 
 Every simulator number here comes from bots. These numbers describe the bots, not people.
 
@@ -162,6 +162,18 @@ The new lines are printed by `npm run sim -- --ruleset PLAY --episode 3`.
 
 Screen: `review/v6/5-challenge-offer.png`.
 
+## Follow-up: the open decisions (D-221)
+
+The owner asked to merge and to settle the open decisions as suits best.
+
+- **3 seats: the HireBot rule vote moved to after round 1**, so the rule runs two rounds at every table (it ran one of three). 2 and 4 seats are unchanged. 3 seats, 2,000 games: E4a 85.7% to 79.3% (pass), E4b 0.0% (pass), Blind Hiring wins 39.8% to 61.7%, contested hires (reported, already under target) 18.4% to 14.7%. The 3-seat bank by seat now passes the 1-SE test on 2,000 games too: 140.9, 143.3, 143.7 (± about 1.9).
+- **2-seat bank on 2,000 games** (0.3 coins outside 1 SE): accepted as noise, no change.
+- **HireBot's suggestion** stays the bots' rule; Hard keeps no suggestion. No change.
+- **"Stay out of debt"** stays "never end a round in debt".
+- **Fit:** the HireBot card's face is 32 px, so the screen fits 360 x 760 under a five-line carried block (Daily Life of 2 December was 3 px over). Checked on eight more Daily seeds.
+
+Gate after the follow-up: typecheck, build, 228 unit tests, 18 e2e, axe 0 violations, walkthroughs at 360 on 12 Daily and fresh seeds, single Episode 4 at 3 seats with hints. 1,000-life checks are unchanged: lives are 4 seats, where nothing changed.
+
 ## Whole-life checks, 1,000 bot lives
 
 | 1,000 bot lives, seeds `v6life` | Before (`b43294bd2727aac5`) | After (`0e8c5a95cc6f7010`) |
@@ -213,7 +225,6 @@ V5 reported 74 taps on this seed. The difference comes from Episode 4's seat ord
 ## What's left
 
 - **Seat banks on 2,000 games.** At 2 and 3 seats, one seat is outside 1 SE (by 0.3 and 1.6 coins). On 10,000 games every seat is within 1 SE. I read this as noise; a 1-SE band per seat is a strict test for seats that are equal by design.
-- **3 seats.** The chosen HireBot rule now runs only one round (round 3). An alternative is the vote after round 1, so the rule runs two rounds; that is a design choice for the owner.
 - **HireBot's suggestion is the bots' own rule**, from the meter. A player who follows it plays like a bot judge. That was the point of making it simple, but it also makes the decision easy to hand over.
 - **Hard has no suggestion.** The Hard HireBot screen shows face, claim and stamp only.
 - **"Catch two bluffs"** is never met by bots (they rarely call). Its rate for people is unknown.
@@ -231,7 +242,9 @@ No person has played V6. Every number here comes from bots or automated checks. 
 - `86ac9b1`: part 3, the measurement, no tuning
 - `6d35e67`: part 4
 - this report and the screenshots
+- `a7f2feb`: the 3-seat vote after round 1 (rules hash `a2718a284d20dc10`)
+- `1182b76`: its UI, and the HireBot card fit
 
-**Rules hash the room server must serve:** `0e8c5a95cc6f7010`.
+**Rules hash the room server must serve:** `a2718a284d20dc10`.
 
 **Preview link:** none. This run did not deploy, as instructed.
