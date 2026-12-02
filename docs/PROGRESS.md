@@ -17,6 +17,9 @@ Run mode: all tasks T0 to T9 in one session (owner's instruction for this run), 
 
 ## Needs Amir
 
+- D-230 (V8, measurement only): Episode 4 bots value policies with the judge at base pay and no quota step, so Blind Hiring wins votes it would not win on outcomes (the quota would). Decide whether to give `botPolicy` the quota and judge pay (rules hash changes), and whether the quota then needs a cost.
+- D-230: Episode 3 F-f is per table, so it falls with seat count (about 9% per contestant at 2, 3 and 4 seats). Decide: a per-contestant or seat-adjusted debt target, or loss 220 at 3 seats only. Loss 220 at 2 seats makes most debt come from paying for cover.
+
 - D-150: e2e runs here without the multiplayer and versions specs (they need wrangler, which this run must not start). Run the full e2e with the room server before merging.
 
 - D-151: Episode 4 claims reveal training (98.9% with the claim) and bots lie almost only when sure to win (S-a 90%, lie success 36%). Needs a second motive or a different claim rule; choice made: report, not invent.
@@ -129,3 +132,12 @@ ROUND 3 DONE
 | H5 Report | DONE | Round 4 section at the top of docs/MORNING_SUMMARY.md and docs/AUTORUN_REPORT.md |
 
 ROUND 4 DONE
+
+## V8 (measurement only, branch v8)
+
+| Task | Status | Rules hash | Gate | Notes |
+|---|---|---|---|---|
+| 1 Episode 4 policy payoffs | DONE | 583fc014cb82eb51 (unchanged) | typecheck, build, 236 unit (golden included), e2e 18 passed 2 skipped (PW_NO_ROOM) | 36 cells of 400 forced-policy games; docs/v8/ep4-forced-policies.md |
+| 2 Episode 3 debt at 2 and 3 seats | DONE | unchanged | same | 6 sweep runs of 500, confirming grid 2,000 / 1,000; docs/v8/ep3-*.txt |
+
+Report: docs/V8_REPORT.md. Human validation: NOT DONE.
