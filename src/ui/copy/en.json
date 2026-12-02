@@ -1557,7 +1557,8 @@
       "gave": "{from} gave {to} {n}.",
       "gaveYou": "{from} gave you {n}.",
       "youGave": "You gave {to} {n}.",
-      "row": "Give coins (optional)"
+      "row": "Give coins (optional)",
+      "rowShort": "Give coins"
     },
     "about": {
       "deal": "Quick and fun, Episode 3: every risk card and worry card is dealt 50/50, and nobody is told the mix. One hidden rule: at a table of 3 or 4, the risk cards are dealt again until at least one player is high risk and one is low risk. With everyone the same, there is nobody to screen out, so the episode has nothing to show. A table of 2 is never dealt again.",
@@ -1588,19 +1589,20 @@
         "beliefBlind": "Blind hiring: HireBot believes {p} of everyone trained.",
         "how": "Trained workers pass the test 80% of the time; others 30%.",
         "tile": "Train",
-        "cost": "Pay {c}. Pass the test {p}.",
-        "costCut": "Pay {c} (was {was}). Pass the test {p}.",
+        "cost": "Pay {c}. Pass the test {p} of the time.",
+        "costCut": "Pay {c}, not {was}. Pass the test {p} of the time.",
         "skip": "Don't train",
-        "skipDesc": "Keep the coins. Pass the test {p}."
+        "skipDesc": "Pay 0. Pass the test {p} of the time."
       },
       "claim": {
         "youT": "Your secret: you trained.",
         "youU": "Your secret: you didn't train.",
-        "how": "Then you take the test. HireBot ({name}) sees your claim and your result.",
+        "how": "HireBot ({name}) sees this, then your test.",
         "opts": {
           "TRAINED": "I trained",
           "SILENT": "Say nothing"
-        }
+        },
+        "title": "What do you tell HireBot?"
       },
       "judge": {
         "title": "You are HireBot",
@@ -1621,7 +1623,15 @@
         "jobFor": "Job for {name}",
         "picks": "Your picks",
         "ask": "HireBot: which job for {name}?",
-        "label": "HireBot · worker {k} of {n}"
+        "label": "HireBot · worker {k} of {n}",
+        "which": "{name}: which job?",
+        "bubbleT": "“I trained.”",
+        "bubbleSilent": "Says nothing.",
+        "stampPass": "Passed",
+        "stampFail": "Failed",
+        "suggestComplex": "HireBot says: hire for the complex job.",
+        "suggestSimple": "HireBot says: give the simple job.",
+        "coins": "Good hire: +{g} for you. Bad hire: -{l}."
       },
       "pass": "Pass",
       "fail": "Fail",
@@ -1633,12 +1643,19 @@
       "quota": "Quota hire",
       "policy": {
         "title": "Which rule for HireBot?",
-        "how": "Rounds 3 and 4 use the rule with the most votes.",
+        "how": "Rounds {a} and {b} use the rule with the most votes.",
+        "howOne": "Round {a} uses the rule with the most votes.",
         "submit": "Cast my vote",
         "short": {
-          "A": "Judge by group, as now.",
-          "B": "HireBot can't see groups.",
-          "C": "Each group gets a complex job.",
+          "A": "Judge by group.",
+          "B": "Groups hidden.",
+          "C": "One complex job per group.",
+          "D": "Long hours cost 20, not 80."
+        },
+        "long": {
+          "A": "HireBot keeps judging by group, as now.",
+          "B": "HireBot can't see groups; it uses one belief for everyone.",
+          "C": "A group with no complex hire gets its top worker hired complex.",
           "D": "Childcare long hours cost 20, not 80."
         }
       },
@@ -1690,6 +1707,15 @@
       "sum": {
         "lie": "{name} said \"I trained\" {n} and hadn't.",
         "lieYou": "You said \"I trained\" {n} and hadn't."
+      },
+      "why": {
+        "open": "Why?",
+        "back": "Back",
+        "trainHow": "A pass makes HireBot more likely to suggest the complex job. Only you see your training cost.",
+        "group": "Group: {group}.",
+        "blind": "Blind hiring: HireBot cannot see groups.",
+        "meter": "HireBot's meter: {p} sure they trained, from the group, the test and the claim. It suggests the complex job from {line}.",
+        "noMeter": "On Hard, HireBot makes no suggestion."
       }
     },
     "l1": {
@@ -2296,7 +2322,8 @@
       "spinning": "The wheel is turning...",
       "silent": "Silent",
       "voted": "Voted",
-      "birthNotScored": "Birth income is not scored: from Episode 2 on, your score counts what you make from here."
+      "birthNotScored": "Birth income is not scored: from Episode 2 on, your score counts what you make from here.",
+      "callingShort": "Calling {name} ({n})."
     },
     "sound": {
       "mute": "Mute sound",
@@ -2495,6 +2522,65 @@
       "barred": "The pool barred {names}.",
       "barredYou": "The pool barred you.",
       "rules": "The table wrote the rules: tax {t}, floor {F}. The rules that win apply to everything earned since Episode 1."
+    },
+    "challenge": {
+      "label": "Optional challenge",
+      "title": "Pick a challenge?",
+      "how": "Just for you: it never changes your score. You see at the end if you made it.",
+      "take": "Take it",
+      "skip": "Skip",
+      "done": "Challenge: {name}. Done.",
+      "notDone": "Challenge: {name}. Not done.",
+      "list": {
+        "NO_DEBT": {
+          "name": "Stay out of debt",
+          "desc": "Never end a round in debt."
+        },
+        "CATCH_TWO": {
+          "name": "Catch two bluffs",
+          "desc": "Call it right on two lies."
+        },
+        "NO_SECOND_CHANCE": {
+          "name": "Win without help",
+          "desc": "Finish first without the Second Chance coins."
+        },
+        "FLOOR_50": {
+          "name": "Nobody goes under",
+          "desc": "Keep the poorest contestant above 50 at the end of every episode."
+        },
+        "NEVER_LIE": {
+          "name": "Honest all the way",
+          "desc": "Never lie in a claim."
+        },
+        "NEVER_PEEK": {
+          "name": "No peeking",
+          "desc": "Never peek at your income in Episode 1."
+        },
+        "NO_BAD_HIRE": {
+          "name": "Sharp HireBot",
+          "desc": "As HireBot, make no bad hire."
+        },
+        "GIVE_20": {
+          "name": "Open hand",
+          "desc": "Give away at least 20 coins in Episode 4."
+        },
+        "HUSTLE": {
+          "name": "Hustler",
+          "desc": "Win a Hustle Prize in Episode 2."
+        },
+        "NO_COVER": {
+          "name": "Go it alone",
+          "desc": "Never apply for cover in Episode 3."
+        },
+        "TOP_TWO": {
+          "name": "Podium",
+          "desc": "Finish first or second."
+        },
+        "ALWAYS_TRAIN": {
+          "name": "Always training",
+          "desc": "Train every round you work in Episode 4."
+        }
+      }
     }
   }
 }
