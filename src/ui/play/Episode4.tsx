@@ -30,6 +30,7 @@ export type L4View = {
   policyVotes?: Record<string, Policy>;
   judge: string;
   judges?: string[];
+  policyAfter?: number;
   myCost?: number;
   myCostBase?: number;
   rounds: Array<Partial<P4Round>>;
@@ -222,7 +223,7 @@ export function JudgeScreen({ v }: { v: ViewState }) {
         ) : (
           <>
             <div className="mt-1 flex items-center gap-2">
-              <Face v={v} p={p} size={40} />
+              <Face v={v} p={p} size={32} />
               <p className="relative rounded-2xl rounded-bl-sm bg-paper px-3 py-1.5 text-body font-bold" data-claim-bubble>
                 {t(said ? 'play.l4.judge.bubbleT' : 'play.l4.judge.bubbleSilent')}
               </p>
@@ -274,7 +275,9 @@ export function PolicyScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
   const [x, setX] = useState<Policy | null>(null);
   const [why, setWhy] = useState(false);
-  const one = (lv4(v).judges?.length ?? PLAY.L4.ROUNDS) - PLAY.L4.BASELINE_ROUNDS === 1;
+  // V6 (D-221): the rule runs from the round after the vote to the last round.
+  const from = (lv4(v).policyAfter ?? PLAY.L4.BASELINE_ROUNDS) + 1;
+  const to = lv4(v).judges?.length ?? PLAY.L4.ROUNDS;
   return (
     <Stage v={v} footer={<BigButton disabled={!x} onClick={() => act(x)}>{t('play.l4.policy.submit')}</BigButton>}>
       <div className="flex items-start gap-2">
@@ -284,7 +287,7 @@ export function PolicyScreen({ v }: { v: ViewState }) {
       {why ? (
         <div className="mt-2">
           <WhyPanel>
-            <p>{t(one ? 'play.l4.policy.howOne' : 'play.l4.policy.how')}</p>
+            <p>{t(from === to ? 'play.l4.policy.howOne' : 'play.l4.policy.how', { a: from, b: to })}</p>
             {POLICIES.map((p) => (
               <p key={p}>
                 <span className="font-bold">{policyName(p)}:</span> {t(`play.l4.policy.long.${p}`)}

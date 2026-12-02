@@ -1643,8 +1643,8 @@
       "quota": "Quota hire",
       "policy": {
         "title": "Which rule for HireBot?",
-        "how": "Rounds 3 and 4 use the rule with the most votes.",
-        "howOne": "Round 3 uses the rule with the most votes.",
+        "how": "Rounds {a} and {b} use the rule with the most votes.",
+        "howOne": "Round {a} uses the rule with the most votes.",
         "submit": "Cast my vote",
         "short": {
           "A": "Judge by group.",

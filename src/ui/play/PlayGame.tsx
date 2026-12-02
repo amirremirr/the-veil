@@ -314,7 +314,7 @@ function Extra2({ v }: { v: ViewState }) {
 
 /** V5 N3: Episode 4's extra line on the carried result: the HireBot rule the table chose. */
 function Extra4({ v, lv }: { v: ViewState; lv: L4View }) {
-  if (!lv.policyVotes || v.round !== PLAY.L4.BASELINE_ROUNDS + 1) return null;
+  if (!lv.policyVotes || v.round !== (lv.policyAfter ?? PLAY.L4.BASELINE_ROUNDS) + 1) return null;
   return <p className="text-small font-semibold text-spot" data-carry-extra>{t('play.carry.policy', { rule: t(`levels.4.policies.${lv.policy}.name`) })}</p>;
 }
 
