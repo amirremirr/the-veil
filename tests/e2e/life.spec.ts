@@ -81,7 +81,8 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
     });
     if (st.level < 2) expect(await page.getByRole('button', { name: 'Say it' }).count()).toBe(0);
     if (st.level < 3) expect(await page.locator('[data-call-bubble]').count()).toBe(0);
-    if (st.level < 4) expect(await page.locator('[data-gift-bar]').count()).toBe(0);
+    // D-227: Give is off for human players in every episode.
+    expect(await page.locator('[data-gift-bar]').count()).toBe(0);
     // V5 N3: the episode summary is at most 50 words, Episode 4's pay screen at most 45.
     const contentWords = () => page.locator('[data-content]').evaluate((el) => (el as HTMLElement).innerText.trim().split(/\s+/).filter(Boolean).length);
     if (await page.locator('[data-summary]').count()) expect(await contentWords()).toBeLessThanOrEqual(50);

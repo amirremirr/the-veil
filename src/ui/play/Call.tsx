@@ -26,6 +26,14 @@ export function claimantsNow(v: ViewState, filter?: (value: string) => boolean):
 }
 
 /**
+ * Gameplay audit (D-228): bots never call (PLAY.CALL_BOTS off), so against bots only the human can call. Said
+ * plainly wherever calling is explained, so the one-sided rule is not hidden.
+ */
+export function soloCalls(v: ViewState): boolean {
+  return !PLAY.CALL_BOTS && v.players.some((p) => p.id !== v.viewer && !p.isHuman);
+}
+
+/**
  * UI V3 (U1): "Call it" is a tap on a claimant's speech bubble on the stage (then "Call it for 10?").
  * This registers the move screen's call with the stage and shows one line saying how, or who you call.
  */
@@ -46,7 +54,7 @@ export function CallChips({ v, claimants, value, onPick, short = false }: { v: V
   if (!claimants.length || (!value && !first)) return null;
   return (
     <p className={`mt-1 text-small ${value ? 'font-bold text-stamp' : first ? 'font-semibold text-spot' : 'text-soft'}`} data-call data-coach={first && !value ? 'call' : undefined} aria-live="polite">
-      {value ? t('play.cast.callingLine', { name: shortName(v, value), n: PLAY.CALL_STAKE }) : first ? t('play.coach.call', { win: PLAY.CALL_PAYOUT, n: PLAY.CALL_STAKE }) : t('play.cast.callHint', { n: PLAY.CALL_STAKE })}
+      {value ? t('play.cast.callingLine', { name: shortName(v, value), n: PLAY.CALL_STAKE }) : first ? t(soloCalls(v) ? 'play.coach.callSolo' : 'play.coach.call', { win: PLAY.CALL_PAYOUT, n: PLAY.CALL_STAKE }) : t('play.cast.callHint', { n: PLAY.CALL_STAKE })}
     </p>
   );
 }

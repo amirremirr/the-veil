@@ -30,12 +30,13 @@ describe('UI V4 money sounds (V4)', () => {
 });
 
 describe('UI V4 verbs unlock one at a time in a life (V2)', () => {
-  it('Episode 1 has no claim, call or gift; claims from 2, calls from 3, gifts from 4', () => {
+  it('Episode 1 has no claim or call; claims from 2, calls from 3; Give is never announced (D-227)', () => {
     const life = (levelIndex: number) => ({ mode: 'LIFE' as const, levelIndex: levelIndex as 1 });
     expect([1, 2, 3, 4, 5].map((n) => verbOn(life(n), 'claim'))).toEqual([false, true, true, true, true]);
     expect([1, 2, 3, 4, 5].map((n) => verbOn(life(n), 'call'))).toEqual([false, false, true, true, true]);
     expect([1, 2, 3, 4, 5].map((n) => verbOn(life(n), 'give'))).toEqual([false, false, false, true, true]);
-    expect([1, 2, 3, 4, 5].map((n) => newVerb(life(n)))).toEqual([null, 'claim', 'call', 'give', null]);
+    // D-227: Give is off for human players, so Episode 4 announces no new verb.
+    expect([1, 2, 3, 4, 5].map((n) => newVerb(life(n)))).toEqual([null, 'claim', 'call', null, null]);
   });
   it('a single episode has every verb', () => {
     for (const verb of ['claim', 'call', 'give'] as const) expect(verbOn({ mode: 'SINGLE_LEVEL', levelIndex: 1 }, verb)).toBe(true);

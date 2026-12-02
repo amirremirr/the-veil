@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, step, visibleState } from '../../src/engine/engine';
 import type { GameState } from '../../src/engine/types';
-import type { P1State } from '../../src/engine/play/ep1';
+import { CLAIMABLE, playLevel1, type P1State } from '../../src/engine/play/ep1';
+import { PRINCIPLES } from '../../src/engine/tax';
 
 const start = (seed: string, n: 2 | 3 | 4 = 4): GameState =>
   createInitialState({ mode: 'EPISODE', level: 1, ruleset: 'PLAY', nPlayers: n, difficulty: 'NORMAL', seed, allBots: true } as Parameters<typeof createInitialState>[0]);
@@ -48,6 +49,30 @@ describe('Play Episode 1', () => {
       }
       expect(a.play!.banks).toEqual(b.play!.banks);
       expect((a.levelState as P1State).rounds.length).toBe(2);
+    }
+  });
+
+  it('every vote option can be claimed truthfully (D-222)', () => {
+    expect([...CLAIMABLE].sort()).toEqual([...PRINCIPLES].sort());
+    for (const p of PRINCIPLES) {
+      const g = createInitialState({ mode: 'EPISODE', level: 1, ruleset: 'PLAY', nPlayers: 4, difficulty: 'NORMAL', seed: `claim-${p}` } as Parameters<typeof createInitialState>[0]);
+      const me = g.players.find((x) => x.isHuman)!;
+      let guard = 0;
+      while (g.phase.kind !== 'END' && guard++ < 2000) {
+        if (g.phase.kind === 'DECIDE' && g.phase.step === 'PEEK') {
+          expect(step(g, { type: 'SUBMIT_DECISION', from: me.id, decision: false })).toBe(true);
+        } else if (g.phase.kind === 'DECIDE' && g.phase.step === 'CLAIM') {
+          expect(playLevel1.validate!(g, 'CLAIM', me.id, p)).toBe(p);
+          expect(step(g, { type: 'SUBMIT_DECISION', from: me.id, decision: p })).toBe(true);
+        } else if (g.phase.kind === 'DECIDE' && g.phase.step === 'VOTE') {
+          expect(step(g, { type: 'SUBMIT_DECISION', from: me.id, decision: { vote: p, gift: null, call: null } })).toBe(true);
+        } else if (g.phase.kind === 'GUESS') {
+          expect(step(g, { type: 'SUBMIT_GUESSES', guesses: {} })).toBe(true);
+        } else expect(step(g, { type: 'ADVANCE' })).toBe(true);
+      }
+      // A claim of the vote actually cast is stamped true at the end reveal.
+      const m = g.messages.find((x) => x.level === 1 && x.round === 1 && x.from === me.id && x.msg.type === 'CLAIM');
+      expect(m?.kept).toBe(true);
     }
   });
 });

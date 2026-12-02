@@ -3,7 +3,7 @@
 // screen (D-108). Same premium formula as Study; every screen only shows outcomes the engine decided.
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { Choice, Gift, L3Round, Regime, RiskType } from '../../engine/levels/level3';
+import { barNeeds, type Choice, type Gift, type L3Round, type Regime, type RiskType } from '../../engine/levels/level3';
 import type { Message, ViewState } from '../../engine/types';
 import { PLAY } from '../../engine/play/params';
 import { useStore } from '../store';
@@ -118,7 +118,7 @@ export function ClaimScreen({ v }: { v: ViewState }) {
       <h1 className="h-show text-title leading-tight">{t('play.claim.title')}</h1>
       <Coach id="claim" />
       <p className="mt-1 text-body font-semibold">{t(`play.claim.you.${lv.myType}`, { p: pct(myOdds(v, false)), worry: t(`play.myCards.worry.${lv.myWorry ?? 'CALM'}`) })}</p>
-      <p className="text-small">{t('play.claim.why')}</p>
+      <p className="text-small">{t(v.players.length === 2 ? 'play.claim.whyTwo' : 'play.claim.why')}</p>
       <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.claim.title')}>
         {opts.map((o) => (
           <button key={o} type="button" aria-pressed={x === o} onClick={() => setX(o)} className={`block min-h-[48px] w-full rounded-2xl px-3 py-2 text-start ${x === o ? 'bg-spot text-onspot' : 'bg-card'}`}>
@@ -208,7 +208,10 @@ export function MoveScreen({ v }: { v: ViewState }) {
   // D-145: on Easy the audience poll is on every round's move; otherwise the read shows from round 2.
   const always = v.play!.pollMode === 'ALWAYS';
   const showRead = always || (canBuy && v.round > 1);
-  const [step, setStep] = useState<'bar' | 'move'>(member && showRead ? 'bar' : 'move');
+  // D-224: a bar needs a strict majority of the other members and at least two votes, so only contestants
+  // that enough members could keep out are listed; with none (always at 2 seats) there is no bar question.
+  const barable = others.filter((p) => Number.isFinite(barNeeds(members, p.id)));
+  const [step, setStep] = useState<'bar' | 'move'>(member && showRead && barable.length ? 'bar' : 'move');
   // D-121: in the launch round SafeHands has already signed everyone up.
   const launch = PLAY.L3_LAUNCH && v.round === 1 && canBuy;
   const decision: Choice = { buy: canBuy && !launch && !!buy, gym, bar: member ? bar : null, gift, call };
@@ -220,7 +223,7 @@ export function MoveScreen({ v }: { v: ViewState }) {
         <h1 className="h-show text-title leading-tight">{t('play.move.barAsk')}</h1>
         <p className="mt-1 text-small">{t('play.move.barHow')}</p>
         <ul className="mt-auto space-y-1.5 pt-3" role="group" aria-label={t('play.move.barAsk')}>
-          {others.map((p) => {
+          {barable.map((p) => {
             return (
               <li key={p.id}>
                 <button type="button" aria-pressed={bar === p.id} onClick={() => setBar(bar === p.id ? null : p.id)} className={`flex min-h-[44px] w-full items-center gap-2 rounded-xl px-2 text-start ${bar === p.id ? 'bg-stamp text-onspot' : 'bg-card'}`}>
@@ -280,8 +283,8 @@ export function MoveScreen({ v }: { v: ViewState }) {
  */
 export function GiftBar({ v, gift, onPick, short = false }: { v: ViewState; gift: Gift | null; onPick: (g: Gift | null) => void; short?: boolean }) {
   const [open, setOpen] = useState(false);
-  // UI V4 (V2): in a life, Give unlocks in Episode 4.
-  if (!verbOn(v, 'give')) return null;
+  // UI V4 (V2): in a life, Give unlocks in Episode 4. D-227: Give is off for human players.
+  if (!PLAY.HUMAN_GIVE || !verbOn(v, 'give')) return null;
   if (open)
     return (
       <GiftPicker

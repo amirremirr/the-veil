@@ -61,6 +61,14 @@ export function scoreOnBanks(card: ValuesCard, banks: readonly number[], i: numb
 const bankList = (s: GameState): number[] => s.players.map((p) => s.play!.banks[p.id]);
 
 /**
+ * Gameplay audit (D-227): whether `pid` may give. A human's score is their own bank, so a gift could only lower
+ * it: Give is off for human seats (PLAY.HUMAN_GIVE false). Bots still give, as part of their values trait.
+ */
+export function mayGive(s: GameState, pid: PlayerId): boolean {
+  return PLAY.HUMAN_GIVE || !s.players.find((p) => p.id === pid)?.isHuman;
+}
+
+/**
  * UI V3 fix 1: the bank the bank half counts from. In a life with LIFE_BANK_FROM 'EP1_END', after Episode 1 it is
  * the bank at the end of Episode 1 (birth income is not scored); otherwise 0.
  */

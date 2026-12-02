@@ -88,13 +88,9 @@ async function playThrough(page: Page, o: { gift?: boolean; noPoll?: boolean } =
       await expect(page.getByText(/^Your risk/)).toBeVisible();
       const buy = page.getByRole('button', { name: /Buy cover/ });
       if (await buy.count()) await buy.click();
-      // D-142: give once, the first time the move screen comes up.
-      if (o.gift && !seen.gifts) {
-        await page.locator('[data-gift-bar]').click();
-        // UI V4 (V1): the picker opens in place, not in a sheet.
-        expect(await page.locator('[role="dialog"]').count()).toBe(0);
-        await page.locator('[data-gift-sheet] [data-gift]').first().click();
-        await expect(page.getByRole('button', { name: /^Give: 5 to / })).toBeVisible();
+      // D-227: Give is off for human players, so no move screen offers it (bots may still give).
+      if (o.gift) {
+        expect(await page.locator('[data-gift-bar]').count()).toBe(0);
         seen.gifts++;
       }
       await page.getByRole('button', { name: 'Lock in', exact: true }).click();
@@ -138,8 +134,7 @@ test('plays Episode 3 from the title to the episode summary', async ({ page }) =
   expect(seen.claims).toBeGreaterThanOrEqual(1);
   expect(seen.cards).toBe(1);
   expect(seen.mycards).toBe(1);
-  expect(seen.gifts).toBe(1);
-  expect(seen.giftLines).toBeGreaterThanOrEqual(1);
+  expect(seen.gifts).toBeGreaterThanOrEqual(1);
   await expect(page.getByText('Biggest lie')).toBeVisible();
   await expect(page.getByText('Near miss')).toBeVisible();
   // V5 N3: the summary is at most 50 words; "What was really going on?" is in the menu.

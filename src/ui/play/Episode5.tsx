@@ -351,6 +351,8 @@ export function WholeBankBeat({ v }: { v: ViewState }) {
           </li>
         ))}
       </ul>
+      {/* Gameplay audit (D-229): the rows are score (earnings since Episode 1); the podiums are whole banks. */}
+      <p className="mt-1 text-small text-soft" data-whole-note>{t('play.l5.whole.note')}</p>
       <ChoicesDid v={v} />
     </>
   );

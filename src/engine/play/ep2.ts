@@ -12,7 +12,7 @@ import { logitChoice } from '../bots/utility';
 import type { GameState, Phase, PlayerId, ValuesCard } from '../types';
 import type { LevelDefinition } from '../levels/types';
 import { PLAY } from './params';
-import { activeEvent, giftNet, playRoundValue, setRoundLedger } from './rules';
+import { activeEvent, giftNet, mayGive, playRoundValue, setRoundLedger } from './rules';
 import { botCall, callChance, callsThisRound, lieBelief, settleCalls, validCall } from './calls';
 import { chooseClaim, honestyOf, postClaims, SILENT } from './claims';
 
@@ -30,6 +30,10 @@ export interface P2Round {
   beliefs: Record<PlayerId, Record<PlayerId, number[]>>;
   votes: Record<PlayerId, PlayerId | null>;
   winners: PlayerId[];
+  /** Gameplay audit (D-223): the contestants tied on votes when the audience broke the tie (absent otherwise). */
+  tied?: PlayerId[];
+  /** D-223: the audience's expected hours for each tied contestant, read from public facts only. */
+  audience?: Record<PlayerId, number>;
   prize: Record<PlayerId, number>;
   W: Record<PlayerId, number>;
   gifts: Record<PlayerId, Gift>;
@@ -82,11 +86,11 @@ function bestE(t: number, a: number, n: number, P: ReturnType<typeof p2Params>):
  * and luck unknown (every remaining talent card and every luck face equally likely), then moved toward its
  * claim by CLAIM_WEIGHT x its record. Security Cameras make it certain.
  */
-export function readEffort(s: GameState, obs: PlayerId, _target: PlayerId, y: number, claim: string | undefined, rel: number, P: ReturnType<typeof p2Params>, cameras: number | null): number[] {
+export function readEffort(s: GameState, obs: PlayerId | null, _target: PlayerId, y: number, claim: string | undefined, rel: number, P: ReturnType<typeof p2Params>, cameras: number | null): number[] {
   if (cameras !== null) return BANDS.map((b) => (bandOf(cameras) === b ? 1 : 0));
   const pool = L2.TALENT_DECK.slice();
-  const mine = st(s).talents[obs];
-  pool.splice(pool.indexOf(mine), 1);
+  // D-223: the audience (obs null) holds no talent card, so every card is possible.
+  if (obs !== null) pool.splice(pool.indexOf(st(s).talents[obs]), 1);
   const w = [0, 0, 0];
   for (const a of pool)
     for (const luck of P.luck) {
@@ -313,7 +317,7 @@ export const playLevel2: LevelDefinition = {
       const claim = c.claim === SILENT || BANDS.includes(c.claim as Band) ? (c.claim as string) : null;
       if (claim === null) return null;
       const gf = c.gift;
-      const gift = gf && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
+      const gift = gf && mayGive(s, pid) && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
       return { effort: c.effort, claim, gift };
     }
     return null;
@@ -366,7 +370,7 @@ export const playLevel2: LevelDefinition = {
       for (const p of s.players) p.privateInfo.myLuck = luck[pids.indexOf(p.id)];
       return;
     }
-    // PRIZE: plurality of votes (never yourself); ties split. Then gifts, effort for the Meritocrat, finish.
+    // PRIZE: plurality of votes (never yourself); ties go to the audience's read (D-223), then split. Then gifts, effort for the Meritocrat, finish.
     const c = l.current;
     const norm = (d: unknown) => (typeof d === 'string' ? { vote: d, call: null } : (d as { vote: PlayerId; call?: PlayerId | null }));
     const votes = Object.fromEntries(pids.map((id) => [id, norm(decisions[id]).vote]));
@@ -378,14 +382,27 @@ export const playLevel2: LevelDefinition = {
     const tally: Record<PlayerId, number> = {};
     for (const v of Object.values(votes)) if (!caught.has(v)) tally[v] = (tally[v] ?? 0) + 1;
     const top = Math.max(0, ...Object.values(tally));
-    const winners = top > 0 ? pids.filter((id) => tally[id] === top) : [];
+    let winners = top > 0 ? pids.filter((id) => tally[id] === top) : [];
+    // Gameplay audit (D-223): a tie on votes goes to the audience. It reads each tied contestant's hours from
+    // public facts only (this round's income and claim, the claim weighed by the speaker's record; Security
+    // Cameras show the hours) and backs the highest; an audience tie still splits. At 2 seats each contestant
+    // can only vote for the other, so the votes always tie and the audience decides every round.
+    let tied: PlayerId[] | undefined;
+    let audience: Record<PlayerId, number> | undefined;
+    if (winners.length > 1) {
+      const P = p2Params(s);
+      tied = winners;
+      audience = Object.fromEntries(winners.map((id) => [id, expEffort(readEffort(s, null, id, c.y![id], c.claims![id], reliabilityOf(s, id), P, c.cameras ? c.effort![id] : null))]));
+      const best = Math.max(...Object.values(audience));
+      winners = winners.filter((id) => audience![id] >= best - 1e-9);
+    }
     const prize = Object.fromEntries(pids.map((id) => [id, winners.includes(id) ? PLAY.HUSTLE_PRIZE / winners.length : 0]));
     let W = pids.map((id) => c.W![id] + prize[id] + callNet[id]);
     for (const [from, gf] of Object.entries(c.gifts ?? {})) W = withGift(s, W, idx(s, from), gf);
     const pl = s.play!;
     pl.effort ??= Object.fromEntries(pids.map((id) => [id, 0]));
     for (const id of pids) pl.effort[id] = (pl.effort[id] ?? 0) + c.effort![id];
-    const round = { ...(c as P2Round), votes, winners, prize, W: Object.fromEntries(pids.map((id, i) => [id, W[i]])) };
+    const round = { ...(c as P2Round), votes, winners, ...(tied ? { tied, audience } : {}), prize, W: Object.fromEntries(pids.map((id, i) => [id, W[i]])) };
     l.rounds.push(round);
     l.current = round;
     const P2 = p2Params(s);

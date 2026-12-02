@@ -3,7 +3,7 @@ import { BOT, L3 } from '../params';
 import { botParams, botRng, finishRound, gameRng, headline, ids, idx, playerOf, pluralityResolve } from '../core';
 import { equalShares, mean, ownNet, roundScore } from '../scoring';
 import { PLAY } from '../play/params';
-import { activeEvent, isPlay, livingCost, playNet, playRoundValue, roundsLeft, setRoundLedger } from '../play/rules';
+import { activeEvent, isPlay, livingCost, mayGive, playNet, playRoundValue, roundsLeft, setRoundLedger } from '../play/rules';
 import { audienceBelief, beliefAfterClaim, checkClaims, chooseClaim, claimsOf, initFactBeliefs, observe, postClaims, revealFacts, SILENT } from '../play/claims';
 import { reliabilityOf } from '../core';
 import { botCall, callChance, callsOn, callsThisRound, lieBelief, settleCalls, validCall } from '../play/calls';
@@ -46,10 +46,22 @@ export interface L3Bar {
   refused: PlayerId[];
 }
 
-/** D-133: the votes an applicant needs: at least half of the members who aren't the applicant (and at least one). */
+/**
+ * The votes that bar an applicant. Gameplay audit (D-224): a strict majority of the members who aren't the
+ * applicant, and never fewer than two votes, so one member alone can never bar anyone (was D-133's "at least
+ * half, at least one"). With fewer than two such members the applicant cannot be barred (Infinity): at 2 seats
+ * the Bar never applies, so two contestants can no longer bar each other and leave nobody insured.
+ */
+export const BAR_MIN_VOTES = 2;
 export function barNeeds(members: readonly PlayerId[], applicant: PlayerId): number {
   const voters = members.filter((m) => m !== applicant).length;
-  return voters ? Math.max(1, Math.ceil(voters / 2)) : Infinity;
+  return voters >= BAR_MIN_VOTES ? Math.max(BAR_MIN_VOTES, Math.floor(voters / 2) + 1) : Infinity;
+}
+
+/** D-224: the contestants `voter` could help bar this round (enough other members could join the vote). */
+export function barTargets(s: GameState, members: readonly PlayerId[], voter: PlayerId): PlayerId[] {
+  if (!members.includes(voter)) return [];
+  return ids(s).filter((j) => j !== voter && Number.isFinite(barNeeds(members, j)));
 }
 
 export interface L3Round {
@@ -466,7 +478,8 @@ function barGain(s: GameState, pool: PlayerId[], voter: PlayerId, target: Player
 
 /** A member's bar options (no one, then every other contestant) and their values in coins (D-133). */
 function barOptions(s: GameState, pool: PlayerId[], voter: PlayerId, belief: (j: PlayerId) => number, selfRisk: number, pStay: number): { options: Array<PlayerId | null>; u: number[] } {
-  const others = ids(s).filter((id) => id !== voter);
+  // D-224: only targets the bar could actually stop (enough voters) are options.
+  const others = ids(s).filter((id) => id !== voter && Number.isFinite(barNeeds(pool, id)));
   const options: Array<PlayerId | null> = [null, ...others];
   const u = [0, ...others.map((j) => barGain(s, pool, voter, j, belief, selfRisk, pStay))];
   if (!PLAY.GIFT_ONLY_IF_GAIN) return { options, u };
@@ -802,7 +815,7 @@ export const level3: LevelDefinition = {
         out.bar = ok ? c.bar! : null;
         // D-142: one gift, of a listed amount, to someone else at the table.
         const gf = c.gift;
-        out.gift = gf && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
+        out.gift = gf && mayGive(s, pid) && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
         out.call = validCall(s, pid, c.call, claimants3(s));
       }
       return out;
@@ -865,7 +878,7 @@ export const level3: LevelDefinition = {
     const premium = currentPremium(s, ctx);
     const listPrice = l.nextPremium;
     let choices = pids.map((id) => decisions[id] as Choice);
-    // Play v2, the Bar: a strict majority of last round's members bars one applicant, who gets no cover.
+    // Play v2, the Bar: a strict majority (at least two votes, D-224) of last round's other members bars an applicant, who gets no cover.
     let bar: L3Bar | undefined;
     let callNet: Record<PlayerId, number> | undefined;
     let applied: Record<PlayerId, boolean> | undefined;

@@ -13,7 +13,7 @@ import type { GameState, Phase, PlayerId, ValuesCard } from '../types';
 import { VALUES_CARDS } from '../types';
 import type { LevelDefinition } from '../levels/types';
 import { PLAY } from './params';
-import { activeEvent, giftNet, playEffortShares, playRoundValue, setRoundLedger } from './rules';
+import { activeEvent, giftNet, mayGive, playEffortShares, playRoundValue, setRoundLedger } from './rules';
 import { botCall, callChance, coinValue, lieBelief, settleCalls, validCall } from './calls';
 import { chooseClaim, credibilityValue, expectedRecord, honestyOf, postClaims, SILENT } from './claims';
 import { VALUES_PRIOR } from '../params';
@@ -47,8 +47,13 @@ export interface P1State {
 const st = (s: GameState) => s.levelState as P1State;
 /** H1: contestants with a claim on record this round. */
 const claimantsOf = (s: GameState): PlayerId[] => ids(s).filter((id) => { const c = st(s).claims?.[id]; return !!c && c !== SILENT; });
-/** D-152: the claims map to Study's principles: Free Market = No Tax (P1), Safety Net (P2), Middle Way = Limit the Gap (P3). */
-export const CLAIMABLE: PrincipleId[] = ['P1', 'P2', 'P3'];
+/**
+ * D-152: the claims map to Study's principles: Free Market = No Tax (P1), Safety Net (P2), Middle Way = Limit the Gap (P3).
+ * Gameplay audit (D-222): Help the Poorest (P4) is claimable too, so every vote can be claimed truthfully.
+ */
+export const CLAIMABLE: PrincipleId[] = ['P1', 'P2', 'P3', 'P4'];
+/** D-222: the claims a bot may use as a bluff (the pre-audit set). */
+const BLUFFS: PrincipleId[] = ['P1', 'P2', 'P3'];
 const GRID = taxGrid(L1.TAX_GRID_STEP, L1.TAX_GRID_MAX);
 
 /** The numbers in force this round (Play deck, v1 Section 6.2). */
@@ -158,7 +163,10 @@ function claimOptions(s: GameState, pid: PlayerId): { truth: string; lie: string
     if (!cache.has(v)) cache.set(v, claimValue(s, pid, v, vote));
     return cache.get(v)!;
   };
-  const lies = CLAIMABLE.filter((c) => c !== vote);
+  // D-222: P4 is claimable so a P4 vote can be claimed truthfully, but bots do not bluff with it. Episode 1's lie
+  // cost (CREDIBILITY_VALUE_EP[1]) was tuned when only P1 to P3 could be claimed; with P4 as a bluff, kept
+  // claims at 4 seats fell from 88% to 47% (400 bot games).
+  const lies = BLUFFS.filter((c) => c !== vote);
   const lie = lies.reduce((a, b) => (gain(b) > gain(a) ? b : a), lies[0]);
   return { truth, lie, gain };
 }
@@ -251,7 +259,7 @@ export const playLevel1: LevelDefinition = {
     const c = d as { vote?: unknown; gift?: Gift | null };
     if (!c || !PRINCIPLES.includes(c.vote as PrincipleId)) return null;
     const gf = c.gift;
-    const gift = gf && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
+    const gift = gf && mayGive(s, pid) && typeof gf.to === 'string' && gf.to !== pid && ids(s).includes(gf.to) && PLAY.GIFT_AMOUNTS.includes(gf.amount) ? { to: gf.to, amount: gf.amount } : null;
     return { vote: c.vote, gift, call: validCall(s, pid, (c as { call?: unknown }).call, claimantsOf(s)) };
   },
   botDecide(s, botId, step) {
