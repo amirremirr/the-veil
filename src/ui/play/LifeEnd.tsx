@@ -92,8 +92,13 @@ export function honesty(v: ViewState, id = v.viewer): { made: number; lies: numb
 export function lifeTitle(v: ViewState): string {
   const h = honesty(v);
   const hk = h.made === 0 ? 'quiet' : h.lies / h.made <= 0.1 ? 'honest' : h.lies / h.made <= 0.4 ? 'some' : 'liar';
-  const lv = v.levelView as { fair1?: Record<string, number>; fair2?: Record<string, number>; incomes?: Record<string, number> };
-  const d = (lv.fair2?.[v.viewer] ?? 0) - (lv.fair1?.[v.viewer] ?? 0);
+  const lv = v.levelView as { incomes?: Record<string, number> };
+  // V10 (D-233): the finale asks no second fair-tax question, so the shift is from the first answer (Episode 1)
+  // to the tax the human voted for in the finale.
+  const first = v.play?.fairFirst;
+  const veil = (v.play?.trail ?? []).find((x) => x.level === 5 && x.step === 'VEIL');
+  const voted = veil ? Number((veil.d as { t?: number }).t ?? NaN) : NaN;
+  const d = first === null || first === undefined || !Number.isFinite(voted) ? 0 : voted - first;
   const inc = lv.incomes ?? {};
   const sorted = Object.keys(inc).sort((a, b) => inc[a] - inc[b]);
   const rich = sorted.indexOf(v.viewer) >= sorted.length / 2;
@@ -358,7 +363,9 @@ function leans(v: ViewState): Lean[] {
       const F = Number(obj.F ?? 0);
       out.push(tx >= 0.5 || F >= 40 ? { card: 'RAWLSIAN', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } } : tx === 0 && F === 0 ? { card: 'MERITOCRAT', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } } : { card: 'UTILITARIAN', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } });
     }
-    if (ep === 5 && it.step === 'LOBBY' && obj.donateTo) out.push({ card: 'EGOIST', w: 1, ex: 'lobby', vars: { ep } });
+    // V10 (D-233): a human's payment is part of the proposal decision (FAIR_2).
+    const pay = (obj.pay ?? null) as { donateTo?: string | null } | null;
+    if (ep === 5 && ((it.step === 'LOBBY' && obj.donateTo) || (it.step === 'FAIR_2' && pay?.donateTo))) out.push({ card: 'EGOIST', w: 1, ex: 'lobby', vars: { ep } });
   }
   return out;
 }

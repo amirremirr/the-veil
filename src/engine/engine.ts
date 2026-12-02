@@ -464,7 +464,8 @@ export function visibleState(s: GameState, viewer: PlayerId, opts: ViewOptions =
         isHuman: p.isHuman,
         publicInfo: structuredClone(p.publicInfo),
         botKey: p.botProfile?.key,
-        values: !noMissions && (mine || revealValues) ? p.values : undefined,
+        // V10 (D-231): nobody's values card or trait is ever in a view (Play's bots show theirs only by what they do).
+        values: undefined,
         privateInfo: mine || revealPrivate ? structuredClone(p.privateInfo) : undefined,
       };
     }),

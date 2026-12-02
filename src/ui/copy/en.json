@@ -1050,23 +1050,23 @@
       "L5": {
         "QUIET": {
           "name": "Quiet finale",
-          "text": "The lobbyists are on vacation.",
+          "text": "Nothing special happens this time.",
           "effect": "Nothing changes."
         },
         "LOBBYIST": {
-          "name": "Lobbyist Convention",
-          "text": "The hotel bar is full of friendly strangers.",
-          "effect": "You can donate up to 60 instead of 40."
+          "name": "Big Payments",
+          "text": "People with money want to change the rules.",
+          "effect": "You can pay up to 60 for a yes vote, not 40."
         },
         "LEAKED_RECEIPTS": {
-          "name": "Leaked Receipts",
-          "text": "Someone left the ledger on the photocopier.",
-          "effect": "Every donation is shown before the votes."
+          "name": "Open Payments",
+          "text": "Every payment is made public.",
+          "effect": "Everyone sees every payment before the votes."
         },
         "PANIC": {
-          "name": "Constitutional Panic",
-          "text": "The lawyers are reading the fine print. Slowly.",
-          "effect": "An amendment needs every vote but one."
+          "name": "Hard to Change",
+          "text": "Changing the rules is harder this time.",
+          "effect": "A change to the rules needs every vote but one."
         }
       }
     },
@@ -1806,104 +1806,76 @@
       }
     },
     "l5": {
-      "rules": "Tax {t}, floor {F}",
-      "tax": "Tax rate",
-      "floor": "Floor: everyone gets at least",
-      "YES": "Yes",
-      "NO": "No",
-      "said": {
-        "YES": "yes",
-        "NO": "no",
-        "SILENT": "silent"
-      },
-      "cards": {
-        "label": "The finale",
-        "title": "Write the rules. Then find out where you stand.",
-        "deck": "Incomes this time: {list}.",
-        "how": "Middle votes win (the lower middle one with 2 or 4 players). After the reveal, anyone who proposes a change can pay others for votes, in secret.",
-        "life": "This time your incomes are your banks. Everyone can see them."
-      },
-      "veil": {
-        "title": "Which rules do you write?",
-        "how": "You don't know your income yet.",
-        "submit": "Submit",
-        "howLife": "Everyone can see every bank."
-      },
+      "rules": "Tax {t}, minimum {F}",
+      "tax": "Tax",
+      "floor": "Minimum everyone gets",
+      "floorShort": "Minimum",
+      "event": "Event: {name}.",
       "fair": {
         "title": "What tax is fair?",
-        "before": "Unpaid. Just your opinion, before you know your income.",
-        "after": "Unpaid. Same question, now that you know.",
-        "submit": "Answer",
-        "beforeLife": "Unpaid. Just your opinion, before the rules land.",
-        "born": "Unpaid. Before you're born. You'll be asked again at the finale.",
-        "label": "Fair tax (unpaid, your opinion):",
-        "proposeRow": "Propose a change (optional)"
+        "born": "Just your opinion. It does not change your score.",
+        "submit": "Answer"
+      },
+      "veil": {
+        "title": "Vote on the rules",
+        "how": "You do not know your coins yet.",
+        "howLife": "Everyone can see every bank.",
+        "submit": "Vote"
       },
       "inc": {
-        "label": "The incomes, poorest first",
-        "labelLife": "The banks, poorest first",
-        "now": "These are the rules now. Next: change them, if you can.",
-        "next": "To the lobby"
+        "label": "Everyone's coins, poorest first",
+        "labelLife": "Everyone's bank, poorest first",
+        "won": "The middle vote won: {rules}.",
+        "now": "Next, you can propose a change.",
+        "next": "Next"
       },
-      "lobby": {
-        "now": "Now: {rules}",
-        "propose": "Propose: {rules}",
-        "keep": "Keep the rules",
-        "donate": "Pay someone to back your change?",
-        "donatePublic": "Pay someone to back your change?",
-        "nobody": "Nobody",
+      "prop": {
+        "title": "Propose a change?",
+        "now": "Now: {rules}.",
+        "lower": "Lower {what}",
+        "higher": "Higher {what}",
+        "pay": "Pay for a yes vote:",
+        "payPublic": "Pay for a yes vote. Everyone sees it:",
         "amount": "Amount",
-        "title": "Your amendment",
-        "keepNow": "Propose a change? Now: {rules}",
-        "yours": "Your amendment: {rules}",
-        "how": "Their claims are shown. Money goes in secret.",
-        "howLeaked": "Their claims are shown. Leaked Receipts: payments are public this time."
+        "submit": "Propose this change",
+        "keep": "Keep the rules"
       },
-      "claim": {
-        "title": "How will you vote on each change?",
-        "how": "Tap Yes or No to claim it. Leave both off to say nothing."
+      "votes": {
+        "title": "Tick each change you want.",
+        "need": "A change needs {n} yes votes.",
+        "now": "Now",
+        "you": "You",
+        "paid": "+{n}",
+        "yesAria": "Vote yes on {name}'s change",
+        "submit": "Vote"
       },
-      "amend": {
-        "label": "Change {k} of {n}, from {name}",
-        "now": "Now: {rules}. Needs {n} yes votes.",
-        "passedBefore": "{name}'s change just passed.",
-        "got": "{name} secretly gave you {n} coins.",
-        "submit": "Vote",
-        "claims": "What they claimed: {list}",
-        "ask": "Vote yes on {rules}?",
-        "passedBeforeYou": "Your change just passed."
+      "result": {
+        "label": "The result",
+        "title": "Who voted what"
       },
       "whole": {
-        "label": "The last twist",
-        "title": "The new rules apply to everything you've earned",
-        "how": "Earnings since Episode 1 pay {t} tax. The pot lifts everyone's to at least {F}; the rest is shared.",
-        "none": "The rules that won are tax {t} and floor {F}: they take nothing and give nothing, so every bank stays as it is.",
+        "how": "Coins earned since Episode 1 pay {t} tax. Everyone then gets at least {F}. The rest is shared.",
+        "none": "The final rules are tax {t} and minimum {F}. They take and give nothing.",
         "row": "{a} to {b}",
-        "note": "Rows show score: coins earned since Episode 1. Podiums show whole banks, birth money included."
+        "note": "These rows show coins earned since Episode 1."
       },
       "peak": {
-        "label": "The ballots",
         "final": "Final rules: {rules}",
-        "dropped": "{name}'s amendment matched the rules already in force, so it was dropped.",
-        "am": "{name}'s {rules}: {res}, {y} yes.",
-        "passed": "passed",
-        "failed": "failed",
-        "bought": "{name} took {n} from {donor}. Voted yes.",
-        "betray": "{name} took {n} from {donor}. Voted no.",
-        "shift": "Your fair tax: {a} before, {b} after (moved {d} percentage points).",
-        "kept": "(kept)",
-        "broke": "(broke promise)",
-        "boughtYou": "{donor} gave you {n}. You voted yes.",
-        "betrayYou": "{donor} gave you {n}. You voted no.",
-        "betrayYours": "{name} took your {n}. Voted no.",
-        "boughtYours": "{name} took your {n}. Voted yes."
+        "dropped": "{name}'s change was the same as the rules now, so it was dropped.",
+        "am": "{name}: {rules}. {res} with {y} yes.",
+        "passed": "Passed",
+        "failed": "Failed",
+        "bought": "{name} took {n} from {donor} and voted yes.",
+        "betray": "{name} took {n} from {donor} and voted no.",
+        "boughtYou": "{donor} paid you {n}. You voted yes.",
+        "betrayYou": "{donor} paid you {n}. You voted no.",
+        "betrayYours": "{name} took your {n} and voted no.",
+        "boughtYours": "{name} took your {n} and voted yes."
       },
       "sum": {
         "lie": "{name} broke a vote promise {n}.",
         "lieYou": "You broke a vote promise {n}."
-      },
-      "short": "{t} tax, {F} floor",
-      "compact": "{t}, {F}"
+      }
     },
     "life": {
       "next": "On to Episode {n}",
@@ -2305,14 +2277,14 @@
         "HireBot's meter only knows the test and last year's beliefs."
       ],
       "L5": [
-        "Write the rules for sharing before you know your income.",
-        "Then anyone can propose a change and secretly pay for votes.",
-        "The middle vote wins."
+        "First, vote on a tax and a minimum everyone gets. Later you get {list} coins, by luck.",
+        "Then you see everyone's coins. Anyone can propose a change to the rules and pay for yes votes.",
+        "At the end, the final rules act on your coins. Tax is taken and the minimum is paid."
       ],
       "L5life": [
-        "Everyone can see every bank. Write the rules for sharing them.",
-        "Then anyone can propose a change and secretly pay for votes.",
-        "Then the banks are shared out under the rules that win."
+        "First, vote on a tax and a minimum everyone gets. Everyone can see every bank.",
+        "Then anyone can propose a change to the rules and pay for yes votes.",
+        "At the end, the final rules act on the coins you earned since Episode 1."
       ],
       "new": {
         "claim": "New: say things about yourself. Lies allowed.",

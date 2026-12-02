@@ -2,6 +2,7 @@
 // picture, at the start of the episode and again from the menu. In a life it also names the one new thing
 // you can do this episode (verbs unlock one at a time). Presentation only.
 import type { ViewState } from '../../engine/types';
+import { L5 } from '../../engine/params';
 import { PLAY } from '../../engine/play/params';
 import { t } from '../i18n';
 import { coins } from '../labels';
@@ -111,7 +112,7 @@ export function howLines(v: ViewState): string[] {
   const n = v.levelIndex;
   const life = v.mode === 'LIFE';
   const key = `play.howto.L${n}${n === 5 && life ? 'life' : ''}`;
-  const vars = { c: String(v.play?.livingCost ?? PLAY.LIVING_COST), loss: coins(v.play?.l3?.loss ?? 0), n: String(PLAY.HUSTLE_PRIZE), m: String(PLAY.LIFE_MISSION_EP_MULT[5] ?? 1) };
+  const vars = { c: String(v.play?.livingCost ?? PLAY.LIVING_COST), loss: coins(v.play?.l3?.loss ?? 0), n: String(PLAY.HUSTLE_PRIZE), list: L5.INCOME_DECK.map((y) => String(y * PLAY.L5.INCOME_SCALE)).join(', ').replace(/, ([^,]*)$/, ' or $1') };
   return [0, 1, 2].map((i) => t(`${key}.${i}`, vars));
 }
 
