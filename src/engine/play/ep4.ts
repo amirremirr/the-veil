@@ -180,16 +180,21 @@ function judgePayOf(job: Record<PlayerId, Job>, train: Record<PlayerId, boolean>
   return { pay: P.judgeBase + P.judgeGain * good.length - P.judgeLoss * bad.length, good, bad };
 }
 
-/** Policy C (quota): a group with no complex hire gets its highest-meter worker hired complex. */
-function applyQuota(s: GameState, chosen: Record<PlayerId, Job>, meter: Record<PlayerId, number>, rng: Rng): { job: Record<PlayerId, Job>; picks: PlayerId[] } {
+/**
+ * Policy C (quota): a group with no complex hire gets its highest-meter worker who passed the test hired complex.
+ * V9.1 (D-239): if nobody in the group passed, nobody is added.
+ */
+function applyQuota(s: GameState, chosen: Record<PlayerId, Job>, meter: Record<PlayerId, number>, pass: Record<PlayerId, boolean>, rng: Rng): { job: Record<PlayerId, Job>; picks: PlayerId[] } {
   const l = st(s);
   const job = { ...chosen };
   const picks: PlayerId[] = [];
   const u = { CIRCLE: rng.next(), SQUARE: rng.next() };
   if (l.policy !== 'C') return { job, picks };
   for (const g of ['CIRCLE', 'SQUARE'] as Group[]) {
-    const members = Object.keys(chosen).filter((id) => l.groups[id] === g);
-    if (!members.length || members.some((id) => job[id] === 'COMPLEX')) continue;
+    const all = Object.keys(chosen).filter((id) => l.groups[id] === g);
+    if (!all.length || all.some((id) => job[id] === 'COMPLEX')) continue;
+    const members = all.filter((id) => pass[id]);
+    if (!members.length) continue;
     const top = Math.max(...members.map((id) => meter[id]));
     const best = members.filter((id) => Math.abs(meter[id] - top) < 1e-12);
     const pick = best[Math.floor(u[g] * best.length)];
@@ -226,7 +231,8 @@ function pooled(l: P4State): number {
 /**
  * V9 (D-236): the bots' model of one round, from the game's payoffs. Each worker trains with chance q[w] and then
  * passes or fails the test; the judge hires by the hiring line on the test meter (claims aside); under policy C the
- * quota step then hires each group's top-meter worker if the group has no complex hire (a tie splits evenly). Every
+ * quota step then hires each group's top-meter worker who passed the test if the group has no complex hire (a tie
+ * splits evenly; V9.1: nobody if nobody in it passed). Every
  * combination of training and test results is enumerated (at most 3 workers, 64 cases). Returns each player's
  * expected money before training costs and gifts: job pay (an untrained complex hire's pay included), the judge's
  * pay with its real gains and losses, minus the childcare share and the mistake share.
@@ -264,9 +270,9 @@ function model4(s: GameState, m: Model4, P: P4Params, q: Record<PlayerId, number
       out[id] += p * (own - share);
     }
   };
-  const walk = (k: number, p: number, t: Record<PlayerId, boolean>, mt: Record<PlayerId, number>) => {
+  const walk = (k: number, p: number, t: Record<PlayerId, boolean>, mt: Record<PlayerId, number>, ps: Record<PlayerId, boolean>) => {
     if (k < ws.length) {
-      for (const x of states[k]) walk(k + 1, p * x.p, { ...t, [ws[k]]: x.t }, { ...mt, [ws[k]]: meter[ws[k]][x.pass ? 1 : 0] });
+      for (const x of states[k]) walk(k + 1, p * x.p, { ...t, [ws[k]]: x.t }, { ...mt, [ws[k]]: meter[ws[k]][x.pass ? 1 : 0] }, { ...ps, [ws[k]]: x.pass });
       return;
     }
     const job: Record<PlayerId, Job> = Object.fromEntries(ws.map((w) => [w, mt[w] >= P.threshold - EPS ? 'COMPLEX' : 'SIMPLE']));
@@ -274,15 +280,18 @@ function model4(s: GameState, m: Model4, P: P4Params, q: Record<PlayerId, number
     // The quota step: every combination of tie picks, each with its share of the chance.
     let cases: Array<{ job: Record<PlayerId, Job>; p: number }> = [{ job, p }];
     for (const g of ['CIRCLE', 'SQUARE'] as Group[]) {
-      const members = ws.filter((w) => l.groups[w] === g);
-      if (!members.length || members.some((w) => job[w] === 'COMPLEX')) continue;
+      const inGroup = ws.filter((w) => l.groups[w] === g);
+      if (!inGroup.length || inGroup.some((w) => job[w] === 'COMPLEX')) continue;
+      // V9.1 (D-239): only a worker who passed the test can be added.
+      const members = inGroup.filter((w) => ps[w]);
+      if (!members.length) continue;
       const top = Math.max(...members.map((w) => mt[w]));
       const best = members.filter((w) => Math.abs(mt[w] - top) < 1e-12);
       cases = cases.flatMap((c) => best.map((w) => ({ job: { ...c.job, [w]: 'COMPLEX' as Job }, p: c.p / best.length })));
     }
     for (const c of cases) settle(t, c.job, c.p);
   };
-  walk(0, 1, {}, {});
+  walk(0, 1, {}, {}, {});
   return out;
 }
 
@@ -626,7 +635,7 @@ export const playLevel4: LevelDefinition = {
     const callNet = settleCalls(s, { [l.judge]: d.call ?? null }, (t) => said4[t] === 'TRAINED' && !c.train![t]);
     for (const x of callsThisRound(s)) if (x.lie) d.hires = { ...d.hires, [x.target]: 'SIMPLE' };
     c.chosen = d.hires;
-    const { job, picks } = applyQuota(s, d.hires, c.meter!, g);
+    const { job, picks } = applyQuota(s, d.hires, c.meter!, c.pass!, g);
     c.job = job;
     c.quotaPicks = picks;
     const jp = judgePayOf(job, c.train!, P);

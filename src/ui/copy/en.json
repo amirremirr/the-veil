@@ -1591,7 +1591,7 @@
         "long": {
           "A": "HireBot keeps judging by group, as now.",
           "B": "HireBot can't see groups; it uses one belief for everyone.",
-          "C": "A group with no complex hire gets its top worker hired complex.",
+          "C": "A group with no good job: its best person who passed the test gets one.",
           "D": "Childcare long hours cost 20, not 80. The table pays the difference, split equally."
         }
       },

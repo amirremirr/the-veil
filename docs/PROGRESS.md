@@ -165,3 +165,14 @@ Needs Amir: (a) origin/v9 was missing, v10 is built on v8; (b) the human makes n
 | Copy | DONE | "A Job for Each Group"; policy screen at its 30-word limit (D-238) |
 
 Needs Amir: (a) the vote target cannot be met with payoff-true bots at 2 and 4 seats (D-236); (b) the Study label was renamed too (D-238); (c) MISTAKE_COST 140 and the 5% to 15% F-f range. Report: docs/V9_REPORT.md. Human validation: NOT DONE.
+
+## V9.1 (branch v9, from 5414dd4)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 C adds only a worker who passed | DONE | engine and bots' model (D-239) |
+| 2 C description | DONE | 14 words; policy screen at 30 words |
+| 3 Vote target replaced | DONE | worse-off check passes in 4 of 9 cells; best-vote share 37% to 63% (D-240, D-241) |
+| 4 Task 1 targets, final bots | DONE | gap 41 to 65 coins everywhere; C not highest beyond noise; E4a, E4b pass |
+
+Needs Amir: (a) B and C are nearly the same at 2 and 3 seats, so the worse-off check fails there (D-241); (b) the C description was reworded to fit 15 words. Report: docs/V9_REPORT.md, section V9.1. Human validation: NOT DONE.

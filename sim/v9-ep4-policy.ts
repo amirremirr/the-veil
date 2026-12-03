@@ -10,6 +10,7 @@ import { createInitialState, step } from '../src/engine/engine';
 import { currentRules } from '../src/engine/version';
 import { baseline4, type P4Round, type P4State } from '../src/engine/play/ep4';
 import { PLAY } from '../src/engine/play/params';
+import { playEffortShares, playRoundValue } from '../src/engine/play/rules';
 import type { Difficulty, GameState } from '../src/engine/types';
 import { writeFileSync } from 'node:fs';
 
@@ -42,6 +43,9 @@ interface Game {
   judgeRounds: number[];
   total: number;
   badComplex: number;
+  /** V9.1 (D-240): each bot's values trait, and its value of this run's outcome (per-round mean coins of everyone). */
+  values: Record<string, string>;
+  value: Record<string, number>;
 }
 
 function play(seed: string, force: Pol): Game {
@@ -77,7 +81,11 @@ function play(seed: string, force: Pol): Game {
       else workerRounds.push({ c: r.W[id], pay: r.jobPay?.[id] ?? NaN, trained: !!r.train[id] });
     }
   }
-  return { ids, shape: { ...l.groups }, care: { ...l.care }, votes: { ...(l.policyVotes ?? {}) } as Record<string, string>, won, coins, workerRounds, judgeRounds, total: ids.reduce((a, id) => a + coins[id], 0), badComplex };
+  const perRound = ids.map((id) => coins[id] / Math.max(1, after.length));
+  const eff = playEffortShares(s);
+  const value = Object.fromEntries(s.players.map((p, i) => [p.id, playRoundValue(s, p.values, perRound, i, eff, null)]));
+  const values = Object.fromEntries(s.players.map((p) => [p.id, p.values as string]));
+  return { ids, shape: { ...l.groups }, care: { ...l.care }, votes: { ...(l.policyVotes ?? {}) } as Record<string, string>, won, coins, workerRounds, judgeRounds, total: ids.reduce((a, id) => a + coins[id], 0), badComplex, values, value };
 }
 
 const ms = (xs: number[]) => {
@@ -178,6 +186,38 @@ const share = (pred: (x: Game, id: string) => boolean) => {
   return `${POL.map((p) => `${p} ${k ? ((100 * (c[p] ?? 0)) / k).toFixed(0) : '-'}%`).join(', ')} (n=${k})`;
 };
 for (const sh of ['CIRCLE', 'SQUARE']) for (const cr of [true, false]) out.push(`- ${sh === 'CIRCLE' ? 'Circle' : 'Square'}, ${cr ? 'childcare duty' : 'no childcare duty'}: ${share((x, id) => x.shape[id] === sh && x.care[id] === cr)}`);
+// V9.1 (D-240): does each bot vote for the policy that pays it most on average, given its values? A bot's type is
+// its shape, childcare duty and values trait; its value of a policy is its own values-weighted score of that policy's
+// forced outcome; "on average" is the mean over every bot of that type in every game of this cell.
+const typeOf = (x: Game, id: string) => `${x.shape[id]}|${x.care[id] ? 'care' : 'nocare'}|${x.values[id]}`;
+const sumU: Record<string, number[]> = {};
+const cnt: Record<string, number> = {};
+for (let g = 0; g < games; g++) for (const id of base[g].ids) {
+  const k = typeOf(base[g], id);
+  sumU[k] ??= [0, 0, 0, 0];
+  POL.forEach((p, j) => (sumU[k][j] += runs[p][g].value[id]));
+  cnt[k] = (cnt[k] ?? 0) + 1;
+}
+const bestOf: Record<string, Pol> = Object.fromEntries(Object.entries(sumU).map(([k, u]) => [k, POL[u.indexOf(Math.max(...u))]]));
+const hits: number[] = [];
+const byType: Record<string, { n: number; hit: number }> = {};
+for (const x of base) for (const id of x.ids) {
+  const k = typeOf(x, id);
+  const h = x.votes[id] === bestOf[k] ? 1 : 0;
+  hits.push(h);
+  byType[k] ??= { n: 0, hit: 0 };
+  byType[k].n++;
+  byType[k].hit += h;
+}
+const bestVote = ms(hits.map((h) => 100 * h));
+summary.bestVote = bestVote;
+summary.bestByType = Object.fromEntries(Object.entries(byType).map(([k, v]) => [k, { best: bestOf[k], n: v.n, share: v.hit / v.n }]));
+out.push('');
+out.push(`Bots voting for the policy that pays them most on average, given their values (by shape, childcare duty and values trait): ${fmt(bestVote)}% (chance 25%)`);
+out.push('');
+out.push('| Type (shape, childcare, values) | Best on average | Bots | Voted for it |');
+out.push('|---|---|---|---|');
+for (const k of Object.keys(byType).sort()) out.push(`| ${k.replace(/\|/g, ', ')} | ${bestOf[k]} | ${byType[k].n} | ${((100 * byType[k].hit) / byType[k].n).toFixed(0)}% |`);
 out.push(`- ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 console.log(out.join('\n'));
 const j = arg('json', '');

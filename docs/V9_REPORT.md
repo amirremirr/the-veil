@@ -288,3 +288,185 @@ The same command was run with `{"L4":{"UNTRAINED_SHARE":0.25}}`, `{"L4":{"MISTAK
 Rules hash: `ad93af408e7348f2` before, **`e19dd9089337f3e9`** after.
 
 Human validation: NOT DONE
+
+---
+
+# V9.1: A Job for Each Group needs a pass; the vote target is replaced
+
+Branch `v9`, continued from `5414dd4` (rules hash `e19dd9089337f3e9`). Baseline: the V9 sections above. Decisions: D-239 to D-241. Every number comes from bots and describes the bots, not people.
+
+## What changed
+
+- **Rule (Play only, D-239).** Under policy C, a group with no complex hire gets the complex job for its best worker **who passed the test**. If nobody in the group passed, nobody is added. The bots' round model (`model4`) applies the same rule. Study's Level 4 is untouched and the golden test passes.
+- **Copy.** C's description in the policy screen's Why panel: "A group with no good job: its best person who passed the test gets one." The suggested wording had 16 words, over the plain-English limit of 15. The policy screen stays at its 30-word limit (walkthrough, 375x760).
+- **Targets (D-240).** The "no policy wins more than 60% of votes" target is removed. Two checks replace it:
+  1. Every policy leaves at least one group worse off than some other policy, by more than 2 SE, paired on seeds.
+  2. Reported: how often a bot votes for the policy that pays it most on average given its values. "On average" is per bot type (shape, childcare duty, values trait). The value is the bot's own values-weighted score of each forced policy's outcome, averaged over every bot of that type in the cell.
+
+## Method
+
+Same seeds and commands as V9:
+
+```bash
+npx tsx sim/v9-ep4-policy.ts --games 400 --players N --difficulty D --seed v8e4 --json docs/v9.1/{before,after}/ep4-forced-N-D.json
+```
+
+```bash
+npm run -s sim -- --ruleset PLAY --mode EPISODE --episode 4 --games 2000 --players N --difficulty D --seed v9e4
+```
+
+N is 2, 3 or 4 and D is EASY, NORMAL or HARD.
+
+"Before" is the V9 code (`5414dd4`, in a clean worktree) run with the updated script, which only adds the best-vote check. Its tables match the V9 "after" tables line for line. "After" is this commit. The E4 "before" numbers are the V9 "after" runs (`docs/v9/after/ep4-sim-*.txt`).
+
+## Task 1 targets with the final bots
+
+Per cell: the policy with the highest table total, the policies that leave **no** group worse off by more than 2 SE ("none" = check passed), and the smallest trained minus untrained gap.
+
+| Seats, difficulty | V9: highest total | V9: no group worse off | V9: smallest gap | V9.1: highest total | V9.1: no group worse off | V9.1: smallest gap |
+|---|---|---|---|---|---|---|
+| 2, EASY | C (338) | C | C: 41.6 ± 10.5 | C (285), B 284 | C | B: 48.2 ± 2.6 |
+| 2, NORMAL | C (335) | C | C: 26.1 ± 11.8 | C (285), B 284 | C | B: 47.8 ± 2.1 |
+| 2, HARD | C (332) | C | C: -4.3 ± 1.3 | C (281), B 281 | **none** | B: 47.8 ± 1.9 |
+| 3, EASY | C (513) | C | C: 32.7 ± 3.1 | C (467), B 465 | B, C | C: 43.4 ± 2.0 |
+| 3, NORMAL | C (514) | C | C: 28.4 ± 3.1 | B (479) | B, C | C: 45.4 ± 1.7 |
+| 3, HARD | C (513) | C | C: 28.1 ± 3.0 | B (464) | B, C | B: 42.1 ± 1.7 |
+| 4, EASY | C (666) | **none** | C: 36.7 ± 2.2 | B (663) | **none** | B: 41.8 ± 1.7 |
+| 4, NORMAL | C (666) | **none** | C: 37.1 ± 2.2 | B (664) | **none** | B: 41.7 ± 1.6 |
+| 4, HARD | C (674) | **none** | C: 35.7 ± 2.3 | B (664) | **none** | B: 41.0 ± 1.7 |
+
+- **Trained earn clearly more than untrained under every policy: met in all 9 cells** (41 to 65 coins, every one more than 2 SE). In V9 it failed for C at 2 seats.
+- **C is not the highest table total by construction: met.** C no longer adds untrained workers, so it has no "bad hire" coins: at 3 and 4 seats, untrained complex hires under C fall from 0.3 to 0.6 per game to 0.1 to 0.3, about the same as B (at 2 seats there are almost none under any policy). Where C is still nominally highest (2 seats, 3 seats EASY), it ties B within 2 coins, well inside one SE (about 4 to 7). Elsewhere B is highest.
+- **E4a and E4b: pass in all 9 cells** (table below).
+
+Trained minus untrained gap, coins per worker-round:
+
+| Seats, difficulty | V9 A | V9 B | V9 C | V9 D | V9.1 A | V9.1 B | V9.1 C | V9.1 D |
+|---|---|---|---|---|---|---|---|---|
+| 2, EASY | 53.6 ± 2.7 | 48.2 ± 2.6 | 41.6 ± 10.5 | 56.6 ± 2.6 | 53.6 ± 2.7 | 48.2 ± 2.6 | 49.4 ± 2.2 | 56.6 ± 2.6 |
+| 2, NORMAL | 52.9 ± 2.6 | 47.8 ± 2.1 | 26.1 ± 11.8 | 57.1 ± 2.6 | 52.9 ± 2.6 | 47.8 ± 2.1 | 47.9 ± 2.1 | 57.1 ± 2.6 |
+| 2, HARD | 50.8 ± 2.7 | 47.8 ± 1.9 | -4.3 ± 1.3 | 55.2 ± 2.6 | 50.8 ± 2.7 | 47.8 ± 1.9 | 48.1 ± 1.9 | 55.2 ± 2.6 |
+| 3, EASY | 56.5 ± 2.0 | 45.0 ± 1.9 | 32.7 ± 3.1 | 61.6 ± 1.9 | 56.5 ± 2.0 | 45.0 ± 1.9 | 43.4 ± 2.0 | 61.6 ± 1.9 |
+| 3, NORMAL | 56.4 ± 2.0 | 45.4 ± 1.8 | 28.4 ± 3.1 | 61.2 ± 1.9 | 56.4 ± 2.0 | 45.4 ± 1.8 | 45.4 ± 1.7 | 61.2 ± 1.9 |
+| 3, HARD | 52.4 ± 2.0 | 42.1 ± 1.7 | 28.1 ± 3.0 | 56.9 ± 2.0 | 52.4 ± 2.0 | 42.1 ± 1.7 | 43.0 ± 1.8 | 56.9 ± 2.0 |
+| 4, EASY | 58.7 ± 1.6 | 41.8 ± 1.7 | 36.7 ± 2.2 | 65.0 ± 1.5 | 58.7 ± 1.6 | 41.8 ± 1.7 | 46.0 ± 1.7 | 65.0 ± 1.5 |
+| 4, NORMAL | 56.8 ± 1.7 | 41.7 ± 1.6 | 37.1 ± 2.2 | 62.4 ± 1.6 | 56.8 ± 1.7 | 41.7 ± 1.6 | 44.5 ± 1.7 | 62.4 ± 1.6 |
+| 4, HARD | 57.1 ± 1.7 | 41.0 ± 1.7 | 35.7 ± 2.3 | 62.9 ± 1.6 | 57.1 ± 1.7 | 41.0 ± 1.7 | 42.0 ± 1.8 | 62.9 ± 1.6 |
+
+A, B and D are identical before and after: the change touches only policy C, and everything before the vote is the same on each seed.
+
+Table total per game, policy C (the others are unchanged):
+
+| Seats, difficulty | V9 C | V9.1 C | B (both) |
+|---|---|---|---|
+| 2, NORMAL | 335.4 ± 2.6 | 284.9 ± 4.1 | 284.3 ± 4.1 |
+| 3, NORMAL | 513.9 ± 6.5 | 475.6 ± 6.7 | 479.1 ± 6.7 |
+| 4, NORMAL | 666.2 ± 8.4 | 647.4 ± 8.6 | 664.4 ± 9.1 |
+
+The training share under C barely moves: 96.5% at 2 seats NORMAL (V9 98.8%), 89.4% at 3 seats and 80.8% at 4 seats.
+
+## Check 1: every policy leaves some group worse off (V9.1)
+
+For each policy: the group and other policy where it is most clearly worse off (difference in coins, paired on seeds, mean ± SE). **NO** marks a policy that leaves no group worse off by more than 2 SE.
+
+| Seats, difficulty | A | B | C | D |
+|---|---|---|---|---|
+| 2, EASY | Square vs C -35.0 ± 2.4 | Square vs C -1.3 ± 0.6 | no childcare vs B -0.3 ± 0.2 **NO** | Square vs C -37.0 ± 2.5 |
+| 2, NORMAL | Circle vs C -11.8 ± 0.8 | Square vs C -0.8 ± 0.2 | Circle vs B -0.2 ± 0.4 **NO** | Square vs C -34.5 ± 2.5 |
+| 2, HARD | Circle vs B -13.8 ± 0.9 | Square vs C -0.9 ± 0.4 | Circle vs B -0.7 ± 0.2 | Square vs C -35.5 ± 2.5 |
+| 3, EASY | Square vs C -39.3 ± 2.3 | Circle vs D -1.4 ± 1.8 **NO** | childcare vs B -0.8 ± 0.9 **NO** | Square vs C -42.0 ± 2.5 |
+| 3, NORMAL | Square vs C -45.8 ± 2.4 | no childcare vs C +0.6 ± 1.1 **NO** | childcare vs B -1.4 ± 0.8 **NO** | Square vs B -49.0 ± 2.7 |
+| 3, HARD | Square vs B -42.5 ± 2.6 | no childcare vs C +0.9 ± 1.2 **NO** | childcare vs B -1.3 ± 0.7 **NO** | Square vs B -45.8 ± 2.6 |
+| 4, EASY | Square vs B -54.7 ± 2.4 | Circle vs D -8.2 ± 1.7 | Square vs B -7.7 ± 1.2 | Square vs B -57.7 ± 2.6 |
+| 4, NORMAL | Square vs B -57.8 ± 2.5 | Circle vs D -6.8 ± 1.8 | Square vs B -10.2 ± 1.3 | Square vs B -60.5 ± 2.7 |
+| 4, HARD | Square vs C -48.3 ± 2.0 | Circle vs D -6.9 ± 1.8 | Square vs B -8.7 ± 1.2 | Square vs B -62.0 ± 2.5 |
+
+**The check passes in 4 of 9 cells** (2 seats HARD, all of 4 seats). In V9 it passed in 3 of 9 (4 seats only); C failed at 2 and 3 seats.
+
+**Why it still fails at 2 and 3 seats: B and C now hire almost the same people at small tables.**
+
+- Under B, the pooled belief (0.45) lifts any worker who passes to 0.69, over the hiring line, so every passer is hired.
+- Under C, a Circle who passes is hired by the line (0.86); a Square who passes (0.53) is not, but is then added by the quota because the group has no complex hire.
+- With one or two workers a round, that is nearly the same set of hires. The group differences between B and C are within about 1.5 coins. Both are at least as good as A and D for every group, so whichever of the two a cell measures as slightly behind has no group clearly worse off.
+- At 4 seats there are three workers a round, the quota acts less often, and B and C differ by 7 to 10 coins for Squares.
+
+This was not tuned. Making B and C differ at small tables needs a rule decision.
+
+## Check 2: bots voting for their best policy on average
+
+| Seats, difficulty | V9 | V9.1 |
+|---|---|---|
+| 2, EASY | 81.6 ± 1.4% | 36.9 ± 1.7% |
+| 2, NORMAL | 96.1 ± 0.7% | 40.9 ± 1.7% |
+| 2, HARD | 98.5 ± 0.4% | 42.1 ± 1.7% |
+| 3, EASY | 27.6 ± 1.3% | 41.8 ± 1.4% |
+| 3, NORMAL | 27.8 ± 1.3% | 47.2 ± 1.4% |
+| 3, HARD | 30.0 ± 1.3% | 50.2 ± 1.4% |
+| 4, EASY | 46.4 ± 1.2% | 50.2 ± 1.3% |
+| 4, NORMAL | 56.2 ± 1.2% | 62.6 ± 1.2% |
+| 4, HARD | 53.2 ± 1.2% | 63.1 ± 1.2% |
+
+Chance is 25%.
+
+- **At 2 seats** the share falls: in V9, C was best for almost everyone and almost everyone voted C. Now B and C are close, so a bot's model and the realized averages more often pick different ones of the two.
+- **At 3 and 4 seats** it rises.
+
+Per-type tables (best policy and the share voting for it, for each shape, childcare duty and values trait) are in `docs/v9.1/after/ep4-forced-*.md`.
+
+## Vote won (reported, no longer a target)
+
+Share of games, ± SE, 400 seeds per cell:
+
+| Seats, difficulty | V9 A | V9 B | V9 C | V9 D | V9.1 A | V9.1 B | V9.1 C | V9.1 D |
+|---|---|---|---|---|---|---|---|---|
+| 2, EASY | 2.0 ± 0.7 | 8.2 ± 1.4 | 84.8 ± 1.8 | 5.0 ± 1.1 | 9.5 ± 1.5 | 38.5 ± 2.4 | 36.2 ± 2.4 | 15.8 ± 1.8 |
+| 2, NORMAL | 0.5 ± 0.4 | 2.0 ± 0.7 | 95.2 ± 1.1 | 2.2 ± 0.7 | 6.5 ± 1.2 | 39.5 ± 2.4 | 41.8 ± 2.5 | 12.2 ± 1.6 |
+| 2, HARD | 0.0 ± 0.0 | 0.0 ± 0.0 | 99.0 ± 0.5 | 1.0 ± 0.5 | 4.5 ± 1.0 | 40.8 ± 2.5 | 41.0 ± 2.5 | 13.8 ± 1.7 |
+| 3, EASY | 9.0 ± 1.4 | 56.2 ± 2.5 | 22.8 ± 2.1 | 12.0 ± 1.6 | 8.8 ± 1.4 | 46.8 ± 2.5 | 32.5 ± 2.3 | 12.0 ± 1.6 |
+| 3, NORMAL | 2.2 ± 0.7 | 64.2 ± 2.4 | 24.2 ± 2.1 | 9.2 ± 1.4 | 4.8 ± 1.1 | 51.2 ± 2.5 | 34.0 ± 2.4 | 10.0 ± 1.5 |
+| 3, HARD | 1.2 ± 0.6 | 68.8 ± 2.3 | 20.5 ± 2.0 | 9.5 ± 1.5 | 1.0 ± 0.5 | 55.2 ± 2.5 | 33.5 ± 2.4 | 10.2 ± 1.5 |
+| 4, EASY | 5.2 ± 1.1 | 81.2 ± 2.0 | 2.0 ± 0.7 | 11.5 ± 1.6 | 4.0 ± 1.0 | 67.8 ± 2.3 | 18.8 ± 2.0 | 9.5 ± 1.5 |
+| 4, NORMAL | 1.5 ± 0.6 | 88.8 ± 1.6 | 0.2 ± 0.2 | 9.5 ± 1.5 | 0.8 ± 0.4 | 79.8 ± 2.0 | 9.8 ± 1.5 | 9.8 ± 1.5 |
+| 4, HARD | 1.5 ± 0.6 | 91.8 ± 1.4 | 0.5 ± 0.4 | 6.2 ± 1.2 | 0.5 ± 0.4 | 83.8 ± 1.8 | 10.0 ± 1.5 | 5.8 ± 1.2 |
+
+## E4 checks, `npm run sim`, 2,000 games per cell, seeds `v9e4`
+
+| Seats, difficulty | E4a V9 | E4a V9.1 (≥ 70%) | E4b V9 | E4b V9.1 (≤ 10%) | Gap V9 | Gap V9.1 | Lie success V9.1 (reported) |
+|---|---|---|---|---|---|---|---|
+| 2, EASY | 78.3% ± 0.9 | 77.0% ± 0.9 | 0.3% ± 0.4 | 0.3% ± 0.4 | 38.4 ± 1.0 | 38.9 ± 1.2 | 64.3% ± 14.0 |
+| 2, NORMAL | 77.6% ± 0.9 | 76.8% ± 1.0 | 0.0% | 0.0% | 37.8 ± 1.0 | 38.4 ± 1.2 | 50.0% ± 20.0 |
+| 2, HARD | 77.6% ± 1.0 | 76.8% ± 1.0 | 0.0% | 0.0% | 37.5 ± 1.0 | 38.1 ± 1.1 | 66.7% ± 22.3 |
+| 3, EASY | 75.9% ± 0.9 | 74.9% ± 1.0 | 0.0% | 0.0% | 31.3 ± 1.0 | 31.4 ± 1.1 | 13.3% ± 9.9 |
+| 3, NORMAL | 75.1% ± 0.9 | 74.0% ± 1.0 | 0.0% | 0.0% | 30.7 ± 1.0 | 30.2 ± 1.0 | 35.7% ± 13.5 |
+| 3, HARD | 74.7% ± 0.9 | 73.8% ± 1.0 | 0.0% | 0.0% | 30.2 ± 1.0 | 30.1 ± 1.0 | 14.3% ± 15.0 |
+| 4, EASY | 87.4% ± 0.8 | 87.3% ± 0.8 | 0.0% | 0.0% | 35.9 ± 0.7 | 36.2 ± 0.7 | 37.1% ± 5.1 |
+| 4, NORMAL | 87.5% ± 0.8 | 87.3% ± 0.8 | 0.0% | 0.0% | 34.8 ± 0.7 | 35.0 ± 0.7 | 36.0% ± 4.4 |
+| 4, HARD | 87.2% ± 0.8 | 87.0% ± 0.8 | 0.0% | 0.0% | 34.6 ± 0.7 | 34.8 ± 0.7 | 42.9% ± 6.1 |
+
+E4a and E4b pass in every cell.
+
+At 2 seats, lie success now has a few cases again (V9 had none at NORMAL and HARD), but the samples are small, so the SEs are wide.
+
+## Testing
+
+- `npm run typecheck`: passes.
+- `npm test`: 28 files, 263 tests pass. This includes the Study golden test and two new tests in `tests/engine/play-ep4-v9.test.ts`: every quota pick passed the test; a group with no complex hire gets a pick exactly when someone in it passed; and the Play description says so.
+- `npm run build`: passes, including the rules-version check.
+- `npm run e2e` (`PW_NO_ROOM=1 PW_EXECUTABLE=/opt/pw-browsers/chromium npx playwright test --trace off`): 18 passed, 2 skipped. **Not run:** the multiplayer and versions specs, which need Amir's local room server.
+- Walkthrough, Episode 4 at 375x760: 19 screens, 8 decisions, every screen fits, no horizontal scroll. The policy screen has 30 content words (`docs/v9.1/walkthrough-ep4-after.txt`).
+- The simulator and e2e runs were not run at the same time.
+
+## DECISIONS entries
+
+- **D-239** C adds only a worker who passed; the Play description is reworded to 14 words.
+- **D-240** The vote target is removed; the worse-off check and the best-vote share are defined.
+- **D-241** Results. The worse-off check passes in 4 of 9 cells; B and C are nearly the same at 2 and 3 seats.
+
+## Needs Amir
+
+1. At 2 and 3 seats, B and C hire almost the same people, so the worse-off check fails there. Decide whether that is acceptable or whether one of the two rules should change.
+2. The C description was reworded to fit 15 words.
+
+Rules hash: `e19dd9089337f3e9` before, **`91a416e3dc61f25d`** after.
+
+Human validation: NOT DONE
