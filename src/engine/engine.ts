@@ -222,7 +222,7 @@ function enterPhase(s: GameState): void {
         resolvePredictions(s);
         const tf = tableFacts(s);
         if (tf) {
-          result.table = { rows: tf.rows, happened: tf.happened };
+          result.table = { rows: tf.rows, happened: tf.happened, ...(tf.unchecked ? { unchecked: true } : {}) };
           const byHuman = (result.byHuman ?? {}) as Record<PlayerId, Record<string, unknown>>;
           for (const h of humanIds(s)) byHuman[h] = { ...(byHuman[h] ?? {}), hidden: tf.hidden[h] ?? null };
           result.byHuman = byHuman;

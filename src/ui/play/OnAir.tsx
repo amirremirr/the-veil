@@ -2,6 +2,7 @@
 // The top bar holds only the round, your bank and four small avatars with banks. The mission bar (removed in V5),
 // the chat log and leaving the show live in the menu.
 import { onTap as ptTap } from '../playtest';
+import { FIT_MAX, FitContext } from './fit';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { ViewState } from '../../engine/types';
@@ -138,7 +139,7 @@ export function useStagePanel() {
  * One screen of the show. `onTap` makes the whole screen advance on a tap (beats); buttons inside stop the
  * tap from bubbling. Content stacks from the top and the action sits at the bottom. UI V3 (U1): the cast
  * stands on the stage under the top bar on every screen with the bar (or when a screen passes `cast`);
- * if the screen would scroll, the characters shrink (72, 58, then 46 px) so it fits.
+ * if the screen would scroll, the characters shrink (72, 58, then 46 px) so it fits, then the carry note keeps one line.
  */
 export function Stage({
   v,
@@ -192,10 +193,11 @@ export function Stage({
     return () => ro.disconnect();
   }, []);
   useLayoutEffect(() => {
-    if (!showCast || fit >= 3) return;
+    if (!showCast || fit >= FIT_MAX) return;
     if (document.documentElement.scrollHeight > window.innerHeight) setFit(fit + 1);
   }, [grew, fit, showCast, children, panel]);
   return (
+    <FitContext.Provider value={fit}>
     <CallContext.Provider value={setCall}>
     <CueContext.Provider value={setCue}>
     <PanelContext.Provider value={setPanel}>
@@ -245,6 +247,7 @@ export function Stage({
     </PanelContext.Provider>
     </CueContext.Provider>
     </CallContext.Provider>
+    </FitContext.Provider>
   );
 }
 

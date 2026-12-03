@@ -201,3 +201,13 @@ Needs Amir: (a) Episode 1's guess moved from "Which rule wins?" to "Will anyone 
 | 4 No human call in Episode 5 | KEPT | D-233 |
 
 Stop rule: a target is not met, so V13 was not started. Needs Amir: (a) the bot lie-success target (D-249); (b) bots call the human from Episode 3 of a life; (c) stakes on by default; (d) the tuned CALL_LIE_SHARE values; (e) Episode 2's E2 gate fails before and after on the v12m seeds. Report: docs/V12_REPORT.md. Human validation: NOT DONE.
+
+## V12.1 (branch v12, follow-up)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Screen fit, 30-seed sweep in e2e | DONE | 8 over-tall screens found (762 to 812 px), fixed by layout and wording; 30 of 30 seeds pass (D-250) |
+| 2 Evidence-based bot lie target | NOT MET | bot lies on Episode 2 and 4 claims get through 62.5% to 87.8% (9 of 9 cells above 60%); lying human in range in 7 of 9, pooled 9 of 9 (D-252) |
+| 3 "Why no call" line under More | DONE | shown only when an unchecked lie got through uncalled (D-251) |
+
+Stop rule: the evidence-based bot target is not met, so V13 was not started. Needs Amir: (a) accept the bot figure, move the target to the human or pooled figure, or change how bots choose to lie (D-252); (b) the fit sweep adds about 3 minutes to e2e; (c) the one-line "Last round" note on the fullest screens. Report: docs/V12_REPORT.md (V12.1). Rules hash 86e702db2c0dc4b6. Human validation: NOT DONE.

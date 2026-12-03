@@ -119,7 +119,12 @@ export interface TableFacts {
   happened: Cell;
   /** The most important fact the viewer could not see, or null when no candidate is supported. */
   hidden: Record<PlayerId, Cell | null>;
+  /** V12.1 (D-251): a lie nobody could check (an Episode 1 or 5 vote promise, an Episode 3 risk card) got through uncalled. */
+  unchecked: boolean;
 }
+
+/** Episodes whose claims no caller can check against evidence (D-250): vote promises and risk cards. */
+export const UNCHECKABLE = new Set<number>([1, 3, 5]);
 
 /** A player's last claim this episode (and whether any of their claims was false). */
 function saidCell(s: GameState, pid: PlayerId, word: (value: string) => Cell): Cell {
@@ -270,5 +275,7 @@ export function tableFacts(s: GameState): TableFacts | null {
   // The viewer's hidden reason: the first candidate about someone else (they knew their own cards).
   const hidden: TableFacts['hidden'] = {};
   for (const id of ids) hidden[id] = cands.find((c) => !c.about.includes(id))?.c ?? null;
-  return { rows, happened, hidden };
+  const calls = (s.play.calls ?? []).filter((c) => c.level === level);
+  const unchecked = UNCHECKABLE.has(level) && s.play.claimLog.some((c) => c.level === level && c.lied && !calls.some((x) => x.round === c.round && x.target === c.pid));
+  return { rows, happened, hidden, unchecked };
 }

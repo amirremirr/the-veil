@@ -29,7 +29,7 @@ import { onScreen, onTap, playtestOn } from '../playtest';
 import { ChallengePick, needsChallenge } from './Challenge';
 import { CardsReveal4, ClaimScreen4, HiresBeat, JudgeScreen, MyCards4, PolicyScreen, TrainScreen, summary4, type L4View } from './Episode4';
 import type { NearMiss } from '../../engine/play/types';
-import { SummaryTable, guessResult, gridWords, happenedText, hiddenText, turnText } from './Table';
+import { SummaryTable, guessResult, gridWords, happenedText, hiddenText, turnText, uncheckedText } from './Table';
 
 
 /** E5 fix: the viewer's bank when this episode started (a life carries banks over; the summary used the life's start). */
@@ -517,11 +517,13 @@ function EpisodeSummary({ v }: { v: ViewState }) {
   // Episode 5's result screen already says the final rules and the ballots (about 31 words), so its grid sits
   // under Details with the ballots and its lines count from there.
   const lines = summaryLines(v, v.levelIndex === 5 ? 31 : scoreWords, v.levelIndex !== 5);
+  const unchecked = uncheckedText(v);
   const more = (
     <dl className="mt-2 space-y-2" data-summary-more>
       {lines.folded.map(([l, x]) => row(l, x))}
       {hh && row(t('play.summary.helpedLabel'), hh)}
       {row(t('play.summary.lieLabel'), lieText)}
+      {unchecked && <div data-unchecked>{row(t('play.summary.uncheckedLabel'), unchecked)}</div>}
       {row(t('play.summary.nearMiss'), nm ? nearMissText(v, nm) : t('play.summary.nearMissNone'))}
     </dl>
   );

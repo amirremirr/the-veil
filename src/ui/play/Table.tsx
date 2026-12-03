@@ -124,7 +124,7 @@ export function guessResult(v: ViewState): string | null {
 // The summary's facts (D-243 to D-245).
 
 type Result = {
-  table?: { rows: Record<string, { knew: Cell; said: Cell; did: Cell }>; happened: Cell };
+  table?: { rows: Record<string, { knew: Cell; said: Cell; did: Cell }>; happened: Cell; unchecked?: boolean };
   hidden?: Cell | null;
   turningPoint?: TurningPoint | null;
 };
@@ -223,4 +223,9 @@ export function turnText(v: ViewState, change: (nm: NearMiss) => string): string
   const policy =
     lvl === 1 ? t(`play.l1.rule.${tp.policy}.name`) : lvl === 2 ? t('play.turn.tax', { t: pct(Number(tp.policy)) }) : lvl === 3 ? regimeName(tp.policy as 'VOL') : lvl === 4 ? t(`levels.4.policies.${tp.policy}.name`) : t('play.turn.rules');
   return t('play.turn.policy', { change: ch, r: tp.round, policy });
+}
+
+/** V12.1 (D-251): why an unchecked claim went uncalled, when a lie nobody could check got through this episode. */
+export function uncheckedText(v: ViewState): string | null {
+  return resultOf(v).table?.unchecked ? t(v.levelIndex === 3 ? 'play.summary.uncheckedRisk' : 'play.summary.unchecked') : null;
 }

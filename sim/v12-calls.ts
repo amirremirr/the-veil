@@ -7,6 +7,9 @@
 //
 // Bot lies: every bot claim the claim log marks false, in bot-only games of each episode. A lie "gets through"
 // when nobody calls it that round. Lie success = lies that got through / lies.
+// V12.1 (D-250): lies split by whether a caller has evidence. Evidence: Episode 2 (effort against the income
+// everyone sees) and Episode 4 (training against the test meter); the 30% to 60% lie-success target applies
+// to these only. Unverifiable: Episode 1 and 5 vote promises, Episode 3 risk cards; reported, no target.
 // Bot call accuracy: bot calls on a false claim / bot calls.
 // Simulated human (--human 1, Episodes 2 to 4, where a claim is about a hidden fact): seat 1 plays every
 // decision with the timeout rule (the bots' code), except its claims: HONEST always says the truth (or stays
@@ -98,11 +101,16 @@ const meanSe = (xs: number[]) => {
 const t0 = Date.now();
 console.log(`V12 calls: ${games} games per cell; seeds ${seedBase}-*; PLAY overrides ${arg('play', '{}')}; rules ${currentRules('PLAY').rules}`);
 const all = { bot: zero(), liar: zero(), honest: zero() };
+const EVIDENCE = new Set([2, 4]);
+const allEv = { bot: zero(), liar: zero() };
+const allUn = { bot: zero(), liar: zero() };
 const byEp: Record<number, { bot: Tally; liar: Tally }> = Object.fromEntries(episodes.map((e) => [e, { bot: zero(), liar: zero() }]));
 const diffAll: number[] = [];
 for (const n of seats) {
   for (const d of diffs) {
     const cell = { bot: zero(), liar: zero(), honest: zero() };
+    const ev = { bot: zero(), liar: zero() };
+    const un = { bot: zero(), liar: zero() };
     const gap: number[] = [];
     for (const level of episodes) {
       for (let k = 0; k < games; k++) {
@@ -110,6 +118,8 @@ for (const n of seats) {
         const b = run(level, n, d, seed, null);
         tally(b, level, () => true, cell.bot);
         tally(b, level, () => true, byEp[level].bot);
+        const split = EVIDENCE.has(level) ? ev : un;
+        tally(b, level, () => true, split.bot);
         if (!withHuman || level === 1 || level === 5) continue;
         const h = run(level, n, d, seed, 'HONEST');
         const l = run(level, n, d, seed, 'LIAR');
@@ -120,6 +130,9 @@ for (const n of seats) {
         tally(h, level, (p) => p !== HUMAN_ID, byEp[level].bot);
         tally(l, level, (p) => p !== HUMAN_ID, byEp[level].bot);
         tally(l, level, (p) => p === HUMAN_ID, byEp[level].liar);
+        tally(h, level, (p) => p !== HUMAN_ID, split.bot);
+        tally(l, level, (p) => p !== HUMAN_ID, split.bot);
+        tally(l, level, (p) => p === HUMAN_ID, split.liar);
         const money = (g: GameState) => g.play!.banks[HUMAN_ID] - g.play!.episodeStart[level]![HUMAN_ID];
         gap.push(money(h) - money(l));
       }
@@ -133,6 +146,16 @@ for (const n of seats) {
       console.log(`  honest human: claims called ${rate(cell.honest.called, cell.honest.claims)}`);
       console.log(`  honest minus liar, human's episode money: ${g.m.toFixed(1)} ± ${g.se.toFixed(1)} (${g.m >= -2 * g.se ? 'honest not worse off' : 'HONEST WORSE OFF'})`);
     }
+    const pooled = zero();
+    add(pooled, ev.bot);
+    add(pooled, ev.liar);
+    const inT = (x: Tally) => (x.lies ? (x.through / x.lies >= 0.3 && x.through / x.lies <= 0.6 ? 'in 30-60%' : 'OUT of 30-60%') : 'no lies');
+    console.log(`  evidence (Ep 2, 4): bots ${rate(ev.bot.through, ev.bot.lies)} [${inT(ev.bot)}]; lying human ${rate(ev.liar.through, ev.liar.lies)} [${inT(ev.liar)}]; pooled ${rate(pooled.through, pooled.lies)} [${inT(pooled)}]`);
+    console.log(`  unverifiable (Ep 1, 3, 5), no target: bots ${rate(un.bot.through, un.bot.lies)}; lying human ${rate(un.liar.through, un.liar.lies)}`);
+    add(allEv.bot, ev.bot);
+    add(allEv.liar, ev.liar);
+    add(allUn.bot, un.bot);
+    add(allUn.liar, un.liar);
     add(all.bot, cell.bot);
     add(all.liar, cell.liar);
     add(all.honest, cell.honest);
@@ -142,4 +165,9 @@ console.log('\nBy episode (all cells):');
 for (const e of episodes) console.log(`  Episode ${e}: bots lie success ${rate(byEp[e].bot.through, byEp[e].bot.lies)}; bot claims called ${rate(byEp[e].bot.called, byEp[e].bot.claims)}; bot calls right ${rate(byEp[e].bot.right, byEp[e].bot.calls)}${byEp[e].liar.lies ? `; lying human lie success ${rate(byEp[e].liar.through, byEp[e].liar.lies)}` : ''}`);
 const g = meanSe(diffAll);
 console.log(`\nAll cells: bots lie success ${rate(all.bot.through, all.bot.lies)}; bot calls right ${rate(all.bot.right, all.bot.calls)}; lying human lie success ${rate(all.liar.through, all.liar.lies)}; honest minus liar ${g.m.toFixed(1)} ± ${g.se.toFixed(1)}`);
+const pe = zero();
+add(pe, allEv.bot);
+add(pe, allEv.liar);
+console.log(`Evidence (Ep 2, 4), all cells: bots ${rate(allEv.bot.through, allEv.bot.lies)}; lying human ${rate(allEv.liar.through, allEv.liar.lies)}; pooled ${rate(pe.through, pe.lies)}`);
+console.log(`Unverifiable (Ep 1, 3, 5), all cells, no target: bots ${rate(allUn.bot.through, allUn.bot.lies)}; lying human ${rate(allUn.liar.through, allUn.liar.lies)}`);
 console.log(`Time: ${((Date.now() - t0) / 1000).toFixed(0)}s`);

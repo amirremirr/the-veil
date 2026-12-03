@@ -3,6 +3,7 @@
 // round's ledger (G1), split where a line mixes your choice with others' (gifts, calls), so they add up to
 // the bank change shown, to the coin. Presentation only: it reads the viewer's own view.
 import type { ViewState } from '../../engine/types';
+import { FIT_MAX, FitContext } from './fit';
 import { PLAY } from '../../engine/play/params';
 import { t } from '../i18n';
 import { coins, pct } from '../labels';
@@ -10,7 +11,7 @@ import { shortName } from '../game';
 import { ledgerRows } from './logic';
 import { MoneyLedger } from './Ledger';
 import { bandOf } from '../../engine/play/ep2';
-import { useEffect, type ReactNode } from 'react';
+import { useContext, useEffect, type ReactNode } from 'react';
 import { sfxMoney } from './sound';
 import type { L1View } from './Episode1';
 import type { L2View } from './Episode2';
@@ -133,7 +134,9 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     }
     if (ch.bar) rows.push({ kind: 'choice', text: t(r.bar?.barred.includes(ch.bar) ? 'play.did.barWorked' : 'play.did.barFailed', { name: shortName(v, ch.bar) }), n: 0 });
     const lossN = take('loss');
-    rows.push({ kind: 'luck', text: t(hit ? (lossN ? 'play.did.wheelHit' : 'play.did.wheelHitCovered') : 'play.did.wheelMiss'), n: lossN });
+    // V12.1 (D-250): with cover bought, the cover row already says what the wheel did; a second line saying
+    // so again, for 0, only made the screen taller than a phone.
+    if (!(bought && !lossN)) rows.push({ kind: 'luck', text: t(hit ? (lossN ? 'play.did.wheelHit' : 'play.did.wheelHitCovered') : 'play.did.wheelMiss'), n: lossN });
     const plan = take('plan');
     if (plan) rows.push({ kind: 'others', text: t('play.did.plan'), n: plan });
     const interest = take('interest');
@@ -204,6 +207,7 @@ const sounded = new Set<string>();
  */
 export function ChoicesDid({ v, carry = false, extra }: { v: ViewState; carry?: boolean; extra?: ReactNode }) {
   const x = choiceRows(v);
+  const tight = useContext(FitContext) >= FIT_MAX;
   const total = x ? x.to - x.from : 0;
   // UI V4 (V4): one money sound per round result: a rising jingle for a gain, a "wah-wah" for a loss, longer
   // the bigger it is, and a tick for no change.
@@ -217,11 +221,11 @@ export function ChoicesDid({ v, carry = false, extra }: { v: ViewState; carry?: 
   }, [key]);
   if (!x) return null;
   return (
-    <section className={`rounded-2xl bg-card px-3 ${carry ? 'mb-2 py-1' : 'mt-2 py-2'}`} aria-labelledby="did-title" data-choices-did data-carry={carry || undefined}>
+    <section className={`rounded-2xl bg-card px-3 ${carry ? (tight ? 'mb-1 py-0.5' : 'mb-2 py-1') : 'mt-2 py-2'}`} aria-labelledby="did-title" data-choices-did data-carry={carry || undefined}>
       <h2 id="did-title" className="text-small font-bold uppercase tracking-wider text-soft">
         {t(carry ? 'play.did.lastTitle' : 'play.did.title')}
       </h2>
-      {extra}
+      {extra && <div className={tight ? 'line-clamp-1' : undefined} data-carry-note>{extra}</div>}
       <ul className="mt-1 space-y-0.5 text-small">
         {x.rows.map((r, i) => (
           <li key={i} className="flex items-start gap-2" data-did={r.kind}>

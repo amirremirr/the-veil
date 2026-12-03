@@ -151,6 +151,98 @@ Walkthroughs (`PW_EXECUTABLE=/opt/pw-browsers/chromium npm run walkthrough -- --
 - The `CALL_LIE_SHARE` values are tuned numbers, not derived ones.
 - Episode 2's E2 gate fails before and after on the `v12m` seeds at 3 seats NORMAL.
 
-Rules hash: `a32ade4d71a6d52e`
+Rules hash: `a32ade4d71a6d52e` (V12)
+
+## V12.1
+
+Owner's follow-up on the same branch. Three parts: every Play screen fits 360 x 760 on many seeds, the bot lie target is redefined to claims a caller has evidence about, and a summary line explains why unchecked promises go uncalled.
+
+**Stage result: the evidence-based bot lie target is not met.** Bot lies on checkable claims get through 62.5% to 87.8% of the time (target 30% to 60%), above the range in all 9 cells. Per the owner's instruction, v12 is pushed and V13 was not started.
+
+### Screen fit (D-250)
+
+`tests/e2e/fit-sweep.spec.ts` is now part of the e2e suite (mobile-360 project). It plays 30 seeds: `playtest-1` to `playtest-10`, `daily-2026-12-01` to `daily-2026-12-10`, `fit-a` to `fit-j`. Each seed plays three lives (2, 3 and 4 seats) and all five single episodes. Difficulty and seat count rotate with the seed, so every pair is covered; `playtest-2` plays the 4-seat NORMAL life that had a known overflow. A screen still taller than the viewport 300 ms after render fails the test. `FIT_SEEDS=n` runs the first n seeds.
+
+```
+PW_EXECUTABLE=/opt/pw-browsers/chromium PW_NO_ROOM=1 npx playwright test tests/e2e/fit-sweep.spec.ts --trace off --project=mobile-360
+```
+
+Before the fixes, 8 screens on 6 seeds were too tall:
+
+| Seed | Run | Screen | Height |
+|---|---|---|---|
+| playtest-2 | life 4 seats NORMAL | Ep4 R3 hire | 782 px |
+| playtest-5 | life 3 seats EASY | Ep3 R4 events | 764 px |
+| playtest-9 | life 4 seats HARD | Ep3 R3 claim | 779 px |
+| daily-2026-12-02 | life 3 seats NORMAL | Ep3 R2 bar vote | 762 px |
+| fit-e | life 2 seats NORMAL | Ep3 R4 claim | 773 px |
+| fit-f | life 4 seats NORMAL | Ep3 R3 bar vote | 812 px |
+
+(An earlier rotation of the same seeds also found Ep3 claim screens at 773 to 776 px at 2 seats EASY; the same fix covers them.)
+
+Fixes, layout and wording only:
+
+- With cover bought, the Episode 3 "Last round" box no longer adds "Luck: the wheel hit you, but cover paid. 0": the cover row already says what the wheel did.
+- The stage's fit steps gain a fourth step after the three character sizes: the "Last round" note above the rows keeps one line and the box's padding tightens.
+- Episode 3's bar help is shorter: "It needs over half the others' votes, and at least two." The rules panel keeps the full rule.
+
+After: 30 of 30 seeds pass (3.2 min at 4 workers).
+
+### Lie success split by evidence (D-252)
+
+Evidence claims: Episode 2 effort (against the income everyone sees) and Episode 4 training (against the test meter). Unverifiable: Episode 1 and 5 vote promises, Episode 3 risk cards; reported with no target. Nothing about callers, calls or the cost of a caught lie changed. Same commands and seeds as V12:
+
+```
+npx tsx sim/v12-calls.ts --games 200 --players 2 --seed v12
+npx tsx sim/v12-calls.ts --games 200 --players 3 --seed v12
+npx tsx sim/v12-calls.ts --games 200 --players 4 --seed v12
+```
+
+The 4-seat run was stopped by a time limit during its HARD cell; that cell was run alone with the same seeds (`--players 4 --difficulty HARD`; seeds are per cell, `v12-<episode>-<seats>-<difficulty>-<game>`), and its other numbers match the V12 table (bot lies 85.5% (n=509), honest minus liar 47.0 ± 4.3).
+
+| Seats | Difficulty | Evidence: bot lies through | Evidence: lying human | Evidence: pooled | Unverifiable: bots | Unverifiable: lying human |
+|---|---|---|---|---|---|---|
+| 2 | EASY | 87.8% ± 5.1 (n=41) | 49.1% ± 2.5 | 52.7% ± 2.4 | 100% (n=6) | 98.9% ± 0.6 |
+| 2 | NORMAL | 87.5% ± 3.5 (n=88) | 44.1% ± 2.4 | 51.6% ± 2.2 | 100% (n=10) | 94.8% ± 1.4 |
+| 2 | HARD | 66.0% ± 4.7 (n=103) | 38.9% ± 2.3 | 44.1% ± 2.1 | 93.3% ± 6.4 (n=15) | 84.9% ± 2.3 |
+| 3 | EASY | 71.4% ± 6.5 (n=49) | 43.2% ± 2.3 | 46.0% ± 2.2 | 97.4% ± 1.3 (n=151) | 97.7% ± 0.9 |
+| 3 | NORMAL | 64.6% ± 5.9 (n=65) | 36.2% ± 2.3 | 39.8% ± 2.2 | 99.0% ± 0.7 (n=196) | 83.8% ± 2.2 |
+| 3 | HARD | 71.7% ± 4.4 (n=106) | 27.8% ± 2.2 | 37.0% ± 2.1 | 92.6% ± 1.5 (n=323) | 78.9% ± 2.4 |
+| 4 | EASY | 80.9% ± 5.7 (n=47) | 44.1% ± 2.1 | 47.1% ± 2.1 | 95.4% ± 2.0 (n=109) | 96.6% ± 1.0 |
+| 4 | NORMAL | 62.5% ± 8.6 (n=32) | 31.4% ± 2.0 | 33.2% ± 2.0 | 94.3% ± 1.3 (n=300) | 78.5% ± 2.5 |
+| 4 | HARD | 75.4% ± 5.7 (n=57) | 27.2% ± 2.0 | 32.2% ± 2.0 | 86.7% ± 1.6 (n=452) | 72.3% ± 2.6 |
+
+The lying human's unverifiable lies are Episode 3 only (the scripted human makes no Episode 1 or 5 claims).
+
+Against the 30% to 60% target on evidence claims: bots 0 of 9 cells (62.5% to 87.8%; two cells, 4 seats NORMAL and 3 seats NORMAL, are within 1 SE of 60%); lying human 7 of 9 (27.2% and 27.8% at the HARD 4 and 3 seat cells are below); bots and human pooled 9 of 9 (32.2% to 52.7%). The owner named the bot lie target, so the bot figure decides: **not met**.
+
+Why: bots seldom lie on evidence claims (in Episode 2, about 2% to 3% of bot claims; in Episode 4, 2 to 59 bot lies per 1,800 games), and a bot lies only when its forecast of the call risk says the lie pays. The few lies it tells are the ones the table is least likely to call, such as an effort claim its income does not contradict. The scripted liar always overclaims, even when its income gives it away, and is caught far more (Episode 2: 10% to 35% through). Pushing bot evidence lies into range would mean changing how bots choose to lie (lying where they expect a call), which the owner's instruction did not ask for; the stop rule applies.
+
+### "Why no call" (D-251)
+
+When a lie nobody could check got through uncalled this episode (an Episode 1 or 5 vote promise, an Episode 3 risk card), the summary's More view adds one row, "Why no call": "Nobody could check that promise, so nobody called it." (Episode 3: "Nobody could check a risk card, so nobody called that lie."). The flag is computed from the claim log and the calls when the episode ends, so nothing new is shown during play. Test: `tests/engine/play-unchecked.test.ts`.
+
+### Checks (V12.1)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | pass |
+| `npm run build` | pass |
+| `npx vitest run` | 31 files, 284 tests pass (new: `play-unchecked.test.ts`, 1 test; the rules hash was regenerated) |
+| `tests/engine/golden.test.ts` | pass |
+| `tests/engine/plain-english.test.ts` | pass |
+| e2e: `PW_EXECUTABLE=/opt/pw-browsers/chromium PW_NO_ROOM=1 npx playwright test --trace off` | 48 passed, 32 skipped (30 of them the fit sweep on the desktop project, which sweeps the phone width only) |
+| e2e multiplayer and versions specs | NOT RUN: they need Amir's local room server |
+
+The rules hash changed because the episode result gains the `unchecked` flag (`src/engine/play/table.ts`, `src/engine/engine.ts`). No bank, bot decision, call or random draw changed: the V12 simulator numbers above reproduce the V12 table on the same seeds.
+
+### Needs Amir (V12.1)
+
+- The evidence-based bot lie target is not met (D-252). Choose: accept it (bots lie rarely on checkable claims and pick safe spots; pooled with a lying human it is in range), set the target on the human or pooled figure, or change how bots choose to lie.
+- The fit sweep adds about 3 minutes to the e2e suite at 4 workers.
+- The fourth fit step shortens the "Last round" note to one line on the fullest screens; the cut text is the note's tail (for example "The table voted: Keep the market.").
+- V13 was not started.
+
+Rules hash: `86e702db2c0dc4b6`
 
 Human validation: NOT DONE
