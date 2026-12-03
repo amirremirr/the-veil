@@ -16,7 +16,7 @@ function bots(level: LevelId, seed: string): GameState {
 }
 
 describe('H1 Call it', () => {
-  // Bot calls are off in play (D-194); the mechanism is tested with them on.
+  // Bot calls were off from D-194 to V11 and are on since V12 (D-247); the mechanism is tested with them on.
   const was = PLAY.CALL_BOTS;
   beforeAll(() => {
     (PLAY as { CALL_BOTS: boolean }).CALL_BOTS = true;

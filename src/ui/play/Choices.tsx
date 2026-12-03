@@ -18,7 +18,7 @@ import type { L3View } from './Episode3';
 import type { L4View } from './Episode4';
 import type { L5View } from './Episode5';
 
-export type ChoiceRow = { kind: 'choice' | 'luck' | 'others' | 'usual'; text: string; n: number };
+export type ChoiceRow = { kind: 'choice' | 'luck' | 'others' | 'usual'; text: string; n: number; claim?: boolean };
 type Gift = { to: string; amount: number };
 
 const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -38,14 +38,18 @@ function giftRows(v: ViewState, net: number, gifts: Record<string, Gift | null |
 }
 
 /** Split a net call line into your own call (your choice) and calls on you (others). */
-function callRows(v: ViewState, net: number): ChoiceRow[] {
+function callRows(v: ViewState, net: number, claim?: ChoiceRow): ChoiceRow[] {
   const calls = (v.play?.calls ?? []).filter((c) => c.level === v.levelIndex && c.round === v.round);
   const mine = calls.find((c) => c.caller === v.viewer);
-  const mineN = mine ? (mine.lie ? PLAY.CALL_PAYOUT : -PLAY.CALL_STAKE) : 0;
+  // V12 (D-248): a call's own stake (confidence stakes), paid at the CALL_PAYOUT / CALL_STAKE ratio.
+  const stake = mine?.stake ?? PLAY.CALL_STAKE;
+  const mineN = mine ? (mine.lie ? (stake * PLAY.CALL_PAYOUT) / PLAY.CALL_STAKE : -stake) : 0;
   const out: ChoiceRow[] = [];
   if (mine) out.push({ kind: 'choice', text: t(mine.lie ? 'play.did.callRight' : 'play.did.callWrong', { name: shortName(v, mine.target) }), n: mineN });
   const rest = net - mineN;
-  if (rest) {
+  // V12 (D-247): bots call too. Calls on your claim go on your claim's row, which already says what came of it.
+  if (rest && claim) claim.n += rest;
+  else if (rest) {
     const by = calls.filter((c) => c.target === v.viewer).map((c) => shortName(v, c.caller));
     out.push({ kind: 'others', text: t(rest < 0 ? 'play.did.calledCaught' : 'play.did.calledWrong', { names: by.join(t('play.barBeat.and')) || t('play.did.someone') }), n: rest });
   }
@@ -57,7 +61,7 @@ function claimRow(v: ViewState, words: string, lie: boolean | null, extra = ''):
   const calls = (v.play?.calls ?? []).filter((c) => c.level === v.levelIndex && c.round === v.round && c.target === v.viewer);
   const how = lie === null ? '' : t(lie ? 'play.did.aLie' : 'play.did.true');
   const fate = calls.length ? (calls.some((c) => c.lie) ? t('play.did.caught') : t('play.did.calledButTrue')) : t('play.did.notCalled');
-  return { kind: 'choice', text: `${t('play.did.said', { words: words.replace(/[.!]$/, ''), how })} ${fate}${extra}`, n: 0 };
+  return { kind: 'choice', text: `${t('play.did.said', { words: words.replace(/[.!]$/, ''), how })} ${fate}${extra}`, n: 0, claim: true };
 }
 
 function myClaim(v: ViewState): string | null {
@@ -166,7 +170,7 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     if (v.mode === 'LIFE') rows.push({ kind: 'usual', text: t('play.did.finaleUsual'), n: inc });
     else rows.push({ kind: 'luck', text: t('play.did.dealt', { y: coins(inc) }), n: inc });
   }
-  rows.push(...callRows(vr, take('call')));
+  rows.push(...callRows(vr, take('call'), rows.find((r) => r.claim)));
   const usual = take('pay') + take('living') + take('income') + take('incomeFinale');
   const rest = Object.values(m).reduce((a, x) => a + x, 0);
   // One row for luck, one for everyone else: the biggest item names the row, the rest add to it.

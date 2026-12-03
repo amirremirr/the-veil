@@ -227,10 +227,20 @@ test('UI V4 V1: calling is confirmed inside the bubble, and first-time hints are
       await expect(confirm.last()).toBeVisible();
       expect(await page.locator('[role="dialog"]').count()).toBe(0);
       await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 10' })).toBeVisible();
+      // V12 (D-248): confidence stakes, small and large beside the normal stake, and the open bubble still fits.
+      await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 5' })).toBeVisible();
+      await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 20' })).toBeVisible();
+      const fit = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
+      expect(fit.sh).toBeLessThanOrEqual(fit.ih);
       await page.locator('[data-call-confirm]').getByRole('button', { name: 'Cancel' }).click();
       await expect(page.locator('[data-call-confirm]')).toHaveCount(0);
       await page.locator(`[data-call-bubble="${id}"]`).click();
       await page.locator('[data-call-yes]').click();
+      await expect(page.locator(`[data-call-bubble="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+      // A large stake: the bubble stays pressed and the line says the stake.
+      await page.locator(`[data-call-bubble="${id}"]`).click();
+      await page.locator(`[data-call-bubble="${id}"]`).click();
+      await page.locator('[data-call-stake="L"]').click();
       await expect(page.locator(`[data-call-bubble="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
       called = true;
       break;

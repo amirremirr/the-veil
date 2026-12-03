@@ -12,6 +12,7 @@ import { useMotionOff } from '../components/common';
 import { myAvatar, ShapePerson, type CastKind, type Expr } from './Characters';
 import { DURATION } from './tokens';
 import { RecordLine, recordLabel } from './Table';
+import { parseCall, stakeOf } from '../../engine/play/calls';
 import { buzz, sfx } from './sound';
 
 export type StampTone = 'stamp' | 'good' | 'ink';
@@ -300,7 +301,7 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
             const text = bubbles[id];
             if (!text) return <span key={id} />;
             const callable = !!call && call.claimants.includes(id);
-            const on = call?.value === id;
+            const on = !!call?.value && parseCall(call.value).target === id;
             const inner = (
               <>
                 <span className="block text-small font-semibold leading-tight">{text}</span>
@@ -319,19 +320,24 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
                   // UI V4 (V1): the call is confirmed inside the bubble itself, never in a pop-up.
                   <div className="w-full rounded-2xl border-2 border-stamp bg-white px-1 py-1 text-center text-onspot" onClick={(e) => e.stopPropagation()} data-bubble={id} data-call-confirm>
                     <span className="sr-only">{t('play.cast.confirm', { name: shortName(v, id), n: PLAY.CALL_STAKE })}</span>
-                    <button
-                      type="button"
-                      className="min-h-[44px] w-full rounded-xl bg-action px-1 text-small font-bold leading-tight text-onaction"
-                      onClick={() => {
-                        sfx('lock');
-                        call!.onPick(id);
-                        setConfirm(null);
-                      }}
-                      data-call-yes
-                    >
-                      {t('play.cast.callItN', { n: PLAY.CALL_STAKE })}
-                    </button>
-                    <button type="button" className="mt-1 min-h-[44px] w-full rounded-xl bg-[#e9e6f2] px-1 text-small font-bold leading-tight text-onspot" onClick={() => setConfirm(null)} data-call-cancel>
+                    {/* V12 (D-248): with confidence stakes, one button per stake (small, normal, large). */}
+                    {(PLAY.CALL_STAKES_ON ? (['S', 'N', 'L'] as const) : (['N'] as const)).map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        className="mb-1 min-h-[44px] w-full rounded-xl bg-action px-1 text-small font-bold leading-tight text-onaction"
+                        onClick={() => {
+                          sfx('lock');
+                          call!.onPick(z === 'N' ? id : `${id}#${z}`);
+                          setConfirm(null);
+                        }}
+                        data-call-yes={z === 'N' ? '' : undefined}
+                        data-call-stake={z}
+                      >
+                        {t('play.cast.callItN', { n: stakeOf(z).stake })}
+                      </button>
+                    ))}
+                    <button type="button" className="min-h-[44px] w-full rounded-xl bg-[#e9e6f2] px-1 text-small font-bold leading-tight text-onspot" onClick={() => setConfirm(null)} data-call-cancel>
                       {t('play.cast.cancel')}
                     </button>
                   </div>

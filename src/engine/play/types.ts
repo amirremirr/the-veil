@@ -31,6 +31,8 @@ export interface CallRecord {
   caller: PlayerId;
   target: PlayerId;
   lie: boolean;
+  /** V12 (D-248): the stake, only when confidence stakes are on (otherwise PLAY.CALL_STAKE). */
+  stake?: number;
 }
 
 export interface BankRecord {

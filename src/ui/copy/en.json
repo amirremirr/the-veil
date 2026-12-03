@@ -2126,7 +2126,9 @@
       "caught": "{caller} called {target}. {target} was lying. +{n}.",
       "caughtYou": "You called {target}. {target} was lying. +{n}.",
       "wrong": "{caller} called {target}. {target} told the truth. -{n} to {target}.",
-      "wrongYou": "You called {target}. {target} told the truth. -{n} to {target}."
+      "wrongYou": "You called {target}. {target} told the truth. -{n} to {target}.",
+      "caughtOnYou": "{caller} called you. You were lying. -{n}.",
+      "wrongOnYou": "{caller} called you. You told the truth. +{n}."
     },
     "ledger": {
       "show": "See the money",

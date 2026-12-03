@@ -189,3 +189,15 @@ Needs Amir: (a) B and C are nearly the same at 2 and 3 seats, so the worse-off c
 | 6 "You played like..." claims and calls | DONE | D-246 |
 
 Needs Amir: (a) Episode 1's guess moved from "Which rule wins?" to "Will anyone else peek?" for fit (D-242); (b) biggest lie and near miss are now one tap deeper under "More" (D-243); (c) one Life screen (Episode 3 round 2, 3 seats, Easy) is 762 px at 360, also on v9. Report: docs/V11_REPORT.md. Human validation: NOT DONE.
+
+## V12 (branch v12 from v11 at d94a2e4)
+
+| Item | Status | Notes |
+|---|---|---|
+| 0 Why bot calls were off | DONE | D-194, D-228: callers kept calling true claims once bots stopped lying (D-247) |
+| 1 Bots call by personality | DONE | Chet by expected coins, Dot suspicious of effort and training, Marigold trusting, Ugo between (D-247) |
+| 2 Simulator targets | PARTIAL | honest never worse off; lying human 30% to 60% in some cells; bot lies 69% to 91%, target not met (D-249) |
+| 3 Confidence stakes | DONE | 5, 10 or 20 in the bubble; no target worse; on by default (D-248) |
+| 4 No human call in Episode 5 | KEPT | D-233 |
+
+Stop rule: a target is not met, so V13 was not started. Needs Amir: (a) the bot lie-success target (D-249); (b) bots call the human from Episode 3 of a life; (c) stakes on by default; (d) the tuned CALL_LIE_SHARE values; (e) Episode 2's E2 gate fails before and after on the v12m seeds. Report: docs/V12_REPORT.md. Human validation: NOT DONE.
