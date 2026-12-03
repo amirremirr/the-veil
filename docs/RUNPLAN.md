@@ -15,8 +15,8 @@ Each session: read this whole file, `docs/PROGRESS.md`, `docs/PLAY_V2_SPEC.md`, 
 
 ### A.2 Hard limits (never break)
 1. **Study mode is frozen.** `tests/engine/golden.test.ts` must pass at every commit. Never edit Study params, Study level behavior or the golden files.
-2. Work only on the `autorun` branch. Push only `autorun`. **Never** merge into or push to `main`, never push to `play-mode`, never force-push.
-3. Never deploy: no wrangler, no vercel CLI, no room-server deploy, no login commands. Never read, print or ask for credentials.
+2. Work only on the branch the prompt names (if it names none: a new branch from `origin/main`). Push only that branch. **Never** merge into or push to `main`, never force-push. (Updated Dec 2026: this replaces the old "autorun only" rule; do not log a conflict about it.)
+3. Never deploy: no `wrangler deploy`, no vercel CLI, no login commands. Never read, print or ask for credentials. Running the room server **locally** is allowed and expected, because it is a simulation, not a deploy: see G.3.
 4. Never delete outside the repo, and never delete `node_modules` (a previous run deleted it by following a symlink). If you make a temporary copy of the repo, delete only that copy by its exact path, and never follow symlinks.
 5. Every Play number in `src/engine/play/params.ts`, every Play string under `play.*`, **no em dashes** in any text, file or commit message.
 6. D-entries continue from the last number in DECISIONS.md.
@@ -46,7 +46,7 @@ Each session: read this whole file, `docs/PROGRESS.md`, `docs/PLAY_V2_SPEC.md`, 
 
 ### A.6 Spend carefully
 - Don't print whole large files or long logs into the conversation; read the parts you need.
-- Tuning sweeps: at most 6 runs of 500 games per task, then one confirming run of 2,000. If a target still misses, report it and move on.
+- Simulation sizes: Section G.2 replaces the old "6 runs of 500, then 2,000" rule.
 - Prefer finishing a smaller piece cleanly over starting a large piece you can't finish.
 
 ---
@@ -257,3 +257,34 @@ Use the simulator. For each episode, measure:
 
 ### F2. A case study draft (for professors and employers)
 - `docs/CASE_STUDY.md`, at most about 1,500 words, plain prose: the question the game asks; the economics in each episode with sources (as in README Methods); the design principles; how Episode 3 went from "clear but not fun" to the social version, with the numbers from each tuning round (D-110 to D-149); what the AI reviewers found; what is still unproven, stated plainly ("no human has played it yet"). No marketing language, no em dashes.
+
+---
+
+## G. Efficiency rules for every run (added Dec 2026; these apply to every prompt that cites Section A)
+
+The aim: the same quality of evidence in a fraction of the time. Section A still wins if anything here conflicts with it.
+
+### G.1 Before writing code
+- Read `docs/PROGRESS.md`, the last 20 entries of `DECISIONS.md` and the report the prompt names as its baseline. Read other files only as the task needs them. Do not re-read the whole repo.
+- If the prompt names a base branch, check it exists (`git ls-remote`). If it does not, stop and say so in the final message rather than picking another base.
+
+### G.2 Simulations
+- **All simulator runs set `skipCounterfactual: true`** (no near-miss or turning-point replays). Simulations never show those, and the replays multiply run time when a game has a human or scripted-human seat.
+- **Speed check first:** time 50 games at 4 seats before any sweep. If it takes more than 60 seconds, profile and fix the cause before sweeping, and report it.
+- **Tuning runs:** 3 seats, NORMAL, 200 games. At most 6 tuning runs per task.
+- **Confirming run:** once, at the end: 2, 3 and 4 seats x EASY, NORMAL, HARD, 400 games per cell, same seeds as the baseline.
+- **Baselines are cached.** Save every confirming run's raw output under `docs/sim-baselines/<rules hash>/`. A later run whose base has that rules hash reuses it as its "before" instead of re-running it. Re-run a baseline only if the cached one is missing or the simulator itself changed (say so).
+- Start long simulations in the background and do copy, UI and test work while they run. Never run the simulator and e2e at the same time (A.4).
+
+### G.3 Tests
+- While working, run only the unit tests and e2e specs for what you touched. Run the full gate (A.4) once at the end of each stage.
+- **Run the multiplayer and versions specs locally**, as part of the final gate:
+  1. In `server/`: `npm ci`, then start `npx wrangler dev --var DEV:1 --port 8788 --ip 127.0.0.1` in the background (local simulation only; no login, no deploy).
+  2. From the repo root, with `NO_PROXY=127.0.0.1,localhost` set: `npx playwright test tests/e2e/multiplayer.spec.ts tests/e2e/versions.spec.ts --workers=1 --project=desktop`.
+  3. Stop the local server afterwards.
+  If the local server cannot start in your environment, say so in the final message; do not mark the specs as passed.
+- The fit sweep (`tests/e2e/fit-sweep.spec.ts`, 30 seeds at 360 x 760) runs in the final gate whenever a Play screen changed.
+
+### G.4 Reporting
+- The final message lists, for each stage: branch, head commit, rules hash, targets met or missed, anything for Amir to decide, and **wall-clock time per phase** (reading, coding, tests, simulations). This shows where time goes, so the next run can be planned better.
+- Keep reports short: tables of numbers with SE, one paragraph per decision, exact commands in an appendix.
