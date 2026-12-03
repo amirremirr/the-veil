@@ -176,3 +176,16 @@ Needs Amir: (a) the vote target cannot be met with payoff-true bots at 2 and 4 s
 | 4 Task 1 targets, final bots | DONE | gap 41 to 65 coins everywhere; C not highest beyond noise; E4a, E4b pass |
 
 Needs Amir: (a) B and C are nearly the same at 2 and 3 seats, so the worse-off check fails there (D-241); (b) the C description was reworded to fit 15 words. Report: docs/V9_REPORT.md, section V9.1. Human validation: NOT DONE.
+
+## V11 (branch v11 from origin/v9 at f0f0d5e)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Claim records under avatars | DONE | icon line, hidden at fit level 3 (D-246) |
+| 2 One free guess per episode | DONE | five guesses, stored, shown in summary and playtest codes (D-242) |
+| 3 Summary: knew, said, did, happened | DONE | grid plus "More" panel; 50-word limit kept (D-243) |
+| 4 Hidden reason | DONE | checked findings only (D-244) |
+| 5 Turning point | DONE | from the near-miss replay (D-245) |
+| 6 "You played like..." claims and calls | DONE | D-246 |
+
+Needs Amir: (a) Episode 1's guess moved from "Which rule wins?" to "Will anyone else peek?" for fit (D-242); (b) biggest lie and near miss are now one tap deeper under "More" (D-243); (c) one Life screen (Episode 3 round 2, 3 seats, Easy) is 762 px at 360, also on v9. Report: docs/V11_REPORT.md. Human validation: NOT DONE.

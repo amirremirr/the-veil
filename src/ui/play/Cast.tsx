@@ -11,6 +11,7 @@ import { shortName } from '../game';
 import { useMotionOff } from '../components/common';
 import { myAvatar, ShapePerson, type CastKind, type Expr } from './Characters';
 import { DURATION } from './tokens';
+import { RecordLine, recordLabel } from './Table';
 import { buzz, sfx } from './sound';
 
 export type StampTone = 'stamp' | 'good' | 'ink';
@@ -376,7 +377,7 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
             <li
               key={p.id}
               className="relative flex flex-col items-center"
-              aria-label={t(debt ? 'play.cast.podiumDebtA11y' : 'play.cast.podiumA11y', { name: shortName(v, p.id), bank: coins(bank) })}
+              aria-label={`${t(debt ? 'play.cast.podiumDebtA11y' : 'play.cast.podiumA11y', { name: shortName(v, p.id), bank: coins(bank) })}. ${recordLabel(v, p.id)}`}
               data-podium={p.id}
               data-expr={expr}
             >
@@ -413,6 +414,8 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
                   </span>
                 )}
                 {debt && !cue.noBanks && fit < 3 && <span className="relative block text-small font-bold leading-tight text-stamp">{t('play.cast.inDebt')}</span>}
+                {/* V11 (D-246): claims kept and calls right, once there is one. On a full screen (one-line podiums) the podium's label still reads it. */}
+                {fit < 3 && <RecordLine v={v} id={p.id} />}
               </div>
             </li>
           );

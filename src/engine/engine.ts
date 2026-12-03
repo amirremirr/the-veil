@@ -22,6 +22,8 @@ import { PLAY } from './play/params';
 import { playView } from './play/view';
 import { drawHonesty } from './play/claims';
 import { nearMisses } from './play/nearMiss';
+import { resolvePredictions, tableFacts, takeGuess } from './play/table';
+import type { TurningPoint } from './play/types';
 import type {
   Action,
   GameState,
@@ -215,11 +217,24 @@ function enterPhase(s: GameState): void {
       if (s.cf) break;
       const result = d.debrief(s) as Record<string, unknown>;
       if (s.levelIndex === 4 && !s.play && !s.cf && !s.config.skipCounterfactual) result.counterfactual = level4Counterfactual(s);
+      // V11 (D-242 to D-245): predictions are marked, and the summary's facts are read from the finished episode.
+      if (s.play) {
+        resolvePredictions(s);
+        const tf = tableFacts(s);
+        if (tf) {
+          result.table = { rows: tf.rows, happened: tf.happened };
+          const byHuman = (result.byHuman ?? {}) as Record<PlayerId, Record<string, unknown>>;
+          for (const h of humanIds(s)) byHuman[h] = { ...(byHuman[h] ?? {}), hidden: tf.hidden[h] ?? null };
+          result.byHuman = byHuman;
+        }
+      }
       // Play v2 Section 6.1: each human's near miss, by replaying the episode with one decision changed.
+      // V11 (D-245): the same replays give the turning point.
       if (s.play && !s.config.skipCounterfactual) {
-        const nm = nearMisses(s);
+        const tp: Record<PlayerId, TurningPoint | null> = {};
+        const nm = nearMisses(s, tp);
         const byHuman = (result.byHuman ?? {}) as Record<PlayerId, Record<string, unknown>>;
-        for (const [h, x] of Object.entries(nm)) byHuman[h] = { ...(byHuman[h] ?? {}), nearMiss: x };
+        for (const [h, x] of Object.entries(nm)) byHuman[h] = { ...(byHuman[h] ?? {}), nearMiss: x, turningPoint: tp[h] ?? null };
         result.byHuman = byHuman;
       }
       s.levelResults[s.levelIndex] = result;
@@ -345,8 +360,11 @@ export function step(s: GameState, action: Action): boolean {
       const stepId = s.phase.step!;
       if (!d.deciders(s, stepId).includes(action.from)) return false;
       if (action.from in s.pending) return false;
-      const v = d.validate(s, stepId, action.from, action.decision);
+      // V11 (D-242): a Play human's optional prediction rides on the decision; it never reaches the episode's rules.
+      const guess = s.play && playerOf(s, action.from)?.isHuman ? takeGuess(s, action.from, action.decision) : { d: action.decision, record: () => undefined };
+      const v = d.validate(s, stepId, action.from, guess.d);
       if (v === null) return false;
+      guess.record();
       s.pending[action.from] = v;
       // V5 N1: a Play human's choices, in order, for the end-of-life "You played like..." (their own only).
       if (s.play && playerOf(s, action.from).isHuman) ((s.play.trail ??= {})[action.from] ??= []).push({ level: s.levelIndex, round: s.round, step: stepId, d: structuredClone(v) });

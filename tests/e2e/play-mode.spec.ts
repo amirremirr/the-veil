@@ -135,8 +135,14 @@ test('plays Episode 3 from the title to the episode summary', async ({ page }) =
   expect(seen.cards).toBe(1);
   expect(seen.mycards).toBe(1);
   expect(seen.gifts).toBeGreaterThanOrEqual(1);
+  // V11 (D-243): the summary leads with the grid (knew, said, did), what happened and the hidden reason; the
+  // biggest lie and the near miss are one tap away under "More".
+  await expect(page.locator('[data-table]')).toBeVisible();
+  await expect(page.locator('[data-summary]')).toContainText('Hidden:');
+  await page.locator('[data-more] > summary').click();
   await expect(page.getByText('Biggest lie')).toBeVisible();
   await expect(page.getByText('Near miss')).toBeVisible();
+  await page.locator('[data-more] > summary').click();
   // V5 N3: the summary is at most 50 words; "What was really going on?" is in the menu.
   const words = await page.locator('[data-content]').evaluate((el) => (el as HTMLElement).innerText.trim().split(/\s+/).length);
   expect(words).toBeLessThanOrEqual(50);

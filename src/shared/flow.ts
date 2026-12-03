@@ -5,6 +5,7 @@
 // D-37 (screens) and D-64 (several humans at one table). No DOM code: the server imports this.
 import { humanIds, reduce, waitingOn } from '../engine/engine';
 import { autoDecision } from '../engine/auto';
+import { plainDecision } from '../engine/play/table';
 import { LEVELS } from '../engine/levels';
 import type { Action, GameState, Phase, PlayerId, StructuredMessage, ValuesCard } from '../engine/types';
 
@@ -230,7 +231,7 @@ export function tableStep(t: Table, a: TableAction, connected: readonly PlayerId
       if (k === 'predecision') {
         if (!preDeciders(g).includes(a.from) || a.from in t.held) return null;
         const next = nextPhase(g)!;
-        if (LEVELS[g.levelIndex].validate(g, next.step!, a.from, a.decision) === null) return null;
+        if (LEVELS[g.levelIndex].validate(g, next.step!, a.from, plainDecision(a.decision)) === null) return null;
         return resolvePre({ ...t, held: { ...t.held, [a.from]: { decision: a.decision } } });
       }
       if (k === 'decision') {

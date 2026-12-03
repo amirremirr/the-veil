@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Message, ViewState } from '../../engine/types';
 import { t } from '../i18n';
-import { compact, currentLog, decodeResults, encodeResults, setActs, setSurvey, type Survey } from '../playtest';
+import { compact, currentLog, decodeResults, encodeResults, setActs, setPreds, setSurvey, type Survey } from '../playtest';
 
 /** This player's own choices in the episode or life (never anyone else's private cards). */
 function actsOf(v: ViewState): { lied: number; barred: number; gave: number; peeked: number } {
@@ -41,6 +41,13 @@ export function PlaytestPanel({ v }: { v: ViewState }) {
   const [copied, setCopied] = useState(false);
   const send = async () => {
     setActs(actsOf(v));
+    // V11 (D-242): the player's own guesses (their own picks only; other players' cards are never in it).
+    // A player pick is stored as its seat ("s2"), not a name.
+    const seat = (x: string) => {
+      const i = v.players.findIndex((p) => p.id === x);
+      return i >= 0 ? `s${i}` : x;
+    };
+    setPreds((v.play?.predictions ?? []).map((x) => [x.level, x.q, seat(x.pick), x.right === undefined ? null : x.right ? 1 : 0]));
     setSurvey(s);
     const l = currentLog();
     if (!l) return;

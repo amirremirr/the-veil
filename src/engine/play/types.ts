@@ -1,4 +1,5 @@
 import type { LevelId, PlayerId } from '../types';
+import type { PredictionRecord } from './table';
 
 /** An event card for one round (Play spec Section 6), or a quiet week. */
 export interface PlayEvent {
@@ -75,6 +76,8 @@ export interface PlayState {
   comeback?: { pid: PlayerId };
   /** H1 (D-194): every call so far (public). */
   calls?: CallRecord[];
+  /** V11 (D-242): every human's prediction, one per episode (private to its maker until the summary; pays nothing). */
+  predictions?: PredictionRecord[];
   /** G1: the current round's money lines, set by the episode just before the round finishes. */
   pendingLedger?: Record<PlayerId, LedgerLine[]>;
   /** G1: bank changes made between rounds (the Second Chance), carried into the next round's ledger. */
@@ -124,6 +127,23 @@ export interface ClaimRecord {
   lieGain: number | null;
 }
 
+/**
+ * V11 (D-245): the turning point. A single change to your own decisions (the same alternatives as the near miss)
+ * that changes who finished first or the policy that won. `first` and `policy` are the replay's results.
+ */
+export interface TurningPoint {
+  kind: NearMiss['kind'];
+  round: number;
+  from: unknown;
+  to: unknown;
+  gain: number;
+  first: PlayerId[];
+  firstBefore: PlayerId[];
+  /** The policy key the replay ended with, when it differs (see nearMiss.policyKey). */
+  policy: string | null;
+  policyBefore: string;
+}
+
 /** v2 Section 6.1: the one change to your own decisions that would have left you richest. */
 export interface NearMiss {
   kind: 'CLAIM' | 'CHOICE' | 'BAR' | 'REGIME' | 'TRAIN' | 'HIRE' | 'POLICY' | 'VOTE' | 'PEEK' | 'EFFORT' | 'TAX' | 'PRIZE' | 'AMEND' | 'DONATE';
@@ -140,6 +160,8 @@ export interface PlayView {
   comeback?: { pid: PlayerId } | null;
   /** H1 (D-194): every call so far, public (it is TV). */
   calls?: CallRecord[];
+  /** V11 (D-242): the viewer's own predictions. */
+  predictions?: PredictionRecord[];
   /** Public (it is TV): every bank, debt stress, the bank history and every event. */
   banks: Record<PlayerId, number>;
   debtStress: Record<PlayerId, number>;

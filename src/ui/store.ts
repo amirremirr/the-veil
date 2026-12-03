@@ -4,6 +4,7 @@ import { reduce, HUMAN_ID } from '../engine/engine';
 import { canResume } from '../engine/version';
 import type { Action, Difficulty, GameState, LevelId, Ruleset, SetupConfig, ValuesCard } from '../engine/types';
 import { act as flowAct, settle } from '../shared/flow';
+import { withGuess } from './play/Table';
 import { leaveRoom, roomAct, sendRoomMessage } from './room';
 import { clearPick } from './play/challenges';
 
@@ -233,9 +234,11 @@ export const useStore = create<Store>((set, get) => {
       commit(g, settle(next));
     },
     act(decision, guesses) {
-      if (get().online) return roomAct(decision, guesses);
+      // V11 (D-242): the free guess picked on this screen rides on its decision.
+      if (get().online) return roomAct(withGuess(null, decision), guesses);
       const g = get().game;
       if (!g) return;
+      decision = withGuess(g, decision);
       if (decision !== undefined || guesses) onDecision();
       commit(g, flowAct(g, HUMAN_ID, decision, guesses));
     },

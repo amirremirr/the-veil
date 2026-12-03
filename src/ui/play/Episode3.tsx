@@ -1,6 +1,7 @@
 // Episode 3, "Bad Luck Season", rebuilt as The Pool (PLAY_V2_SPEC.md Section 4): claim, then the move
 // (the Bar and cover), then the wheel and the price board; the risk cards flip at the end. One beat per
 // screen (D-108). Same premium formula as Study; every screen only shows outcomes the engine decided.
+import { GuessRow } from './Table';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { barNeeds, type Choice, type Gift, type L3Round, type Regime, type RiskType } from '../../engine/levels/level3';
@@ -119,6 +120,7 @@ export function ClaimScreen({ v }: { v: ViewState }) {
       <Coach id="claim" />
       <p className="mt-1 text-body font-semibold">{t(`play.claim.you.${lv.myType}`, { p: pct(myOdds(v, false)), worry: t(`play.myCards.worry.${lv.myWorry ?? 'CALM'}`) })}</p>
       <p className="text-small">{t(v.players.length === 2 ? 'play.claim.whyTwo' : 'play.claim.why')}</p>
+      <GuessRow v={v} />
       <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.claim.title')}>
         {opts.map((o) => (
           <button key={o} type="button" aria-pressed={x === o} onClick={() => setX(o)} className={`block min-h-[48px] w-full rounded-2xl px-3 py-2 text-start ${x === o ? 'bg-spot text-onspot' : 'bg-card'}`}>

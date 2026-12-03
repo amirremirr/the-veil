@@ -64,6 +64,7 @@ export function playView(s: GameState, viewer: PlayerId, revealAll: boolean): Pl
     poll: audiencePoll(s),
     comeback: pl.comeback ?? null,
     calls: (pl.calls ?? []).map((c) => ({ ...c })),
+    predictions: (pl.predictions ?? []).filter((x) => x.pid === viewer).map((x) => ({ ...x })),
     pollMode: PLAY.DIFFICULTY[s.difficulty].poll,
     record: structuredClone(s.reliability),
     finalScores: revealAll ? Object.fromEntries(s.players.map((p) => [p.id, playScore(s, p.id)])) : null,

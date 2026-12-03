@@ -18,6 +18,7 @@ import { DURATION, revealPick } from './tokens';
 import { callLine } from './Call';
 import { PlaytestPanel } from './Playtest';
 import { onTap, playtestOn } from '../playtest';
+import { timesWord } from './logic';
 import { earned, isDaily, rivalLine, saveAchievements, shareText, type Achievement } from './retention';
 
 export interface Receipt {
@@ -398,6 +399,23 @@ function fairLine(v: ViewState): string | null {
   return t(Math.abs(voted - first) < 0.051 ? 'play.played.fairSame' : 'play.played.fair', { x: pct(first), y: pct(voted) });
 }
 
+/** V11 (D-246): "You made 4 claims and 3 were true." Description only, no judgement. */
+export function claimsLine(v: ViewState): string {
+  const mine = (v.messages as Message[]).filter((m) => m.from === v.viewer && m.msg.type === 'CLAIM' && m.resolved && m.kept !== undefined);
+  if (!mine.length) return t('play.played.claimsNone');
+  const k = mine.filter((m) => m.kept).length;
+  if (mine.length === 1) return t('play.played.claimsOne', { res: t(k ? 'play.played.true' : 'play.played.false') });
+  return t('play.played.claims', { m: mine.length, k });
+}
+
+/** V11 (D-246): "You called 3 times and were right twice." */
+export function callsLine(v: ViewState): string {
+  const mine = (v.play?.calls ?? []).filter((c) => c.caller === v.viewer);
+  if (!mine.length) return t('play.played.callsNone');
+  const r = mine.filter((c) => c.lie).length;
+  return r ? t('play.played.calls', { c: timesWord(mine.length), r: timesWord(r) }) : t('play.played.callsZero', { c: timesWord(mine.length) });
+}
+
 export function PlayedLike({ v, next }: { v: ViewState; next: () => void }) {
   const p = playedLike(v);
   const me = v.players.find((x) => x.id === v.viewer)!;
@@ -425,8 +443,12 @@ export function PlayedLike({ v, next }: { v: ViewState; next: () => void }) {
             </li>
           ))}
         </ul>
+        {/* V11 (D-246): your claims and calls over the life, as a description. */}
+        <p className="mt-3 text-small font-semibold" data-played-claims>
+          {claimsLine(v)} {callsLine(v)}
+        </p>
         {fair && (
-          <p className="mt-3 text-body font-semibold" data-fair-line>
+          <p className="mt-2 text-body font-semibold" data-fair-line>
             {fair}
           </p>
         )}
