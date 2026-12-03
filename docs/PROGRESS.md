@@ -154,3 +154,14 @@ Report: docs/V8_REPORT.md. Human validation: NOT DONE.
 | 6 Fit 360 x 760 | DONE | every Play screen fits in a whole life; decision screens at most 45 words |
 
 Needs Amir: (a) origin/v9 was missing, v10 is built on v8; (b) the human makes no vote claims and no call in the finale (D-233); (c) the new names (Fixed Share, Hard Work Prize, First Job, minimum everyone gets); (d) archives.json is still above B1. Report: docs/V10_REPORT.md. Human validation: NOT DONE.
+
+## V9 (branch v9 from origin/main at 5c9b385)
+
+| Task | Status | Notes |
+|---|---|---|
+| 1 A bad hire costs something | DONE | option (ii), MISTAKE_COST 140 (D-235) |
+| 2 Bots see each policy's payoffs | PARTIAL | model done, training responds; vote target met in 1 of 9 cells (D-236) |
+| 3 Episode 3 F-f per contestant | DONE | target 5% to 15%, measured 6.9% to 10.1% (D-237) |
+| Copy | DONE | "A Job for Each Group"; policy screen at its 30-word limit (D-238) |
+
+Needs Amir: (a) the vote target cannot be met with payoff-true bots at 2 and 4 seats (D-236); (b) the Study label was renamed too (D-238); (c) MISTAKE_COST 140 and the 5% to 15% F-f range. Report: docs/V9_REPORT.md. Human validation: NOT DONE.

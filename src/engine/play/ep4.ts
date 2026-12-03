@@ -45,6 +45,8 @@ export interface P4Round {
   levy?: number;
   /** D-225: each worker's childcare subsidy this round (extra complex pay under D over the old rule). */
   subsidy?: Record<PlayerId, number>;
+  /** V9 (D-235): each player's equal share of this round's mistake cost (untrained complex hires). */
+  mistake?: number;
   good: PlayerId[];
   bad: PlayerId[];
   gifts: Record<PlayerId, Gift4>;
@@ -93,6 +95,8 @@ export function p4Params(s: GameState, withEvent = true) {
     wageSimple: L4.WAGE_SIMPLE,
     costCut: e.COST_CUT ?? 0,
     updateWeight: e.UPDATE_WEIGHT ?? L4.UPDATE_WEIGHT,
+    untrainedShare: PLAY.L4.UNTRAINED_SHARE,
+    mistakeCost: PLAY.L4.MISTAKE_COST,
   };
 }
 export type P4Params = ReturnType<typeof p4Params>;
@@ -105,10 +109,14 @@ export function posterior4(pi: number, pass: boolean): number {
 
 const chaosOf = (policy: Policy) => (policy === 'D' ? L4.CHAOS_COST_SUBSIDIZED : L4.CHAOS_COST);
 
-/** A worker's pay for a job: the complex job on the better schedule for them (picked for them, D-151). */
-export function pay4(job: Job, care: boolean, policy: Policy, P: P4Params): number {
+/**
+ * A worker's pay for a job: the complex job on the better schedule for them (picked for them, D-151). V9 (D-235):
+ * an untrained worker in a complex job earns the simple wage plus UNTRAINED_SHARE of the extra pay.
+ */
+export function pay4(job: Job, care: boolean, policy: Policy, P: P4Params, trained = true): number {
   if (job === 'SIMPLE') return P.wageSimple;
-  return Math.max(P.wageFlex, P.wageGreedy - (care ? chaosOf(policy) : 0));
+  const full = Math.max(P.wageFlex, P.wageGreedy - (care ? chaosOf(policy) : 0));
+  return trained ? full : P.wageSimple + P.untrainedShare * (full - P.wageSimple);
 }
 
 /**
@@ -116,9 +124,9 @@ export function pay4(job: Job, care: boolean, policy: Policy, P: P4Params): numb
  * pay over the old rule is the subsidy; every contestant pays an equal share of the round's total (the levy),
  * so the policy moves money between players instead of adding it from outside the game.
  */
-export function careSubsidy(job: Job, care: boolean, policy: Policy, P: P4Params): number {
+export function careSubsidy(job: Job, care: boolean, policy: Policy, P: P4Params, trained = true): number {
   if (!PLAY.L4.CARE_LEVY || policy !== 'D' || job !== 'COMPLEX' || !care) return 0;
-  return pay4('COMPLEX', true, 'D', P) - pay4('COMPLEX', true, 'A', P);
+  return pay4('COMPLEX', true, 'D', P, trained) - pay4('COMPLEX', true, 'A', P, trained);
 }
 
 const priorOf = (l: P4State, id: PlayerId) => (l.policy === 'B' && l.priors.POOL !== null ? l.priors.POOL : l.priors[l.groups[id]]);
@@ -215,52 +223,125 @@ function pooled(l: P4State): number {
 // ---------------------------------------------------------------------------------------------------------
 // Bots' expectations (B.2: every rule comes from the payoffs).
 
-/** Chance a worker with prior `pi` is hired complex by the threshold rule, if trained or not (claims aside). */
-function hireChance(pi: number, trained: boolean, thr: number): number {
-  const qp = posterior4(pi, true) >= thr - EPS ? 1 : 0;
-  const qf = posterior4(pi, false) >= thr - EPS ? 1 : 0;
-  const pp = trained ? L4.PASS_IF_SKILLED : L4.PASS_IF_UNSKILLED;
-  return pp * qp + (1 - pp) * qf;
-}
+/**
+ * V9 (D-236): the bots' model of one round, from the game's payoffs. Each worker trains with chance q[w] and then
+ * passes or fails the test; the judge hires by the hiring line on the test meter (claims aside); under policy C the
+ * quota step then hires each group's top-meter worker if the group has no complex hire (a tie splits evenly). Every
+ * combination of training and test results is enumerated (at most 3 workers, 64 cases). Returns each player's
+ * expected money before training costs and gifts: job pay (an untrained complex hire's pay included), the judge's
+ * pay with its real gains and losses, minus the childcare share and the mistake share.
+ */
+interface Model4 { policy: Policy; judge: PlayerId; prior: (id: PlayerId) => number }
 
-/** Money a worker expects this round if they train or not, by the threshold rule (Study's investGain in coins). */
-function workerMoney(s: GameState, id: PlayerId, trained: boolean, P: P4Params): number {
+function model4(s: GameState, m: Model4, P: P4Params, q: Record<PlayerId, number>): Record<PlayerId, number> {
   const l = st(s);
-  const h = hireChance(priorOf(l, id), trained, P.threshold);
-  return h * pay4('COMPLEX', l.care[id], l.policy, P) + (1 - h) * P.wageSimple - (trained ? costOf(s, id, P) : 0);
-}
-
-/** Chance another worker trains, as bots model them: the share of costs at which training pays in coins. */
-function trainChance(s: GameState, id: PlayerId, P: P4Params): number {
-  const l = st(s);
-  const pi = priorOf(l, id);
-  const gain = (c: number) => {
-    const h1 = hireChance(pi, true, P.threshold);
-    const h0 = hireChance(pi, false, P.threshold);
-    return (h1 - h0) * (pay4('COMPLEX', l.care[id], l.policy, P) - P.wageSimple) - Math.max(0, c - P.costCut);
+  const all = ids(s);
+  const ws = all.filter((id) => id !== m.judge);
+  const n = all.length;
+  const out: Record<PlayerId, number> = Object.fromEntries(all.map((id) => [id, 0]));
+  const meter = Object.fromEntries(ws.map((w) => [w, [posterior4(m.prior(w), false), posterior4(m.prior(w), true)]]));
+  const states = ws.map((w) => {
+    const list: Array<{ t: boolean; pass: boolean; p: number }> = [];
+    for (const t of [true, false]) {
+      const pt = t ? q[w] : 1 - q[w];
+      if (pt <= 0) continue;
+      const pp = t ? L4.PASS_IF_SKILLED : L4.PASS_IF_UNSKILLED;
+      list.push({ t, pass: true, p: pt * pp }, { t, pass: false, p: pt * (1 - pp) });
+    }
+    return list;
+  });
+  const settle = (t: Record<PlayerId, boolean>, job: Record<PlayerId, Job>, p: number) => {
+    let good = 0;
+    let bad = 0;
+    let sub = 0;
+    for (const w of ws) {
+      if (job[w] === 'COMPLEX') t[w] ? good++ : bad++;
+      sub += careSubsidy(job[w], l.care[w], m.policy, P, t[w]);
+    }
+    const share = sub / n + (bad * P.mistakeCost) / n;
+    for (const id of all) {
+      const own = id === m.judge ? P.judgeBase + P.judgeGain * good - P.judgeLoss * bad : pay4(job[id], l.care[id], m.policy, P, t[id]);
+      out[id] += p * (own - share);
+    }
   };
-  return L4.COST_OPTIONS.filter((c) => gain(c) > 0).length / L4.COST_OPTIONS.length;
+  const walk = (k: number, p: number, t: Record<PlayerId, boolean>, mt: Record<PlayerId, number>) => {
+    if (k < ws.length) {
+      for (const x of states[k]) walk(k + 1, p * x.p, { ...t, [ws[k]]: x.t }, { ...mt, [ws[k]]: meter[ws[k]][x.pass ? 1 : 0] });
+      return;
+    }
+    const job: Record<PlayerId, Job> = Object.fromEntries(ws.map((w) => [w, mt[w] >= P.threshold - EPS ? 'COMPLEX' : 'SIMPLE']));
+    if (m.policy !== 'C') return settle(t, job, p);
+    // The quota step: every combination of tie picks, each with its share of the chance.
+    let cases: Array<{ job: Record<PlayerId, Job>; p: number }> = [{ job, p }];
+    for (const g of ['CIRCLE', 'SQUARE'] as Group[]) {
+      const members = ws.filter((w) => l.groups[w] === g);
+      if (!members.length || members.some((w) => job[w] === 'COMPLEX')) continue;
+      const top = Math.max(...members.map((w) => mt[w]));
+      const best = members.filter((w) => Math.abs(mt[w] - top) < 1e-12);
+      cases = cases.flatMap((c) => best.map((w) => ({ job: { ...c.job, [w]: 'COMPLEX' as Job }, p: c.p / best.length })));
+    }
+    for (const c of cases) settle(t, c.job, c.p);
+  };
+  walk(0, 1, {}, {});
+  return out;
 }
+
+/**
+ * Chance each worker trains, as bots model them (D-236): the share of training costs at which training pays in
+ * coins under this policy, given how the others train. Two passes from an even chance, so the quota step and the
+ * mistake share feed back into everyone's choice. Also returns each worker's expected training cost.
+ */
+function trainModel(s: GameState, m: Model4, P: P4Params, fixed: Record<PlayerId, boolean> = {}): { q: Record<PlayerId, number>; cost: Record<PlayerId, number> } {
+  const ws = ids(s).filter((id) => id !== m.judge);
+  let q: Record<PlayerId, number> = Object.fromEntries(ws.map((w) => [w, w in fixed ? (fixed[w] ? 1 : 0) : 0.5]));
+  const cost: Record<PlayerId, number> = {};
+  for (let pass = 0; pass < 2; pass++) {
+    const next = { ...q };
+    for (const w of ws) {
+      if (w in fixed) continue;
+      const gain = model4(s, m, P, { ...q, [w]: 1 })[w] - model4(s, m, P, { ...q, [w]: 0 })[w];
+      const pays = L4.COST_OPTIONS.map((c) => Math.max(0, c - P.costCut)).filter((c) => gain - c > 0);
+      next[w] = pays.length / L4.COST_OPTIONS.length;
+      cost[w] = pays.reduce((a, c) => a + c, 0) / L4.COST_OPTIONS.length;
+    }
+    q = next;
+  }
+  return { q, cost };
+}
+
+const roundModel = (s: GameState): Model4 => ({ policy: st(s).policy, judge: st(s).judge, prior: (id) => priorOf(st(s), id) });
 
 /** Everyone's expected money this round from bot `i`'s point of view, with `i`'s own choice fixed. */
 function expectedW(s: GameState, i: number, mine: { trained?: boolean; job?: Record<PlayerId, Job> }, P: P4Params): number[] {
   const l = st(s);
   const me = s.players[i].id;
-  return s.players.map((p) => {
-    if (p.id === l.judge) {
-      if (p.id === me && mine.job) {
-        // The judge's expected pay from its hires, by its read of each worker.
-        const c = l.current!;
-        let pay = P.judgeBase;
-        for (const w of Object.keys(mine.job)) if (mine.job[w] === 'COMPLEX') pay += P.judgeGain * c.reads![w] - P.judgeLoss * (1 - c.reads![w]);
-        return pay;
+  if (mine.job) {
+    // The judge's choice is made: workers' pay by the judge's read of each one, the judge's real gains and losses.
+    const c = l.current!;
+    const n = s.players.length;
+    let judge = P.judgeBase;
+    let share = 0;
+    const pay: Record<PlayerId, number> = {};
+    for (const w of Object.keys(mine.job)) {
+      const r = c.reads![w];
+      const jb = mine.job[w];
+      pay[w] = r * pay4(jb, l.care[w], l.policy, P, true) + (1 - r) * pay4(jb, l.care[w], l.policy, P, false);
+      share += (r * careSubsidy(jb, l.care[w], l.policy, P, true) + (1 - r) * careSubsidy(jb, l.care[w], l.policy, P, false)) / n;
+      if (jb === 'COMPLEX') {
+        judge += P.judgeGain * r - P.judgeLoss * (1 - r);
+        share += ((1 - r) * P.mistakeCost) / n;
       }
-      return P.judgeBase;
     }
-    if (p.id === me && mine.trained !== undefined) return workerMoney(s, p.id, mine.trained, P);
-    if (mine.job) return pay4(mine.job[p.id] ?? 'SIMPLE', l.care[p.id], l.policy, P);
-    const q = trainChance(s, p.id, P);
-    return q * workerMoney(s, p.id, true, P) + (1 - q) * workerMoney(s, p.id, false, P);
+    return s.players.map((p) => (p.id === l.judge ? judge : pay[p.id] ?? P.wageSimple) - share);
+  }
+  const m = roundModel(s);
+  const fixed = mine.trained !== undefined ? { [me]: mine.trained } : {};
+  const { q, cost } = trainModel(s, m, P, fixed);
+  const gross = model4(s, m, P, q);
+  return s.players.map((p) => {
+    if (p.id === l.judge) return gross[p.id];
+    if (p.id === me && mine.trained !== undefined) return gross[p.id] - (mine.trained ? costOf(s, p.id, P) : 0);
+    return gross[p.id] - (cost[p.id] ?? 0);
   });
 }
 
@@ -329,7 +410,7 @@ function claimGain(s: GameState, pid: PlayerId, value: string): number {
   let out = 0;
   for (const pass of [true, false]) {
     const read = judgeRead(posterior4(priorOf(l, pid), pass), value === 'TRAINED', k);
-    const w = read >= P.threshold - EPS ? pay4('COMPLEX', l.care[pid], l.policy, P) : P.wageSimple;
+    const w = read >= P.threshold - EPS ? pay4('COMPLEX', l.care[pid], l.policy, P, trained) : P.wageSimple;
     out += (pass ? pp : 1 - pp) * w;
   }
   if (value !== 'TRAINED' || trained || !callsOn(s)) return out;
@@ -350,34 +431,28 @@ function botHire(s: GameState, pid: PlayerId): { hires: Record<PlayerId, Job>; g
   return { hires, gift: bestGift(s, i, expectedW(s, i, { job: hires }, P)), call };
 }
 
-/** A bot's policy vote: its expected Play value over the two policy rounds, everyone by the threshold rule. */
+/**
+ * A bot's policy vote: its expected Play value over the policy rounds. V9 (D-236): each round is valued by the
+ * bots' round model (model4), so the judge seat carries its real expected gains and losses, policy C applies its
+ * quota step, untrained complex hires charge the mistake cost, and how many train depends on the policy. Training
+ * costs for future rounds are not known yet, so every worker's is the expected cost over the cost options.
+ */
 function botPolicy(s: GameState, pid: PlayerId): Policy {
   const l = st(s);
   const i = idx(s, pid);
-  const saved = { policy: l.policy, priors: { ...l.priors }, judge: l.judge };
+  const pool = pooled(l);
   const u = POLICIES.map((pol) => {
-    l.policy = pol;
-    if (pol === 'B') l.priors.POOL = pooled(l);
+    const prior = (id: PlayerId) => (pol === 'B' ? pool : l.priors[l.groups[id]]);
     let total = 0;
     for (let r = baseline4(s) + 1; r <= rounds4(s); r++) {
-      l.judge = judgeOf(s, r);
+      const m: Model4 = { policy: pol, judge: judgeOf(s, r), prior };
       const P = p4Params(s, false);
-      let levy = 0;
-      const W = s.players.map((p) => {
-        if (p.id === l.judge) return P.judgeBase;
-        const q = trainChance(s, p.id, P);
-        const pi = priorOf(l, p.id);
-        levy += (q * hireChance(pi, true, P.threshold) + (1 - q) * hireChance(pi, false, P.threshold)) * careSubsidy('COMPLEX', l.care[p.id], pol, P);
-        return q * workerMoney(s, p.id, true, P) + (1 - q) * workerMoney(s, p.id, false, P);
-      });
-      // D-225: everyone pays an equal share of the expected childcare subsidy.
-      total += valueOf(s, i, W.map((w) => w - levy / s.players.length));
+      const { q, cost } = trainModel(s, m, P);
+      const gross = model4(s, m, P, q);
+      total += valueOf(s, i, s.players.map((p) => gross[p.id] - (cost[p.id] ?? 0)));
     }
-    l.policy = saved.policy;
-    l.priors = { ...saved.priors };
     return total / (rounds4(s) - baseline4(s));
   });
-  l.judge = saved.judge;
   return POLICIES[logitChoice(u, botParams(s, pid).lambda, botRng(s))];
 }
 
@@ -567,12 +642,15 @@ export const playLevel4: LevelDefinition = {
       s.reliability[m.from].made++;
       if (m.kept) s.reliability[m.from].kept++;
     }
-    c.jobPay = Object.fromEntries(c.workers!.map((w) => [w, pay4(job[w], l.care[w], l.policy, P)]));
+    c.jobPay = Object.fromEntries(c.workers!.map((w) => [w, pay4(job[w], l.care[w], l.policy, P, c.train![w])]));
     // D-225: the childcare levy, an equal share of this round's subsidy, from every contestant.
-    c.subsidy = Object.fromEntries(c.workers!.map((w) => [w, careSubsidy(job[w], l.care[w], l.policy, P)]));
+    c.subsidy = Object.fromEntries(c.workers!.map((w) => [w, careSubsidy(job[w], l.care[w], l.policy, P, c.train![w])]));
     const levy = Object.values(c.subsidy).reduce((a, x) => a + x, 0) / s.players.length;
     c.levy = levy;
-    let W = s.players.map((p) => (p.id === l.judge ? jp.pay : pay4(job[p.id], l.care[p.id], l.policy, P) - (c.train![p.id] ? costOf(s, p.id, P) : 0)) + callNet[p.id] - levy);
+    // V9 (D-235): each untrained complex hire costs the table MISTAKE_COST, in equal shares.
+    const mistake = (jp.bad.length * P.mistakeCost) / s.players.length;
+    c.mistake = mistake;
+    let W = s.players.map((p) => (p.id === l.judge ? jp.pay : c.jobPay![p.id] - (c.train![p.id] ? costOf(s, p.id, P) : 0)) + callNet[p.id] - levy - mistake);
     for (const [from, gf] of Object.entries(c.gifts!)) W = withGift(W, idx(s, from), gf, s);
     c.W = Object.fromEntries(s.players.map((p, i) => [p.id, W[i]]));
     const pl = s.play!;
@@ -583,13 +661,14 @@ export const playLevel4: LevelDefinition = {
     l.rounds.push(c as P4Round);
     const gn = giftNet(s.players.map((p) => p.id), c.gifts!);
     setRoundLedger(s, Object.fromEntries(s.players.map((p) => [p.id, p.id === l.judge
-      ? [{ k: 'judge' as const, n: jp.pay }, { k: 'gift' as const, n: gn[p.id] }, { k: 'call' as const, n: callNet[p.id] }, { k: 'levy' as const, n: -levy }]
+      ? [{ k: 'judge' as const, n: jp.pay }, { k: 'gift' as const, n: gn[p.id] }, { k: 'call' as const, n: callNet[p.id] }, { k: 'levy' as const, n: -levy }, { k: 'mistake' as const, n: -mistake }]
       : [
-          { k: 'pay' as const, n: pay4(job[p.id], l.care[p.id], l.policy, P) },
+          { k: 'pay' as const, n: c.jobPay![p.id] },
           { k: 'training' as const, n: c.train![p.id] ? -costOf(s, p.id, P) : 0 },
           { k: 'gift' as const, n: gn[p.id] },
           { k: 'call' as const, n: callNet[p.id] },
           { k: 'levy' as const, n: -levy },
+          { k: 'mistake' as const, n: -mistake },
         ]])));
     finishRound(s, W, playEffortShares(s), headline(s, 'l4.play', {}));
   },

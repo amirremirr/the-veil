@@ -169,7 +169,15 @@ export const PLAY = {
     /** V6 (D-221): rounds before the policy vote, by seat count, so the chosen rule runs 2 rounds at every table. */
     BASELINE_BY_SEATS: { 2: 2, 3: 1, 4: 2 } as Record<number, number>,
     /** Gameplay audit (D-225): under Cheaper Childcare (D) every contestant pays an equal share of the subsidy. */
-    CARE_LEVY: true, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean> },
+    CARE_LEVY: true, JUDGE_BASE: 40, JUDGE_GAIN: 20, JUDGE_LOSS: 30, METER: { EASY: true, NORMAL: true, HARD: false } as Record<string, boolean>,
+    /**
+     * V9 (D-235): a bad hire costs something. UNTRAINED_SHARE: the share of the complex job's extra pay (over the
+     * simple wage) that an untrained worker in a complex job earns (1 = full pay, as before V9). MISTAKE_COST: coins
+     * per untrained complex hire, charged to the table in equal shares (0 = off).
+     */
+    UNTRAINED_SHARE: 1,
+    MISTAKE_COST: 140,
+  },
   /** R2 (D-159): how far a judge trusts "I trained": k = this x the worker's chance of being honest (0 = meter only). */
   CLAIM_WEIGHT_EP4: 0.25,
   /** D-151: Meritocrat effort for one round of training (Episode 2 effort is in hours, 0 to 10). */

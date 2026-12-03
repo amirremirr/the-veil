@@ -1,0 +1,35 @@
+## Episode 4, 4 seats, HARD: 400 seeds x 4 forced policies; rules ad93af408e7348f2; seed v8e4; overrides {}
+
+| Row | A | B | C | D |
+|---|---|---|---|---|
+| Circle | 177.9 ± 2.7 | 175.6 ± 2.8 | 183.9 ± 2.2 | 184.2 ± 2.6 |
+| Square | 96.7 ± 0.9 | 156.5 ± 2.3 | 172.4 ± 1.4 | 92.2 ± 1.1 |
+| childcare duty | 104.6 ± 1.2 | 140.3 ± 1.9 | 148.6 ± 1.5 | 109.6 ± 1.5 |
+| no childcare duty | 171.0 ± 3.0 | 190.8 ± 3.1 | 205.8 ± 2.8 | 167.2 ± 3.0 |
+| worker-round coins, trained | 104.2 ± 1.8 | 99.1 ± 1.3 | 116.8 ± 1.4 | 103.7 ± 1.7 |
+| worker-round coins, untrained | 47.5 ± 0.7 | 59.9 ± 1.3 | 100.9 ± 1.4 | 44.6 ± 0.8 |
+| gap, trained minus untrained (coins) | 56.7 ± 1.9 | 39.2 ± 1.8 | 15.8 ± 2.0 | 59.1 ± 1.9 |
+| job pay, trained | 138.0 ± 1.8 | 131.5 ± 1.3 | 150.4 ± 1.4 | 143.5 ± 1.6 |
+| job pay, untrained | 46.6 ± 0.7 | 59.2 ± 1.3 | 99.5 ± 1.4 | 46.7 ± 0.8 |
+| judge-round | 57.9 ± 0.7 | 69.2 ± 1.0 | 32.3 ± 0.9 | 57.5 ± 0.7 |
+| training share of worker-rounds (%) | 43.5 ± 1.0 | 70.8 ± 0.9 | 44.6 ± 1.0 | 48.0 ± 1.0 |
+| untrained complex hires per game | 0.2 ± 0.0 | 0.4 ± 0.0 | 2.2 ± 0.0 | 0.2 ± 0.0 |
+| table total per game | 549.1 ± 6.2 | 664.2 ± 8.4 | 712.6 ± 5.5 | 552.8 ± 6.1 |
+
+Each policy against the others, paired on seeds: the group and other policy where this policy is most clearly worse (most negative difference in SE units).
+
+| Policy | Worst group | Against | Difference | Worse off by more than 2 SE? |
+|---|---|---|---|---|
+| A | Square | C | -75.8 ± 1.5 | yes |
+| B | Square | C | -15.9 ± 2.0 | yes |
+| C | Circle | D | -0.3 ± 1.9 | NO |
+| D | Square | C | -80.2 ± 1.6 | yes |
+
+Highest table total: C
+Vote won (share of games, ± SE): A 4.3% ± 1.0, B 84.3% ± 1.8, C 4.8% ± 1.1, D 6.8% ± 1.3
+Bot votes (share of all votes): A 8.0%, B 67.4%, C 9.3%, D 15.3% (n=1600)
+- Circle, childcare duty: A 3%, B 20%, C 3%, D 75% (n=209)
+- Circle, no childcare duty: A 14%, B 57%, C 17%, D 11% (n=591)
+- Square, childcare duty: A 5%, B 86%, C 6%, D 3% (n=569)
+- Square, no childcare duty: A 5%, B 90%, C 3%, D 2% (n=231)
+- 3.0 s

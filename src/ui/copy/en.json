@@ -325,7 +325,7 @@
           "desc": "HireBot cannot see shapes. It treats everyone the same."
         },
         "C": {
-          "name": "Fixed Share",
+          "name": "A Job for Each Group",
           "desc": "If nobody in a group gets a good job, that group's best person gets one."
         },
         "D": {
@@ -342,7 +342,7 @@
         "pass": "Passed",
         "fail": "Failed",
         "confidence": "HireBot is {q}% sure (needs 60%)",
-        "quota": "Fixed share hire",
+        "quota": "Hired by A Job for Each Group",
         "payTitle": "Pay and training results",
         "skilled": "Trained",
         "unskilled": "Not trained",
@@ -1196,7 +1196,7 @@
         "Squares started with a lower belief. So a Square who passed still did not get the good job. Training paid them less, so fewer trained.",
         "That kept the belief low. Nobody was prejudiced: the numbers fed themselves. That's statistical discrimination.",
         "Everyone says they trained. Talk is cheap, so the old belief about your group still decides.",
-        "The new rules change three things. Blind hiring changes what the meter sees. A fixed share changes who is hired. Childcare help changes what long hours cost.",
+        "The new rules change three things. Blind hiring changes what the meter sees. A Job for Each Group changes who is hired. Childcare help changes what long hours cost.",
         "The judge seat is a real hiring manager. They are paid for good hires and blamed for bad ones. They hear talk that costs nothing.",
         "Calling a training claim is like checking a reference. It costs something, so a boss checks only doubtful claims. A caught bluff loses the job."
       ],
@@ -1574,17 +1574,19 @@
       "meter": "Meter {p}",
       "complex": "Complex",
       "simple": "Simple",
-      "quota": "Fixed share hire",
+      "quota": "Hired by A Job for Each Group",
       "policy": {
-        "title": "Which rule for HireBot?",
+        "title": "HireBot's new rule?",
         "how": "Rounds {a} and {b} use the rule with the most votes.",
         "howOne": "Round {a} uses the rule with the most votes.",
+        "struggles": "Untrained hires struggle in the job.",
+        "mistakeCost": "Each such hire costs the table {n} coins, split equally.",
         "submit": "Cast my vote",
         "short": {
           "A": "Judge by group.",
           "B": "Groups hidden.",
-          "C": "One complex job per group.",
-          "D": "Long hours cost 20. Everyone chips in."
+          "C": "",
+          "D": "Long hours cost 20."
         },
         "long": {
           "A": "HireBot keeps judging by group, as now.",
@@ -2153,6 +2155,7 @@
         "living": "Living costs",
         "interest": "Worrier interest",
         "levy": "Childcare cost",
+        "mistake": "Bad hire cost",
         "other": "Other"
       },
       "rounded": "Shown in whole coins, rounded so the lines add up. The game keeps the exact amounts."
@@ -2340,6 +2343,7 @@
       "wheelMiss": "the wheel missed you.",
       "plan": "the cover plan the table voted for.",
       "judged": "Your hires as HireBot: {g} good, {b} bad.",
+      "mistake": "Bad hires: everyone pays an equal share of the cost.",
       "trained": "You trained and {r}.",
       "noTrain": "You didn't train and {r}.",
       "passed": "passed",

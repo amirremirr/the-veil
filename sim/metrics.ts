@@ -65,7 +65,7 @@ function ep4(): EpisodeMetrics {
       { key: 'trainC', label: 'Training rate, Circles', pct: true },
       { key: 'trainS', label: 'Training rate, Squares', pct: true },
       { key: 'polB', label: 'Policy B (blind) won the vote', pct: true },
-      { key: 'polC', label: 'Policy C (quota) won the vote', pct: true },
+      { key: 'polC', label: 'Policy C (A Job for Each Group) won the vote', pct: true },
       { key: 'polD', label: 'Policy D (childcare) won the vote', pct: true },
       ...COMMON,
     ],

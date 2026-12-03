@@ -125,6 +125,8 @@ interface Rec {
   r2Open: boolean;
   collapsed: boolean;
   anyDebt: boolean;
+  /** V9 (D-237): the share of this table's contestants who end at least one round in debt. */
+  debtShare: number;
   leadChanges: number;
   close: boolean;
   bigMoment: boolean;
@@ -238,6 +240,7 @@ function record(s: GameState, watch: Watch): Rec {
     r2Open: open(r2),
     collapsed: r2.premium === null || Object.values(r2.choices).every((c) => !c.buy),
     anyDebt: pl.bankHistory.some((h) => Object.values(h.banks).some((b) => b < 0)),
+    debtShare: s.players.filter((p) => pl.bankHistory.some((h) => (h.banks[p.id] ?? 0) < 0)).length / s.players.length,
     leadChanges: changes,
     close: sorted.length > 1 && best - sorted[1] <= 0.15 * Math.abs(best),
     bigMoment: anyEvent || maxSwing >= 80 || bars.length > 0 || liarIn,
@@ -329,7 +332,9 @@ const targets: Target[] = [
   { name: 'Bar recall: high-risk applicants barred (rounds with a bar vote)', stat: (rs) => sum(rs.map((r) => r.highBarred)) / sum(rs.map((r) => r.highApplicants)), lo: 0.35, hi: 0.6, gate: false, note: `${sum(recs.map((r) => r.highApplicants))} high-risk applicants` },
   { name: 'S-a bots lie where lying would pay', stat: lieShare, lo: 0.15, hi: 0.5, gate: false, note: `${sum(recs.map((r) => r.lieChances))} bot claim decisions where the lie gains coins` },
   { name: 'S-b a reader using the audience belief judges a claim TRUE or LIE correctly', stat: readAcc, lo: 0.55, hi: 0.8, gate: false, note: `${sum(recs.map((r) => r.watch.reads.length))} claims, judged right after their round's results` },
-  { name: 'F-f some contestant goes into debt', stat: avg((r) => (r.anyDebt ? 1 : 0)), lo: 0.3, hi: 0.7, gate: true, note: 'per episode (per life from P3)' },
+  // V9 (D-237): F-f is per contestant, so it means the same at 2, 3 and 4 seats (V8: about 9% at every table size).
+  { name: 'F-f a contestant goes into debt (per contestant)', stat: avg((r) => r.debtShare), lo: 0.05, hi: 0.15, gate: true, note: 'share of contestants who end at least one round in debt' },
+  { name: 'Old F-f, per table: some contestant goes into debt', stat: avg((r) => (r.anyDebt ? 1 : 0)), gate: false, note: 'reported only since V9; grows with the number of seats' },
   { name: 'F-a lead changes', stat: avg((r) => r.leadChanges), lo: 2, gate: false, note: 'per episode, not per life (4 rounds allow at most 3)' },
   { name: 'F-c close finish, top two within 15%', stat: avg((r) => (r.close ? 1 : 0)), lo: 0.4, gate: false, note: 'per episode' },
   { name: 'F-d big moment (an event, an 80+ swing, a bar, or a liar who got in)', stat: avg((r) => (r.bigMoment ? 1 : 0)), lo: 0.9, gate: false },
@@ -439,7 +444,7 @@ for (const id of [...new Set(recs.flatMap((r) => r.watch.cards.map((c) => c.id))
   const none = cs.filter((c) => !c.changed).length / cs.length;
   lines.push(`  ${id.padEnd(13)} ${String(cs.length).padStart(5)} draws, no change in ${(none * 100).toFixed(1)}%${none > 0.9 ? '  CUT' : ''}`);
 }
-lines.push(failures ? `${failures} gating target(s) FAILED.` : 'All gating targets pass (E3a to E3d, F-f).');
+lines.push(failures ? `${failures} gating target(s) FAILED.` : 'All gating targets pass (E3a to E3d, F-f per contestant).');
 lines.push(`Time: ${((Date.now() - t0) / 1000).toFixed(1)}s.`);
 const summary = lines.join('\n');
 mkdirSync(outDir, { recursive: true });
