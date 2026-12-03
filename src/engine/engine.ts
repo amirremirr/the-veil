@@ -96,7 +96,11 @@ export function createInitialState(config: SetupConfig): GameState {
   if (humans.some((h) => (BOT_ORDER as string[]).includes(h.id))) throw new Error('human seat id clashes with a bot');
   const nBots = n - humans.length;
   // Same draws as solo play: one bot shuffle, one deck shuffle; humans take the first cards in seat order.
-  const botKeys = g.shuffle(BOT_ORDER).slice(0, nBots);
+  const drawn = g.shuffle(BOT_ORDER).slice(0, nBots);
+  // V13 (D-253): "Same table again" seats the same bots; the shuffle above is still drawn.
+  const want = config.botKeys;
+  const botKeys =
+    want && want.length === nBots && new Set(want).size === nBots && want.every((k) => (BOT_ORDER as string[]).includes(k)) ? ([...want] as typeof drawn) : drawn;
   const cards = g.shuffle(VALUES_DECK);
   const players: Player[] = [];
   for (const h of humans) {

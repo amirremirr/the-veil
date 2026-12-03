@@ -208,7 +208,7 @@ function drawCard(title: string, lines: string[]): HTMLCanvasElement {
 }
 
 export function ResultCard({ v }: { v: ViewState }) {
-  const { go, replay } = useStore();
+  const { go, replay, sameTable } = useStore();
   const me = v.players.find((p) => p.id === v.viewer)!;
   const sc = v.play!.finalScores ?? {};
   const rank = 1 + v.players.filter((p) => (sc[p.id] ?? 0) > (sc[v.viewer] ?? 0) + 1e-9).length;
@@ -274,11 +274,14 @@ export function ResultCard({ v }: { v: ViewState }) {
       bar={false}
       footer={
         <div className="flex gap-2">
-          <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card font-bold" onClick={() => { onTap('again'); replay(false); }}>
+          <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold" onClick={() => { onTap('again'); replay(false); }}>
             {t('play.summary.again')}
           </button>
+          <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold leading-tight" onClick={() => { onTap('again'); sameTable(); }} data-same-table>
+            {t('play.summary.sameTable')}
+          </button>
           <div className="flex-1">
-            <BigButton onClick={() => go('title')}>{t('play.summary.menu')}</BigButton>
+            <BigButton onClick={() => go('title')} small>{t('play.summary.menu')}</BigButton>
           </div>
         </div>
       }

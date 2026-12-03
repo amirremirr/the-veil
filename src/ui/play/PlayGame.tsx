@@ -447,7 +447,7 @@ function summaryLines(v: ViewState, fixedWords: number, withGrid = true): { show
 
 /** v2 Section 6.3: one screen, no tables. Biggest lie, biggest wrong read, your score, near miss. */
 function EpisodeSummary({ v }: { v: ViewState }) {
-  const { go, replay, online, leaveOnline, act } = useStore();
+  const { go, replay, sameTable, online, leaveOnline, act } = useStore();
   const pl = v.play!;
   const lv = v.levelView as L3View;
   const types = lv.types ?? {};
@@ -501,12 +501,17 @@ function EpisodeSummary({ v }: { v: ViewState }) {
         ) : (
           <div className="flex gap-2">
             {!online && (
-              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card font-bold" onClick={() => { onTap('again'); replay(false); }}>
+              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold" onClick={() => { onTap('again'); replay(false); }}>
                 {t('play.summary.again')}
               </button>
             )}
+            {!online && (
+              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold leading-tight" onClick={() => { onTap('again'); sameTable(); }} data-same-table>
+                {t('play.summary.sameTable')}
+              </button>
+            )}
             <div className="flex-1">
-              <BigButton onClick={menu}>{t('play.summary.menu')}</BigButton>
+              <BigButton onClick={menu} small={!online}>{t('play.summary.menu')}</BigButton>
             </div>
           </div>
         );

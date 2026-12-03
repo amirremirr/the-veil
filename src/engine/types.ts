@@ -71,6 +71,16 @@ export interface SetupConfig {
   botSamples?: number;
   /** Simulation only: skip the Level 4 counterfactual replays. */
   skipCounterfactual?: boolean;
+  /**
+   * V13 (D-253): "Same table again". The bots to seat, in seat order; the usual shuffle is still drawn (so the
+   * random stream is unchanged) and then replaced. Ignored unless it names exactly the right number of distinct bots.
+   */
+  botKeys?: string[];
+  /**
+   * V13 (D-254): solo Play only. A human seat's claim record from the previous game on this device (claims checked,
+   * claims true). Bots weigh it at PLAY.MEMORY_WEIGHT when they judge that seat's claims. Rooms never set it.
+   */
+  remembered?: Record<PlayerId, { made: number; kept: number }>;
 }
 
 export interface HumanSeat {

@@ -163,13 +163,29 @@ export function callChance(s: GameState, pid: PlayerId, pFalseBy: (obs: PlayerId
  * claimed value whatever is true, so the claim multiplies the odds of "true" by 1 / (1 - h). The speaker's
  * honesty h is its own personality's honesty prior updated by its public record (as HireBot reads claims, D-159).
  */
+/**
+ * V13 (D-254): a human seat's record from the previous game on this device, when the game was set up with one
+ * (solo Play only), cleaned: whole non-negative counts, at most 100 claims, kept no more than made.
+ */
+export function rememberedOf(s: GameState, pid: PlayerId): { made: number; kept: number } | null {
+  if (!isPlay(s)) return null;
+  const r = s.config.remembered?.[pid];
+  if (!r || !s.players.find((p) => p.id === pid)?.isHuman) return null;
+  const made = Math.min(100, Math.max(0, Math.floor(Number(r.made) || 0)));
+  const kept = Math.min(made, Math.max(0, Math.floor(Number(r.kept) || 0)));
+  return made ? { made, kept } : null;
+}
+
 export function lieBelief(s: GameState, target: PlayerId, pTrue: number): number {
   // The speaker's personality is public (v2 3.5: Chet lies often, Marigold almost never), so the prior is the
   // midpoint of its own honesty range (a human's is the AUTO range), updated by its public record.
   const tp = s.players.find((p) => p.id === target);
   const [lo, hi] = honestyRange(s, !tp || tp.isHuman || !tp.botProfile ? 'AUTO' : tp.botProfile.key);
   const h0 = (lo + hi) / 2;
-  const r = s.reliability[target] ?? { made: 0, kept: 0 };
+  const r0 = s.reliability[target] ?? { made: 0, kept: 0 };
+  // V13 (D-254): the previous game's record on this device counts half as much as this game's.
+  const rm = rememberedOf(s, target);
+  const r = rm ? { made: r0.made + PLAY.MEMORY_WEIGHT * rm.made, kept: r0.kept + PLAY.MEMORY_WEIGHT * rm.kept } : r0;
   const hr = Math.min(0.99, (r.kept + 2 * h0) / (r.made + 2));
   // V12 (D-247): with bots calling, a less-than-honest speaker mostly tells the truth anyway.
   const h = botsCallNow(s) ? 1 - (1 - hr) * (PLAY.CALL_LIE_SHARE[s.levelIndex] ?? 1) : hr;

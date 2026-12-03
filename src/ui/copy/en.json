@@ -1153,6 +1153,7 @@
       "colBank": "Bank",
       "colScore": "Score",
       "again": "Play again",
+      "sameTable": "Same table again",
       "menu": "Main menu",
       "seed": "Challenge code: {seed}",
       "lieLabel": "Biggest lie",
@@ -2634,7 +2635,9 @@
       "a11yNoCalls": "{name}: kept {k} of {m} claims. No calls.",
       "claims": "{k}/{m}",
       "calls": "{r}/{c}",
-      "legend": "Under each player: claims kept, then calls right."
+      "legend": "Under each player: claims kept, then calls right.",
+      "prevA11y": "Last game on this device: kept {k} of {m} claims. The bots remember it.",
+      "prev": "last {k}/{m}"
     }
   }
 }

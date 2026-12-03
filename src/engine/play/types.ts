@@ -194,6 +194,8 @@ export interface PlayView {
   pollMode: 'ALWAYS' | 'NORMAL' | 'NEVER';
   /** v2 Section 3.4: every contestant's public honesty record (claims checked so far, how many were true). */
   record: Record<PlayerId, { made: number; kept: number }>;
+  /** V13 (D-254): solo play: the human's record from the previous game on this device, when bots remember it. */
+  remembered?: Record<PlayerId, { made: number; kept: number }>;
   /** Final scores of everyone, once every card is public. */
   finalScores: Record<PlayerId, number> | null;
   startingBank: number;

@@ -211,3 +211,15 @@ Stop rule: a target is not met, so V13 was not started. Needs Amir: (a) the bot 
 | 3 "Why no call" line under More | DONE | shown only when an unchecked lie got through uncalled (D-251) |
 
 Stop rule: the evidence-based bot target is not met, so V13 was not started. Needs Amir: (a) accept the bot figure, move the target to the human or pooled figure, or change how bots choose to lie (D-252); (b) the fit sweep adds about 3 minutes to e2e; (c) the one-line "Last round" note on the fullest screens. Report: docs/V12_REPORT.md (V12.1). Rules hash 86e702db2c0dc4b6. Human validation: NOT DONE.
+
+## V13 (branch v13 from v12 at edf7217)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Same table again | DONE | episode and life end screens; same bots, new seed (D-253) |
+| 2 Solo bots remember your record | DONE | half weight, your own record only, "last k/m" on your podium; not in the Daily Life (D-254) |
+| 3 Rooms store nothing across sessions | DONE | by construction; rooms play Study rules today (D-255) |
+| 4 Simulator | DONE | liar remembered: calls on an honest player 2.1% to 3.9%, on a repeat liar 21.1% to 23.4% (D-256) |
+| 5 Full gate | PARTIAL | unit, build, e2e with fit sweep, walkthroughs pass; multiplayer and versions specs NOT RUN (local room server start denied) |
+
+Needs Amir: (a) run the multiplayer and versions specs locally; (b) the Daily Life ignores the remembered record (D-254); (c) rooms play Study rules, so Play records are not in rooms yet (D-255); (d) three buttons on the end screens. Report: docs/V13_REPORT.md. Rules hash 204feb8addcf0579. Human validation: NOT DONE.

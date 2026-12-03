@@ -133,4 +133,6 @@ test('three players: create, join by code, one round, a timeout, a dropped conne
   await expect(ana.locator('[data-debrief-actions]')).toBeVisible();
   await ana.getByRole('button', { name: 'Show details' }).click();
   await expect(ana.getByText(`Game code: room-${code}-`, { exact: false })).toBeVisible();
+  // V13 (D-255): a room stores nothing about anyone across sessions: no player's device keeps a claim record.
+  for (const p of [ana, ben, cai]) expect(await p.evaluate(() => localStorage.getItem('veil.play.lastRecord.v1'))).toBeNull();
 });

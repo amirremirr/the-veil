@@ -148,6 +148,11 @@ export const PLAY = {
   CALL_STAKES_ON: true,
   CALL_STAKES: { S: 5, N: 10, L: 20 } as Record<'S' | 'N' | 'L', number>,
   CALL_SIZE_AT: { NORMAL: 0.6, LARGE: 0.8 },
+  /**
+   * V13 (D-254): solo play. The human's claim record from the previous game on this device counts this much
+   * (claims checked and claims true) when bots judge that player's claims; this game's record counts 1.
+   */
+  MEMORY_WEIGHT: 0.5,
   /** Gameplay audit (D-227): humans may give. Off: a human's score is their bank, so a gift can only lower it. */
   HUMAN_GIVE: false,
   /** G3 (D-189): an Episode 3 bot gives only when its best gift raises its own expected Play score. */

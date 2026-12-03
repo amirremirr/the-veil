@@ -37,21 +37,40 @@ const Target = () => (
 /** The record in words, for screen readers (the podium's own label carries it). */
 export function recordLabel(v: ViewState, id: string): string {
   const x = recordOf(v, id);
-  return t(x.c ? 'play.rec.a11y' : 'play.rec.a11yNoCalls', { name: shortName(v, id), k: x.k, m: x.m, r: x.r, c: x.c });
+  const prev = v.play?.remembered?.[id];
+  const now = t(x.c ? 'play.rec.a11y' : 'play.rec.a11yNoCalls', { name: shortName(v, id), k: x.k, m: x.m, r: x.r, c: x.c });
+  return prev ? `${now} ${t('play.rec.prevA11y', { k: prev.kept, m: prev.made })}` : now;
 }
+
+/** V13 (D-254): a looping arrow for the record bots remember from your previous game on this device. */
+const Again = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden className="inline-block align-[-1px]" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+    <path d="M20 12a8 8 0 1 1-3-6.2" />
+    <path d="M18 2v5h-5" />
+  </svg>
+);
 
 /** One short line under a podium: a speech bubble with claims kept, a target with calls right (only once there is one). */
 export function RecordLine({ v, id }: { v: ViewState; id: string }) {
   const x = recordOf(v, id);
-  if (!x.m && !x.c) return null;
+  const prev = v.play?.remembered?.[id];
+  if (!x.m && !x.c && !prev) return null;
   const label = recordLabel(v, id);
   return (
     <span className="relative block whitespace-nowrap text-[13px] font-semibold leading-tight text-soft" title={label} data-record={id} data-record-k={x.k} data-record-m={x.m} data-record-r={x.r} data-record-c={x.c}>
       <span aria-hidden>
-        <Bubble /> {t('play.rec.claims', { k: x.k, m: x.m })}
+        {(x.m > 0 || !prev) && (
+          <>
+            <Bubble /> {t('play.rec.claims', { k: x.k, m: x.m })}{' '}
+          </>
+        )}
+        {prev && (
+          <span data-record-prev={`${prev.kept}/${prev.made}`}>
+            <Again /> {t('play.rec.prev', { k: prev.kept, m: prev.made })}{' '}
+          </span>
+        )}
         {x.c > 0 && (
           <>
-            {' '}
             <Target /> {t('play.rec.calls', { r: x.r, c: x.c })}
           </>
         )}
