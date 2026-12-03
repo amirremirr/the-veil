@@ -1,0 +1,63 @@
+  200/2000 episodes (12.3s)
+  400/2000 episodes (23.1s)
+  600/2000 episodes (34.7s)
+  800/2000 episodes (45.2s)
+  1000/2000 episodes (61.4s)
+  1200/2000 episodes (71.8s)
+  1400/2000 episodes (83.3s)
+  1600/2000 episodes (93.3s)
+  1800/2000 episodes (104.0s)
+  2000/2000 episodes (113.6s)
+THE VEIL: LIVE simulation: 2000 Episode 3 games (EPISODE mode), 3 bots, NORMAL. Rules ad93af408e7348f2, Play params a02e123500ccc39e.
+Seeds v9e3-0 to v9e3-1999. Code 5c9b3857aa2f.
+BOT-ONLY TABLES: these numbers describe the bots, not people. Targets are design targets, not findings (D-76).
+Each value is mean ± bootstrap SE over games (400 resamples).
+
+Round-2 applicants per game: High 1.270, Low 0.277
+Mean list price: round 2 35.60, round 3 (open) 49.99; market closed by round 3 in 65.5%
+Events: at least one card in 82.3% of episodes; largest single-round bank swing 71.1 on average
+Mean final bank 176.0; mean final score 176.0
+Mission value / mean bank (MISSION_SCALE calibration, D-96): EGOIST 1.000 ± 0.000 (scale 1.000), RAWLSIAN 0.688 ± 0.006 (scale 1.453), UTILITARIAN 1.000 ± 0.000 (scale 1.000), MERITOCRAT 0.885 ± 0.002 (scale 1.130)
+
+Targets (bot-only; "at the bound" = within 2 SE):
+  PASS                                   E3a round-2 High-risk / Low-risk applicants (first voluntary round): 4.5949 ± 0.2177 (target >= 2)
+  PASS                                   E3b mean round-3 price over round 2, open markets: 0.4075 ± 0.0092 (target >= 0.15); 1784 of 2000 games open; insurer's price before any Price War discount
+  PASS                                   E3c share of bars that hit a high-risk contestant: 0.9949 ± 0.0048 (target >= 0.6); 195 bars in 2000 games; the bar screens somewhat
+  PASS                                   E3d price set by round 3's pool over round 2, markets open in round 3: 0.5279 ± 0.0193 (target >= 0); 689 of 2000 games; screening does not fully fix it
+  FAIL (3.1 SE) [reported]               S-e low-risk share of round-2 applicants: 0.1787 ± 0.0069 (target >= 0.2 and <= 0.4); applying is ambiguous (D-128)
+  FAIL (2.4 SE) [reported]               Lie success: liar covered in the first round a bar vote can act on the lie: 0.7951 ± 0.0191 (target >= 0.5 and <= 0.75); 493 lies judged, 0 with no bar vote after them (not counted)
+  FAIL (89.2 SE) [reported]              Bar recall: high-risk applicants barred (rounds with a bar vote): 0.0482 ± 0.0034 (target >= 0.35 and <= 0.6); 3505 high-risk applicants
+  PASS [reported]                        S-a bots lie where lying would pay: 0.3208 ± 0.0117 (target >= 0.15 and <= 0.5); 1537 bot claim decisions where the lie gains coins
+  FAIL (35.1 SE) [reported]              S-b a reader using the audience belief judges a claim TRUE or LIE correctly: 0.9014 ± 0.0029 (target >= 0.55 and <= 0.8); 13880 claims, judged right after their round's results
+  FAIL (7.9 SE)                          F-f some contestant goes into debt: 0.2285 ± 0.0090 (target >= 0.3 and <= 0.7); per episode (per life from P3)
+  FAIL (74.3 SE) [reported]              F-a lead changes: 0.8315 ± 0.0157 (target >= 2); per episode, not per life (4 rounds allow at most 3)
+  PASS [reported]                        F-c close finish, top two within 15%: 0.5470 ± 0.0111 (target >= 0.4); per episode
+  FAIL (5.6 SE) [reported]               F-d big moment (an event, an 80+ swing, a bar, or a liar who got in): 0.8550 ± 0.0080 (target >= 0.9)
+  FAIL (4.7 SE) [reported]               F-e mission win share, EGOIST: 0.4053 ± 0.0118 (target >= 0.15 and <= 0.35); per seat, per episode
+  PASS [reported]                        F-e mission win share, RAWLSIAN: 0.1896 ± 0.0095 (target >= 0.15 and <= 0.35); per seat, per episode
+  FAIL (3.0 SE) [reported]               F-e mission win share, UTILITARIAN: 0.3878 ± 0.0125 (target >= 0.15 and <= 0.35); per seat, per episode
+  FAIL (0.2 SE) [reported]               F-e mission win share, MERITOCRAT: 0.3523 ± 0.0119 (target >= 0.15 and <= 0.35); per seat, per episode
+  N/A [reported]                         F-b comeback from last after Episode 2: needs Episode 2 (P2)
+
+Bar recall (high-risk applicants barred, rounds with a bar vote): 4.8% ± 0.3 of 3505
+Contested bar decisions (member's belief about an applicant between 0.35 and 0.65): 36.9% ± 0.7 of 7246 reads
+All-same tables (every risk card the same): 0.0% of games (0 all high, 0 all low)
+  lie success: all-same n/a (0 lies), mixed 79.5% (493 lies)
+  bar recall: all-same n/a (0 high applicants), mixed 4.8% (3505)
+  mixed tables only: E3a 4.595, E3b 0.4075, E3c 0.9949, E3d 0.5279
+Gift use (GIFT_MATCH 0): EGOIST 0.0% of rounds, 0.0 coins a gift; RAWLSIAN 8.2% of rounds, 9.3 coins a gift; UTILITARIAN 0.0% of rounds, 0.0 coins a gift; MERITOCRAT 0.0% of rounds, 0.0 coins a gift
+Win shares now (recomputed): EGOIST 27.5%, RAWLSIAN 42.5%, UTILITARIAN 29.9%, MERITOCRAT 33.4%
+V6 part 3: episodes where nobody is hit: 7.1% ± 0.6 (target at most 10%)
+V6 part 3: episodes where seat 1 (the human's seat) is never hit: 47.3% ± 1.1
+At least one buyer in round 3: 34.4% ± 1.1
+Market still open in round 3 (SafeHands offers cover): 89.2% ± 0.7
+Lie gain (coins, claim decisions where lying would pay): median 3.15, 90th percentile 15.19
+Lie rate per bot (lies / chances): chet 67.3% (239/355), ugo 11.2% (32/286), dot 14.5% (49/338), marigold 31.0% (173/558)
+Claims: 13880 made, 2851 silences, 493 lies (bots).
+Deck trim rule (v2 Section 5): share of draws in which the card changes no bot's best cover or gym choice (cut above 90%):
+  BREAKTHROUGH    619 draws, no change in 5.8%
+  GYM_SALE        600 draws, no change in 69.3%
+  PRICE_WAR       622 draws, no change in 86.0%
+  STORM           649 draws, no change in 64.3%
+1 gating target(s) FAILED.
+Time: 117.6s.

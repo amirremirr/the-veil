@@ -148,6 +148,9 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
       if (c) rows.push(claimRow(vr, t('play.cast.claim.trained'), !r.train?.[me]));
       rows.push({ kind: 'others', text: t(r.job?.[me] === 'COMPLEX' ? 'play.did.jobComplex' : 'play.did.jobSimple', { name: shortName(v, r.judge!) }), n: take('pay') });
     }
+    // V9 (D-235): the table's share of this round's bad hires, as one line.
+    const mk = take('mistake');
+    if (mk) rows.push({ kind: 'choice', text: t('play.did.mistake'), n: mk });
     const cb = take('comeback');
     if (cb) rows.push({ kind: 'choice', text: t('play.did.comeback'), n: cb });
     rows.push(...giftRows(v, take('gift'), r.gifts as Record<string, Gift>));

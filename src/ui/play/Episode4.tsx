@@ -284,10 +284,13 @@ export function PolicyScreen({ v }: { v: ViewState }) {
         <h1 className="h-show flex-1 text-title leading-tight">{t('play.l4.policy.title')}</h1>
         <WhyButton open={why} onToggle={() => setWhy(!why)} />
       </div>
+      {/* V9 (D-235): a bad hire costs something, under every rule. */}
+      <p className="mt-1 text-small">{t('play.l4.policy.struggles')}</p>
       {why ? (
         <div className="mt-2">
           <WhyPanel>
             <p>{t(from === to ? 'play.l4.policy.howOne' : 'play.l4.policy.how', { a: from, b: to })}</p>
+            <p>{t('play.l4.policy.mistakeCost', { n: PLAY.L4.MISTAKE_COST })}</p>
             {POLICIES.map((p) => (
               <p key={p}>
                 <span className="font-bold">{policyName(p)}:</span> {t(`play.l4.policy.long.${p}`)}
@@ -300,7 +303,8 @@ export function PolicyScreen({ v }: { v: ViewState }) {
           {POLICIES.map((p) => (
             <button key={p} type="button" aria-pressed={x === p} onClick={() => setX(p)} className={`block w-full rounded-2xl p-2.5 text-start ${x === p ? 'bg-spot text-onspot' : 'bg-card'}`}>
               <span className="h-show block text-lead leading-tight">{policyName(p)}</span>
-              <span className="block text-small">{t(`play.l4.policy.short.${p}`)}</span>
+              {/* V9: an empty short line is left out (A Job for Each Group says what it does). */}
+              {t(`play.l4.policy.short.${p}`) ? <span className="block text-small">{t(`play.l4.policy.short.${p}`)}</span> : null}
             </button>
           ))}
         </div>

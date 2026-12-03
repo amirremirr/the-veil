@@ -1,0 +1,83 @@
+Walkthrough: seed playtest-1, 375x760, FULL_RUN, 4 players, NORMAL
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+L1           8     8          3   1208         1323         0        0
+L2          16    16         12   1949         1397         0        0
+L3          11    11          5   1445         1146         0        0
+L4          17    17         10   1666         1208         0        0
+L5          11    11          7   1102         1370         0        0
+Run          1     1          0    140         1073         0        0
+Pace L1: 0.7 min
+Pace L2: 1.9 min
+Pace L3: 1.1 min
+Pace L4: 1.8 min
+Pace L5: 1.2 min
+Pace Run: 0.3 min
+Pace total: 7.0 min
+Total       64    64         37   7510                      0        0
+
+Screens:
+L1   R1 INTRO:                           words= 112 content=112 buttons= 2 height=  770
+L1   R1 TALK:VOTE                        words= 210 content=210 buttons=11 height= 1291
+L1   R1 REVEAL:VOTE                      words= 140 content=140 buttons= 5 height= 1323
+L1   R2 TALK:VOTE                        words= 172 content=172 buttons= 9 height= 1134
+L1   R2 REVEAL:VOTE                      words= 126 content=126 buttons= 4 height= 1238
+L1   R3 TALK:VOTE                        words= 176 content=176 buttons= 9 height= 1138
+L1   R3 REVEAL:VOTE                      words= 124 content=124 buttons= 4 height= 1238
+L1   R3 LEVEL_DEBRIEF:                   words= 148 content=148 buttons= 5 height= 1093
+L2   R1 INTRO:                           words= 153 content=153 buttons= 2 height=  890
+L2   R1 TALK:TAX                         words=  96 content= 96 buttons=10 height=  862
+L2   R1 DECIDE:EFFORT                    words= 100 content=100 buttons= 4 height=  845
+L2   R1 REVEAL:INCOME                    words= 201 content=201 buttons= 4 height= 1397
+L2   R2 TALK:TAX                         words= 126 content=126 buttons=10 height=  971
+L2   R2 DECIDE:EFFORT                    words= 100 content=100 buttons= 4 height=  845
+L2   R2 REVEAL:INCOME                    words= 200 content=200 buttons= 4 height= 1356
+L2   R3 TALK:TAX                         words=  76 content= 76 buttons=10 height=  801
+L2   R3 DECIDE:EFFORT                    words= 100 content=100 buttons= 4 height=  845
+L2   R3 REVEAL:INCOME                    words= 205 content=205 buttons= 4 height= 1381
+L2   R4 TALK:TAX                         words= 111 content=111 buttons=10 height=  905
+L2   R4 DECIDE:EFFORT                    words= 100 content=100 buttons= 4 height=  845
+L2   R4 REVEAL:INCOME                    words= 170 content=170 buttons= 4 height= 1174
+L2   R4 DECIDE:BONUS                     words=  78 content= 78 buttons= 4 height=  839
+L2   R4 REVEAL:BONUS                     words=  16 content= 16 buttons= 4 height=  760
+L2   R4 LEVEL_DEBRIEF:                   words= 117 content=117 buttons= 5 height= 1062
+L3   R1 INTRO:                           words= 168 content=168 buttons= 2 height= 1055
+L3   R1 TALK:ROUND                       words=  86 content= 86 buttons= 7 height=  776
+L3   R1 REVEAL:EVENTS                    words= 179 content=179 buttons= 4 height= 1133
+L3   R2 TALK:ROUND                       words=  93 content= 93 buttons= 7 height=  799
+L3   R2 REVEAL:EVENTS                    words= 160 content=160 buttons= 4 height= 1121
+L3   R2 TALK:REGIME                      words= 138 content=138 buttons= 8 height=  974
+L3   R3 TALK:ROUND                       words= 107 content=107 buttons= 6 height=  842
+L3   R3 REVEAL:EVENTS                    words= 156 content=156 buttons= 4 height= 1126
+L3   R4 TALK:ROUND                       words=  80 content= 80 buttons= 6 height=  772
+L3   R4 REVEAL:EVENTS                    words= 164 content=164 buttons= 4 height= 1146
+L3   R4 LEVEL_DEBRIEF:                   words= 114 content=114 buttons= 5 height= 1111
+L4   R1 INTRO:                           words= 175 content=175 buttons= 2 height= 1017
+L4   R1 TALK:ROUND                       words=  53 content= 53 buttons= 7 height=  760
+L4   R1 DECIDE:SCHEDULE                  words=  42 content= 42 buttons= 6 height=  760
+L4   R1 REVEAL:PAY                       words= 161 content=161 buttons= 4 height= 1192
+L4   R2 TALK:ROUND                       words=  51 content= 51 buttons= 7 height=  760
+L4   R2 DECIDE:SCHEDULE                  words=  42 content= 42 buttons= 6 height=  760
+L4   R2 REVEAL:PAY                       words= 161 content=161 buttons= 4 height= 1192
+L4   R3 TALK:ROUND                       words=  52 content= 52 buttons= 7 height=  760
+L4   R3 DECIDE:SCHEDULE                  words=  42 content= 42 buttons= 6 height=  760
+L4   R3 REVEAL:PAY                       words= 155 content=155 buttons= 4 height= 1172
+L4   R3 TALK:POLICY                      words= 110 content=110 buttons= 9 height=  943
+L4   R4 TALK:ROUND                       words=  54 content= 54 buttons= 7 height=  760
+L4   R4 REVEAL:PAY                       words= 166 content=166 buttons= 4 height= 1208
+L4   R5 TALK:ROUND                       words=  42 content= 42 buttons= 7 height=  760
+L4   R5 DECIDE:SCHEDULE                  words=  42 content= 42 buttons= 6 height=  760
+L4   R5 REVEAL:PAY                       words= 170 content=170 buttons= 4 height= 1208
+L4   R5 LEVEL_DEBRIEF:                   words= 148 content=148 buttons= 5 height= 1142
+L5   R1 INTRO:                           words= 140 content=140 buttons= 2 height=  911
+L5   R1 TALK:VEIL                        words= 182 content=182 buttons=18 height= 1330
+L5   R1 DECIDE:FAIR_1                    words=  47 content= 47 buttons=13 height=  760
+L5   R1 REVEAL:INCOMES                   words=  70 content= 70 buttons= 4 height=  760
+L5   R1 DECIDE:FAIR_2                    words=  52 content= 52 buttons=13 height=  760
+L5   R1 TALK:STAGE2                      words=  97 content= 97 buttons= 7 height=  872
+L5   R1 DECIDE:AMEND_0                   words=  47 content= 47 buttons= 5 height=  760
+L5   R1 DECIDE:AMEND_1                   words=  64 content= 64 buttons= 5 height=  760
+L5   R1 DECIDE:AMEND_3                   words=  92 content= 92 buttons= 5 height=  760
+L5   R1 REVEAL:AMENDMENTS                words= 170 content=170 buttons= 4 height= 1370
+L5   R1 LEVEL_DEBRIEF:                   words= 141 content=141 buttons= 5 height= 1149
+Run  R1 RUN_DEBRIEF:                     words= 140 content=140 buttons= 3 height= 1073

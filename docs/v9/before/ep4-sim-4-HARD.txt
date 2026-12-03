@@ -1,0 +1,26 @@
+Play Episode 4: 2000 bot games, 4 seats, HARD, seeds v9e4-0..1999
+rules {"rules":"ad93af408e7348f2","params":"a02e123500ccc39e","commit":"unknown"}
+
+PASS   [gate]     E4a Circle minus Square gap positive (bot judges): 89.6% ± 0.7 (target >= 0.7; n=2000)
+PASS   [gate]     E4b passing Squares hired complex in round 1 without Hiring Spree ("rarely": at most 10%): 0.0% ± 0.0 (target <= 0.1; n=833)
+REPORT [reported] E4b with Hiring Spree rounds included: 14.9% ± 1.3 (target reported; n=979)
+REPORT [reported] Mean gap, Circle minus Square worker pay (coins per worker-round): 36.432 ± 0.711 (target reported; n=2000)
+PASS   [reported] Lie success (claimed "I trained" untrained, and hired complex): 34.1% ± 5.1 (target 0.3 to 0.75; n=85)
+PASS   [reported] S-b reader (judge read >= 0.5) judges a claim TRUE or LIE right: 79.6% ± 0.3 (target 0.55 to 0.8; n=13603)
+FAIL   [reported] Contested hires (judge read between 0.35 and 0.65): 12.6% ± 0.2 (target >= 0.2; n=24000)
+FAIL   [reported] S-c some hire differs from the full-information hire: 89.5% ± 0.7 (target 0.2 to 0.5; n=2000)
+PASS   [reported] B.1 reader of training from the public action (the test result): accuracy, about 80% at most: 75.2% ± 0.3 (target <= 0.8; n=24000)
+FAIL   [reported] B.1 best reader using the claim too (claim, test and claim, either), R2 target at most 85%: 99.7% ± 0.0 (target <= 0.85; n=24000)
+REPORT [reported] Training rate, Circles: 80.4% ± 0.5 (target reported; n=12000)
+REPORT [reported] Training rate, Squares: 32.3% ± 0.5 (target reported; n=12000)
+REPORT [reported] Policy B (blind) won the vote: 83.0% ± 0.9 (target reported; n=2000)
+REPORT [reported] Policy C (quota) won the vote: 5.3% ± 0.5 (target reported; n=2000)
+REPORT [reported] Policy D (childcare) won the vote: 6.4% ± 0.6 (target reported; n=2000)
+FAIL   [reported] S-a bots lie where lying would pay: 67.5% ± 3.9 (target 0.15 to 0.5; n=126)
+PASS   [reported] F-d big moment (an event, an 80+ coin gap to the round median, or a lie that changed an outcome): 97.0% ± 0.4 (target >= 0.9; n=2000)
+FAIL   [reported] F-f some contestant goes into debt: 27.0% ± 1.0 (target 0.3 to 0.7; n=2000)
+REPORT [reported] wins by bot values trait (per seat; no target): EGOIST 25.9%, RAWLSIAN 21.4%, UTILITARIAN 26.2%, MERITOCRAT 26.5%
+FAIL   [reported] final bank by seat (mean 191.4; each seat within 1 SE): seat 1 197.2 ± 2.4 (+5.8), seat 2 190.8 ± 2.4 (-0.6), seat 3 187.2 ± 2.2 (-4.2), seat 4 190.3 ± 2.5 (-1.1)
+
+All gating targets pass.
+Time: 4.3s.

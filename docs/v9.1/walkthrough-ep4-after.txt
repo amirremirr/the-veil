@@ -1,0 +1,50 @@
+Walkthrough: seed playtest-1, 375x760, PLAY EPISODE 4, 4 players, NORMAL
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+Ep4         19    19          8    961          760         0        0
+Pace Ep4: 1.6 min
+Pace total: 1.6 min
+Total       19    19          8    961                      0        0
+Decision screens: 8, content words max 30, mean 23.5, over 45: 0
+
+PASS: every Play screen fits 375x760.
+
+Screens:
+Ep4  R1 INTRO:                           words=  63 content= 47 buttons= 3 height=  760
+     TEXT: EPISODE 4 · HOW THIS EPISODE WORKS The Hiring Round Complex Simple 1 Train or not, in secret. Then everyone takes a test. 2 Each round one of you is HireBot and hands out the jobs. 3 HireBot's meter only knows the test and last year's beliefs.
+Ep4  R1 DECIDE:TRAIN (mycards)           words=  44 content= 26 buttons= 3 height=  760
+     TEXT: YOUR CARD Circle Childcare duty: no. Everyone can see every group and duty. Only training is secret. HireBot seats, round by round: Dot, You, Marigold, Chet.
+Ep4  R1 DECIDE:TRAIN                     words=  42 content= 25 buttons= 6 height=  760
+     TEXT: Train this round? Why? Train Pay 45. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R1 DECIDE:CLAIM                     words=  37 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Dot) sees this, then your test. I trained Say nothing
+Ep4  R1 REVEAL:PAY (outcome)             words=  30 content= 11 buttons= 3 height=  760
+     TEXT: ROUND 1 HIRES You got the simple job. You earn -5.
+Ep4  R2 DECIDE:HIRE (event)              words=  45 content= 19 buttons= 3 height=  760
+     TEXT: EVENT CARD Training Grant Training costs 15 less this round (never below 0). A foundation discovered workers. It's thrilled.
+Ep4  R2 DECIDE:HIRE                      words=  84 content= 23 +carry 34 buttons=12 height=  760
+     TEXT: LAST ROUND You trained and failed. −45 You said "I trained" (true). Not called. 0 Others: Simple job from Dot. +40 Pay and living costs. −30 Bank 10 to -25. See the money −35 Marigold: which job? “I trained.” PASSED HireBot says: give the simple job. Good hire: +20 for you. Bad hire: -30. Complex Simple Why?
+Ep4  R2 REVEAL:PAY (outcome)             words=  44 content= 19 buttons= 3 height=  760
+     TEXT: ROUND 2 HIRES You earned 50 as HireBot Base pay +40 Good hires (2) +40 Bad hires (1) −30
+Ep4  R2 DECIDE:POLICY                    words=  56 content= 30 buttons= 8 height=  760
+     TEXT: HireBot's new rule? Why? Untrained hires struggle in the job. No Change Judge by group. Blind Hiring Groups hidden. A Job for Each Group Cheaper Childcare Long hours cost 20.
+Ep4  R3 DECIDE:TRAIN (event)             words=  36 content= 16 buttons= 3 height=  760
+     TEXT: EVENT CARD Office Party Flexible-hours complex pay is 20 higher this round. Mandatory fun, with snacks.
+Ep4  R3 DECIDE:TRAIN                     words=  94 content= 25 +carry 50 buttons= 7 height=  760
+     TEXT: LAST ROUND The table chose a new HireBot rule: Blind Hiring. Your hires as HireBot: 2 good, 1 bad. +50 Bad hires: everyone pays an equal share of the cost. −35 Others: Marigold gave you coins. +10 Pay and living costs. −30 Bank -25 to -30. See the money −5 Train this round? Why? Train Pay 45. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R3 DECIDE:CLAIM                     words=  39 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Marigold) sees this, then your test. I trained Say nothing
+Ep4  R3 REVEAL:PAY (outcome)             words=  34 content= 11 buttons= 3 height=  760
+     TEXT: ROUND 3 HIRES You got the complex job. You earn 145.
+Ep4  R4 DECIDE:TRAIN (event)             words=  34 content= 16 buttons= 3 height=  760
+     TEXT: EVENT CARD Office Party Flexible-hours complex pay is 20 higher this round. Mandatory fun, with snacks.
+Ep4  R4 DECIDE:TRAIN                     words=  80 content= 25 +carry 38 buttons= 7 height=  760
+     TEXT: LAST ROUND You trained and passed. −45 You said "I trained" (true). Not called. 0 Others: Complex job from Marigold; Marigold gave you coins. +190 Pay and living costs. −30 Bank -30 to 85. See the money +115 Train this round? Why? Train Pay 60. Pass the test 80% of the time. Don't train Pay 0. Pass the test 30% of the time.
+Ep4  R4 DECIDE:CLAIM                     words=  37 content= 20 buttons= 5 height=  760
+     TEXT: What do you tell HireBot? Your secret: you trained. HireBot (Chet) sees this, then your test. I trained Say nothing
+Ep4  R4 REVEAL:PAY (outcome)             words=  67 content= 43 buttons= 4 height=  760
+     TEXT: ROUND 4 HIRES WHAT YOUR CHOICES DID You trained and passed. −60 You said "I trained" (true). Not called. 0 Others: Complex job from Chet; Marigold gave you coins. +190 Pay and living costs. −30 Bank 85 to 185. See the money +100
+Ep4  R4 REVEAL:CARDS (cards)             words=  43 content= 21 buttons= 3 height=  760
+     TEXT: THE REVEAL Who really trained? Nobody here was prejudiced. You hired by the numbers. The numbers came from last year. Details
+Ep4  R4 LEVEL_DEBRIEF: (ranking)         words=  52 content= 41 buttons= 5 height=  760
+     TEXT: YOUR SCORE 185 +175 bank See the money Place: 4 of 4. BEST AND WORST HireBot pay +50. Training −150. BIGGEST LIE Nobody lied this episode. NEAR MISS Hiring Chet Bootstraps for the simple job in round 2: 50 coins richer.
