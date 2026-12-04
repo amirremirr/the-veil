@@ -2,6 +2,8 @@
 // (`wrangler dev`, started by playwright.config.ts). The economics mode: one Level 1 round, two players vote,
 // the third lets the 60-second timer run out; one player loses the connection and comes back.
 // V14 (D-257 to D-261): a Play room, Episode 2 with a claim, a call and everyone's guesses, then "Same table again".
+// V15 (D-265): chat in a Play room: two people send lines, each shows above its sender, the menu keeps the log,
+// and a fourth line in one round is refused by the server.
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -151,6 +153,8 @@ type RoomView = {
     guesses?: Record<string, { guessed: number; right: number }>;
     remembered?: Record<string, { made: number; kept: number }>;
     calls?: Array<{ caller: string; target: string; lie: boolean; stake?: number }>;
+    chat?: Array<{ id: number; from: string; text: string; level: number; round: number }>;
+    chatLeft?: number;
     record?: Record<string, { made: number; kept: number }>;
     trail?: unknown[];
   };
@@ -255,4 +259,80 @@ test('a Play room: three people play Episode 2 with a claim, a call and guesses,
   for (const p of [ana, ben, cai]) expect(await p.evaluate(() => localStorage.getItem('veil.play.lastRecord.v1'))).toBeNull();
   // The game code (seed) is never on screen during online play.
   for (const p of [ana, ben, cai]) await expect(p.locator('body')).not.toContainText(`room-${code}`);
+});
+
+test('a Play room chat: two people talk on a decision screen; a fourth line in a round is refused', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
+  test.setTimeout(180_000);
+  const [ana, ben] = await Promise.all([newPlayer(browser), newPlayer(browser)]);
+  await ana.goto('/');
+  await ana.getByRole('button', { name: 'Play with friends' }).click();
+  await ana.getByLabel('Your name').fill('Ana');
+  await expect(ana.locator('[data-room-game="PLAY"]')).toHaveAttribute('aria-pressed', 'true');
+  await ana.locator('[data-room-mode="EPISODE"]').click();
+  await ana.locator('[data-room-episode="1"]').click();
+  await ana.locator('[data-room-seats="3"]').click();
+  await ana.getByRole('button', { name: 'Create room' }).click();
+  const code = (await ana.locator('[data-room-code]').textContent())!;
+  await ben.goto(`/?room=${code}`);
+  await ben.getByLabel('Your name').fill('Ben');
+  await ben.getByRole('button', { name: 'Join room' }).click();
+  for (const p of [ana, ben]) await expect(p.locator('[data-seats] li')).toHaveCount(3);
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  // Both move on (Ready) to the first decision screen; nothing is decided there.
+  for (let k = 0; k < 200; k++) {
+    const vs = await Promise.all([ana, ben].map(roomView));
+    if (vs.every((v) => v?.phase.kind === 'DECIDE')) break;
+    for (const p of [ana, ben]) await p.evaluate(() => (window as unknown as RW).__roomNext({}));
+    await ana.waitForTimeout(80);
+  }
+  for (const p of [ana, ben]) expect((await roomView(p))!.phase.kind).toBe('DECIDE');
+  const round = (await roomView(ana))!.round;
+
+  const say = async (p: Page, text: string) => {
+    await p.locator('[data-chat-open]').click();
+    await p.locator('[data-chat-input]').fill(text);
+    await p.locator('[data-chat-send]').click();
+    await expect(p.locator('[data-chat-form]')).toHaveCount(0);
+  };
+  // Ana speaks: Ben sees it above Ana's avatar.
+  await expect(ana.locator('[data-chat-left]')).toHaveAttribute('data-chat-left', '3');
+  await say(ana, 'Hello from Ana');
+  await expect(ben.locator('[data-chat-bubble="p1"]')).toContainText('Hello from Ana');
+  if (process.env.V15_SHOTS) await ben.screenshot({ path: `${process.env.V15_SHOTS}/chat-bubble-375.png` });
+  // Ben answers: Ana sees it above Ben's avatar.
+  await say(ben, 'Hi Ana, I vote fair');
+  await expect(ana.locator('[data-chat-bubble="p2"]')).toContainText('Hi Ana, I vote fair');
+  // At most 80 characters: the box takes no more.
+  await ana.locator('[data-chat-open]').click();
+  await ana.locator('[data-chat-input]').fill('x'.repeat(100));
+  await expect(ana.locator('[data-chat-input]')).toHaveValue('x'.repeat(80));
+  await ana.locator('[data-chat-input]').fill('Second line');
+  await ana.locator('[data-chat-send]').click();
+  await say(ana, 'Third line');
+  // Three lines this round: the page offers no fourth.
+  await expect(ana.locator('[data-chat-left]')).toHaveAttribute('data-chat-left', '0');
+  await ana.locator('[data-chat-open]').click();
+  await expect(ana.locator('[data-chat-none]')).toBeVisible();
+  await expect(ana.locator('[data-chat-send]')).toHaveCount(0);
+  await ana.keyboard.press('Escape');
+  // A fourth line sent anyway (past the page's own limit) is refused by the server.
+  await ana.evaluate(() => (window as unknown as { __roomChat(t: string): void }).__roomChat('Fourth line'));
+  await expect.poll(() => ana.evaluate(() => (window as unknown as { __room: { getState(): { error: string | null } } }).__room.getState().error)).toBe('INVALID_ACTION');
+  for (const p of [ana, ben]) {
+    const v = (await roomView(p))!;
+    expect(v.round).toBe(round);
+    expect(v.play!.chat!.filter((c) => c.from === 'p1').map((c) => c.text)).toEqual(['Hello from Ana', 'Second line', 'Third line']);
+  }
+  expect((await roomView(ben))!.play!.chatLeft).toBe(2);
+  // The menu keeps the whole log.
+  await ben.getByRole('button', { name: 'Menu', exact: true }).click();
+  const log = ben.locator('[data-menu-chat]');
+  for (const x of ['Hello from Ana', 'Hi Ana, I vote fair', 'Second line', 'Third line']) await expect(log).toContainText(x);
+  await expect(log).not.toContainText('Fourth line');
+  await noHorizontalScroll(ben);
+  await ben.keyboard.press('Escape');
+  // A bubble shows for a few seconds, then goes.
+  await expect(ben.locator('[data-chat-bubble]')).toHaveCount(0, { timeout: 15_000 });
+  await noHorizontalScroll(ana);
 });

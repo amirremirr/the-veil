@@ -3,6 +3,7 @@
 // card is public. The mission bar is the viewer's own. The audience poll aggregates bot beliefs, which
 // bots form from public actions and messages only.
 import type { GameState, PlayerId } from '../types';
+import { chatLeft, chatOn } from './chat';
 import { audienceBelief } from './claims';
 import { rememberedOf } from './calls';
 import { PLAY } from './params';
@@ -65,6 +66,8 @@ export function playView(s: GameState, viewer: PlayerId, revealAll: boolean): Pl
     poll: audiencePoll(s),
     comeback: pl.comeback ?? null,
     calls: (pl.calls ?? []).map((c) => ({ ...c })),
+    // V15 (D-265): chat is public to the table, and only exists with two or more humans (a room).
+    ...(chatOn(s) ? { chat: (pl.chat ?? []).map((c) => ({ ...c })), chatLeft: chatLeft(s, viewer) } : {}),
     // V14 (D-258): your own predictions; everyone's once the episode has marked them (they were private until then).
     predictions: (pl.predictions ?? []).filter((x) => x.pid === viewer || x.right !== undefined).map((x) => ({ ...x })),
     ...(s.players.filter((p) => p.isHuman).length > 1 ? { guesses: sessionGuesses(s) } : {}),

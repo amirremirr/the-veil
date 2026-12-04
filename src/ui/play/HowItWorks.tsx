@@ -1,6 +1,7 @@
 // UI V4 (V2): "How this episode works", the one rules card of each episode: three short lines and one
-// picture, at the start of the episode and again from the menu. In a life it also names the one new thing
-// you can do this episode (verbs unlock one at a time). Presentation only.
+// picture, at the start of the episode and again from the menu. Episode 1's card also says you can claim and
+// call (V15, D-264: both are on from Episode 1 everywhere); in a life a later verb that unlocks is named as new
+// (only Give, which is off for humans, D-227). Presentation only.
 import type { ViewState } from '../../engine/types';
 import { L5 } from '../../engine/params';
 import { PLAY } from '../../engine/play/params';
@@ -142,9 +143,15 @@ export function HowItWorks({ v, compact = false }: { v: ViewState; compact?: boo
           </li>
         ))}
       </ol>
+      {n === 1 && (
+        // V15 (D-264): claims and calls are on from Episode 1 everywhere, so the first episode's card says so.
+        <p className="mt-2 text-small font-semibold leading-snug" data-howto-verbs>
+          {t(soloCalls(v) ? 'play.howto.verbsSolo' : 'play.howto.verbs')}
+        </p>
+      )}
       {nv && (
         <p className="mt-2 inline-block rounded-full bg-spot px-2 text-small font-bold text-onspot" data-new-verb={nv}>
-          {t(nv === 'call' && soloCalls(v) ? 'play.howto.new.callSolo' : `play.howto.new.${nv}`)}
+          {t(`play.howto.new.${nv}`)}
         </p>
       )}
     </section>

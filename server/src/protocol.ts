@@ -13,6 +13,8 @@ export const LIMITS = {
   MESSAGE_BYTES: 4096,
   /** Client messages per second per connection. */
   MESSAGES_PER_SECOND: 5,
+  /** V15 (D-265): the longest chat text the protocol passes on (the engine's own limit is shorter, PLAY.CHAT.MAX_CHARS). */
+  CHAT_RAW_MAX: 400,
   NAME_MIN: 1,
   NAME_MAX: 20,
   MAX_HUMANS: 4,
@@ -46,6 +48,8 @@ export type ClientMessage =
   /** V14 (D-259): host only, once the game is over: a new game at the same table (same people and bots, new seed). */
   | { v: 1; type: 'AGAIN' }
   | { v: 1; type: 'SEND_MESSAGE'; msg: StructuredMessage }
+  /** V15 (D-265): a chat line in a Play room. Its limits (length, lines per round, who, when) are the engine's. */
+  | { v: 1; type: 'CHAT'; text: string }
   | { v: 1; type: 'SUBMIT_DECISION'; decision: unknown }
   | { v: 1; type: 'SUBMIT_GUESSES'; guesses: Record<string, ValuesCard> }
   | { v: 1; type: 'READY' }
@@ -215,6 +219,11 @@ export function parseClientMessage(raw: string | ArrayBuffer): ClientMessage | {
       if (!onlyKeys(m, ['v', 'type', 'msg'])) return bad;
       const msg = structuredMessage(m.msg);
       return msg ? { v: 1, type: 'SEND_MESSAGE', msg } : bad;
+    }
+    case 'CHAT': {
+      // Shape only: a string of reasonable size. The engine trims it and refuses anything over PLAY.CHAT.MAX_CHARS.
+      if (!onlyKeys(m, ['v', 'type', 'text']) || typeof m.text !== 'string' || m.text.length > LIMITS.CHAT_RAW_MAX) return bad;
+      return { v: 1, type: 'CHAT', text: m.text };
     }
     case 'SUBMIT_DECISION': {
       if (!onlyKeys(m, ['v', 'type', 'decision']) || !('decision' in m) || !plainData(m.decision)) return bad;

@@ -240,6 +240,7 @@ export class Room extends DurableObject<Env> {
     // The server sets `from` from the connection's seat; nothing in the message can name a seat.
     let a: TableAction;
     if (m.type === 'SEND_MESSAGE') a = { type: 'SEND_MESSAGE', from: seat, msg: m.msg };
+    else if (m.type === 'CHAT') a = { type: 'CHAT', from: seat, text: m.text };
     else if (m.type === 'SUBMIT_DECISION') a = { type: 'DECIDE', from: seat, decision: m.decision };
     else if (m.type === 'SUBMIT_GUESSES') a = { type: 'GUESSES', from: seat, guesses: m.guesses };
     else a = { type: 'READY', from: seat };

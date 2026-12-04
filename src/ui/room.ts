@@ -302,6 +302,15 @@ export function roomAgain(): void {
   sendAction({ type: 'AGAIN' });
 }
 
+/**
+ * V15 (D-265): one chat line. Sent straight away, not through sendAction: a chat line must never block (or be
+ * blocked by) the screen's own button. The server's engine checks every limit; a refused line comes back as
+ * INVALID_ACTION. Dev and e2e builds call this through `__roomChat` to send a line the page itself would not.
+ */
+export function sendRoomChat(text: string): void {
+  send({ type: 'CHAT', text });
+}
+
 export function sendRoomMessage(msg: StructuredMessage): void {
   sendAction({ type: 'SEND_MESSAGE', msg });
 }

@@ -23,6 +23,7 @@ import { playView } from './play/view';
 import { drawHonesty } from './play/claims';
 import { nearMisses } from './play/nearMiss';
 import { resolvePredictions, tableFacts, takeGuess } from './play/table';
+import { sendChat } from './play/chat';
 import type { TurningPoint } from './play/types';
 import type {
   Action,
@@ -358,6 +359,9 @@ export function step(s: GameState, action: Action): boolean {
       if (!playerOf(s, action.from)?.isHuman) return false;
       return sendMessage(s, action.from, action.msg);
     }
+    case 'CHAT':
+      // V15 (D-265): Play rooms only; every limit is checked in sendChat.
+      return sendChat(s, action.from, action.text);
     case 'SUBMIT_DECISION': {
       if (s.phase.kind !== 'DECIDE') return false;
       const d = def(s);

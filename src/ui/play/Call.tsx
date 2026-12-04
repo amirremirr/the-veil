@@ -13,7 +13,7 @@ import { sfx } from './sound';
 
 /** Other contestants with a claim this round (optionally only claims matching `filter`), callable now. */
 export function claimantsNow(v: ViewState, filter?: (value: string) => boolean): string[] {
-  // UI V4 (V2): in a life, Call it unlocks in Episode 3.
+  // V15 (D-264): Call it is on from Episode 1 in a life too (UI V4 unlocked it in Episode 3).
   if (!PLAY.CALL_ENABLED || !verbOn(v, 'call')) return [];
   const out = new Set<string>();
   for (const m of v.messages as Message[]) {

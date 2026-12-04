@@ -40,7 +40,7 @@ export interface GameRec {
 }
 
 function playOne(seed: string): GameState {
-  const s = createInitialState({ mode, ...(mode === 'EPISODE' ? { level: episode } : {}), ruleset: 'PLAY', nPlayers, difficulty, seed, allBots: true } as Parameters<typeof createInitialState>[0]);
+  const s = createInitialState({ mode, ...(mode === 'EPISODE' ? { level: episode } : {}), ruleset: 'PLAY', nPlayers, difficulty, seed, allBots: true, skipCounterfactual: true } as Parameters<typeof createInitialState>[0]);
   let guard = 0;
   const watchers = episodeMetrics(mode === 'LIFE' ? 0 : episode);
   while (s.phase.kind !== 'END' && guard++ < 20000) {

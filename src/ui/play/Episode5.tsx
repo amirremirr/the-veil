@@ -344,6 +344,24 @@ export function BallotDetails({ v, stamps }: { v: ViewState; stamps: string[] })
   );
 }
 
+/**
+ * V15 (D-266): the finale's one line on paid votes: whom you paid for your change and how they voted on it.
+ * Only what the game records: your payment (`lobby`, public once the ballots land) and the votes on your
+ * change (`amendments`). A payment is one recipient today, so the line names them; more would be counted.
+ * Null when you paid nobody.
+ */
+export function paidVotes5(v: ViewState): string | null {
+  const lv = lv5(v);
+  const mine = lv.lobby?.[v.viewer];
+  if (!mine?.donateTo || mine.amount <= 0) return null;
+  const paid = [mine.donateTo];
+  const vote = lv.amendments.find((a) => a.proposer === v.viewer);
+  if (!vote || vote.withdrawn) return t('play.l5.paid.noVote', { name: nameOf(v, paid[0]), n: coins(mine.amount) });
+  const yes = paid.filter((id) => vote.votes[id] === true).length;
+  if (paid.length > 1) return t('play.l5.paid.many', { n: paid.length, k: yes });
+  return t(yes ? 'play.l5.paid.yes' : 'play.l5.paid.no', { name: nameOf(v, paid[0]), n: coins(mine.amount) });
+}
+
 export function summary5(v: ViewState): { lie: string } {
   const lv = lv5(v);
   const top = v.players
