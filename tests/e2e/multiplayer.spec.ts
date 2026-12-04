@@ -412,28 +412,33 @@ test('V16 chat delivery: no connection keeps the draft; after reconnecting, a re
   await ben.waitForTimeout(300);
   await expect(ben.locator('[data-chat-bubble="p1"]')).toHaveCount(0);
   await ben.locator('[data-chat-open]').click();
-  await expect(ben.locator('[data-chat-log]')).not.toContainText('Muted line');
   await expect(ben.locator('[data-chat-hidden]')).toBeVisible();
+  await expect(ben.getByRole('dialog')).not.toContainText('Muted line');
   await ben.keyboard.press('Escape');
   // Ana's screen still shows her own line; nothing tells her she is muted.
   await expect(ana.locator('[data-chat-bubble="p1"]')).toContainText('Muted line');
 
-  // The host (Ana) turns chat off for the room: the chat button goes on both screens, and a line is refused.
-  await ana.getByRole('button', { name: 'Menu', exact: true }).click();
-  await ana.locator('[data-chat-host="on"]').click();
-  await expect(ana.locator('[data-chat-off]')).toBeVisible();
-  await ana.keyboard.press('Escape');
+  // The host turns chat off for the room: the chat button goes on both screens, and a line is refused. (Ana's
+  // dropped connection passed the host to Ben, as a drop always does, so the host is whoever the room says.)
+  const hostSeat = await ana.evaluate(() => (window as unknown as { __room: { getState(): { host: string | null } } }).__room.getState().host);
+  const [host, guest] = hostSeat === 'p1' ? [ana, ben] : [ben, ana];
+  const guestSeat = hostSeat === 'p1' ? 'p2' : 'p1';
+  await host.getByRole('button', { name: 'Menu', exact: true }).click();
+  await host.locator('[data-chat-host="on"]').click();
+  await expect(host.locator('[data-chat-off]')).toBeVisible();
+  await host.keyboard.press('Escape');
   for (const p of [ana, ben]) await expect(p.locator('[data-chat-open]')).toHaveCount(0);
-  await ben.getByRole('button', { name: 'Menu', exact: true }).click();
-  await expect(ben.locator('[data-chat-off]')).toContainText('The host turned it off.');
-  await expect(ben.locator('[data-chat-host]')).toHaveCount(0);
-  await ben.keyboard.press('Escape');
-  await ben.evaluate(() => (window as unknown as RS).__roomChat('Sneaky line'));
-  await expect.poll(() => ben.evaluate(() => (window as unknown as RS).__room.getState().chatSend?.state)).toBe('failed');
-  expect(await linesFrom(ana, 'p2', 'Sneaky line')).toBe(0);
+  await guest.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(guest.locator('[data-chat-off]')).toContainText('The host turned it off.');
+  await expect(guest.locator('[data-chat-host]')).toHaveCount(0);
+  await guest.keyboard.press('Escape');
+  await guest.waitForTimeout(1100);
+  await guest.evaluate(() => (window as unknown as RS).__roomChat('Sneaky line'));
+  await expect.poll(() => guest.evaluate(() => (window as unknown as RS).__room.getState().chatSend?.state)).toBe('failed');
+  expect(await linesFrom(host, guestSeat, 'Sneaky line')).toBe(0);
   // And back on.
-  await ana.getByRole('button', { name: 'Menu', exact: true }).click();
-  await ana.locator('[data-chat-host="off"]').click();
-  await ana.keyboard.press('Escape');
+  await host.getByRole('button', { name: 'Menu', exact: true }).click();
+  await host.locator('[data-chat-host="off"]').click();
+  await host.keyboard.press('Escape');
   for (const p of [ana, ben]) await expect(p.locator('[data-chat-open]')).toHaveCount(1);
 });

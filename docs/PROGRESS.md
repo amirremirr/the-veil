@@ -249,3 +249,18 @@ Needs Amir: (a) run `tests/e2e/multiplayer.spec.ts` and `tests/e2e/versions.spec
 | 5 Full gate | DONE | typecheck, build, 317 unit tests, e2e 60 passed incl. fit sweep and desktop checks, 6 room specs on a local server, walkthroughs Ep1 to Ep5, confirming life grid |
 
 Needs Amir: (a) bots calling from Episode 3 while people call from Episode 1 in a life; moving bots breaks E2 at 4 seats (D-264); (b) E4b fails on main's code in 4 of 9 life cells; (c) chat limits and no text filter (D-265); (d) the desktop layout on a real monitor. Report: docs/V15_REPORT.md. Rules hash 32827025ab3c6750. Human validation: NOT DONE.
+
+## V16 (branch v16 from origin/main at b723b40)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Chat delivery | DONE | draft kept until CHAT_OK; "Not sent. Try again." with the reason; retry reuses the line id, never shown twice; room test passes (D-268) |
+| 2 Chat bubbles | DONE | one strip below the name plates; overlap spec 2/3/4 senders at 360 x 760, 1280 x 800, 1920 x 1080: 0 overlaps (D-270) |
+| 3 History | DONE | whole round (up to 12), scrolling (D-270) |
+| 4 Chat controls | DONE | host chat off for the room (server-enforced), mute per device, no filter (D-269) |
+| 5 Bot calls in a life | DONE | rule kept at 3; one line on Episode 3's card in a life (D-272) |
+| 6 E4b diagnosis | DONE | the Episodes 1 to 3 claim record lifts `claimCred` past the 0.238 knife edge; not tuned (D-271) |
+| 7 README | DONE | |
+| 8 Full gate | DONE | typecheck, build, 322 unit tests, e2e 63 passed incl. fit sweep, desktop and overlap; 7 room specs on a local server; walkthroughs Ep1 to Ep5 and a life; one sim cell identical to the base |
+
+Needs Amir: (a) E4b in a life: fix the record carry-over or change the cap (D-271); (b) the strip covers text under the stage for up to 5 s; (c) chat off hides earlier lines; (d) no filter, mute per device. Report: docs/V16_REPORT.md. Rules hash e33e79f5718106d4. Human validation: NOT DONE.
