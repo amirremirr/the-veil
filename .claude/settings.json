@@ -39,7 +39,13 @@
       "Bash(cp *)",
       "Bash(mv *)",
       "Bash(echo *)",
-      "Bash(sleep *)"
+      "Bash(sleep *)",
+      "Bash(npx wrangler dev *)",
+      "Bash(git push origin v*)",
+      "Bash(git fetch*)",
+      "Bash(git ls-remote*)",
+      "Bash(pkill -f wrangler*)",
+      "Bash(pkill -f workerd*)"
     ],
     "deny": [
       "Bash(git push origin main*)",
@@ -49,13 +55,22 @@
       "Bash(git push * --force*)",
       "Bash(git merge*)",
       "Bash(git rebase*)",
-      "Bash(*wrangler*)",
       "Bash(*vercel*)",
       "Bash(rm -rf*)",
       "Bash(rm -r *)",
       "Bash(*login*)",
       "Bash(curl *)",
-      "Bash(*ANTHROPIC_API_KEY*)"
+      "Bash(*ANTHROPIC_API_KEY*)",
+      "Bash(*wrangler deploy*)",
+      "Bash(*wrangler publish*)",
+      "Bash(*wrangler secret*)",
+      "Bash(*wrangler versions*)",
+      "Bash(*wrangler rollback*)",
+      "Bash(*wrangler delete*)",
+      "Bash(*wrangler kv*)",
+      "Bash(*wrangler d1*)",
+      "Bash(*wrangler r2*)",
+      "Bash(*wrangler whoami*)"
     ]
   }
 }
