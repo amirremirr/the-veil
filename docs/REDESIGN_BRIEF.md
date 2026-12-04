@@ -1,4 +1,4 @@
-> **Status (Dec 2026): design backlog, not a run prompt.** Each stage is built as its own small version. The run prompt for that version decides scope, targets and stop rules, and Sections A and G of docs/RUNPLAN.md always apply. Where this brief conflicts with an earlier DECISIONS entry, the run prompt says which wins. Ignore this brief's instruction not to stop after the plan.
+> **Status (Dec 2026): Amir approved building this brief in full, in its five stages, one branch per stage (v17 to v21, stacked). Each stage plans briefly, then implements without stopping. Sections A and G of docs/RUNPLAN.md always apply, and the run prompt's stop rules win. Amir allows more screens and a longer game (up to about three times the current length) when that makes the game clearer; the word limit on each screen stays. Where this brief conflicts with an earlier DECISIONS entry, the change is allowed but must name the entry and give the reason.**
 
 # THE VEIL — FULL GAMEPLAY EXPERIENCE REDESIGN & IMPLEMENTATION
 

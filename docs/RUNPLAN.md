@@ -288,3 +288,8 @@ The aim: the same quality of evidence in a fraction of the time. Section A still
 ### G.4 Reporting
 - The final message lists, for each stage: branch, head commit, rules hash, targets met or missed, anything for Amir to decide, and **wall-clock time per phase** (reading, coding, tests, simulations). This shows where time goes, so the next run can be planned better.
 - Keep reports short: tables of numbers with SE, one paragraph per decision, exact commands in an appendix.
+
+### G.5 Game length and screens (Amir, Dec 2026)
+- More screens and a longer game are allowed when they make the game clearer, up to about three times today's length. Do not lengthen the game for its own sake.
+- The word limit on each screen still applies, and so do the plain-English test and the 360 x 760 fit. Prefer a new short screen to an overfull one.
+- Prefer screens in the game's flow to pop-ups (Amir's playtest feedback).
