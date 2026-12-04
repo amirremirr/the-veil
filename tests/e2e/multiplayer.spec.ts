@@ -1,6 +1,7 @@
 // Three people in one room, each in their own browser context, against a local room server
-// (`wrangler dev`, started by playwright.config.ts). One Level 1 round: two players vote, the third
-// lets the 60-second timer run out; one player loses the connection and comes back.
+// (`wrangler dev`, started by playwright.config.ts). The economics mode: one Level 1 round, two players vote,
+// the third lets the 60-second timer run out; one player loses the connection and comes back.
+// V14 (D-257 to D-261): a Play room, Episode 2 with a claim, a call and everyone's guesses, then "Same table again".
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -25,6 +26,8 @@ test('three players: create, join by code, one round, a timeout, a dropped conne
   await ana.goto('/');
   await ana.getByRole('button', { name: 'Play with friends' }).click();
   await ana.getByLabel('Your name').fill('Ana');
+  // V14 (D-257): Play is the first choice for a room; the economics mode is the second.
+  await ana.getByRole('button', { name: /With the economics/ }).click();
   await ana.getByRole('button', { name: /One level/ }).click();
   await ana.getByRole('button', { name: /Behind the Veil/ }).click();
   await ana.getByRole('button', { name: 'Create room' }).click();
@@ -135,4 +138,121 @@ test('three players: create, join by code, one round, a timeout, a dropped conne
   await expect(ana.getByText(`Game code: room-${code}-`, { exact: false })).toBeVisible();
   // V13 (D-255): a room stores nothing about anyone across sessions: no player's device keeps a claim record.
   for (const p of [ana, ben, cai]) expect(await p.evaluate(() => localStorage.getItem('veil.play.lastRecord.v1'))).toBeNull();
+});
+
+type RoomView = {
+  viewer: string;
+  levelIndex: number;
+  round: number;
+  phase: { kind: string; step?: string };
+  players: Array<{ id: string; isHuman: boolean; name: string }>;
+  play?: {
+    predictions?: Array<{ pid: string; pick: string; right?: boolean; truth?: string }>;
+    guesses?: Record<string, { guessed: number; right: number }>;
+    remembered?: Record<string, { made: number; kept: number }>;
+    calls?: Array<{ caller: string; target: string; lie: boolean; stake?: string }>;
+    record?: Record<string, { made: number; kept: number }>;
+    trail?: unknown[];
+  };
+};
+type RW = { __room: { getState(): { view: RoomView | null; yourSeat: string | null } }; __roomNext(script: Record<string, unknown>): string };
+const roomView = (p: Page) => p.evaluate(() => (window as unknown as RW).__room.getState().view);
+
+test('a Play room: three people play Episode 2 with a claim, a call and guesses, then the same table again', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
+  test.setTimeout(300_000);
+  const [ana, ben, cai] = await Promise.all([newPlayer(browser), newPlayer(browser), newPlayer(browser)]);
+
+  // Ana creates a Play room: one episode (First Job), 4 seats, Normal. Play is already chosen.
+  await ana.goto('/');
+  await ana.getByRole('button', { name: 'Play with friends' }).click();
+  await ana.getByLabel('Your name').fill('Ana');
+  await expect(ana.locator('[data-room-game="PLAY"]')).toHaveAttribute('aria-pressed', 'true');
+  await ana.locator('[data-room-mode="EPISODE"]').click();
+  await ana.locator('[data-room-episode="2"]').click();
+  await ana.locator('[data-room-seats="4"]').click();
+  await noHorizontalScroll(ana);
+  await ana.getByRole('button', { name: 'Create room' }).click();
+  const codeEl = ana.locator('[data-room-code]');
+  await expect(codeEl).toHaveText(/^[A-Z]{4}$/);
+  const code = (await codeEl.textContent())!;
+  await expect(ana.getByText('Episode 2: First Job', { exact: false })).toBeVisible();
+  for (const [p, n] of [[ben, 'Ben'], [cai, 'Cai']] as const) {
+    await p.goto(`/?room=${code}`);
+    await p.getByLabel('Your name').fill(n);
+    await p.getByRole('button', { name: 'Join room' }).click();
+  }
+  for (const p of [ana, ben, cai]) await expect(p.locator('[data-seats] li')).toHaveCount(4);
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  for (const p of [ana, ben, cai]) await expect.poll(async () => (await roomView(p))?.levelIndex).toBe(2);
+  // The Play look, as in solo Play.
+  for (const p of [ana, ben, cai]) await expect(p.locator('html')).toHaveAttribute('data-ruleset', 'play');
+  const first = (await roomView(ana))!;
+  const seats = first.players.map((x) => x.id);
+  const bot = first.players.find((x) => !x.isHuman)!.id;
+  expect(first.players.filter((x) => x.isHuman).map((x) => x.id)).toEqual(['p1', 'p2', 'p3']);
+
+  // Scripted choices, sent through the store's act as the buttons send them. Ana (p1) works 1 hour and says
+  // she worked a lot (a lie); Ben (p2) calls her on the prize vote with a large stake. Each person guesses who
+  // earns the most on the first hours screen (the guess rides on that decision, as the guess row sends it).
+  const effort = (claim: string) => ({ effort: claim === 'LOT' ? 1 : 5, claim, gift: null });
+  const scripts: Array<[Page, Record<string, unknown>]> = [
+    [ana, { TAX: 0.4, EFFORT: { __guess: 'p2', d: effort('LOT') }, PRIZE: bot }],
+    [ben, { TAX: 0.2, EFFORT: { __guess: 'p1', d: effort('SOME') }, PRIZE: { vote: bot, call: 'p1#L' } }],
+    [cai, { TAX: 0.4, EFFORT: { __guess: bot, d: effort('LOT') }, PRIZE: 'p1' }],
+  ];
+  // Rounds 2 and 3: the same choices without the guess (a guess is offered once).
+  let done = false;
+  // 1,500 steps: a whole Episode 2 needed about 612 in a local run; the test timeout still caps the loop.
+  for (let k = 0; k < 1500 && !done; k++) {
+    for (const [p, sc] of scripts) {
+      const v = await roomView(p);
+      // Stop at the summary (pressing Ready there would move past it).
+      if (v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END')) continue;
+      const plain = v && v.round > 1 ? { ...sc, EFFORT: (sc.EFFORT as { d: unknown }).d } : sc;
+      await p.evaluate((x) => (window as unknown as RW).__roomNext(x), plain);
+    }
+    await ana.waitForTimeout(60);
+    const vs = await Promise.all([ana, ben, cai].map(roomView));
+    done = vs.every((v) => v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END'));
+  }
+  expect(done, 'the episode reached its summary on every device').toBe(true);
+
+  // The claim and the call happened, and every seat sees the call (calls are public).
+  const end = await Promise.all([ana, ben, cai].map(roomView));
+  for (const v of end) expect(v!.play!.calls!.some((c) => c.caller === 'p2' && c.target === 'p1' && c.lie && c.stake === 20)).toBe(true);
+  // Ana's record on her avatar: her claims, checked (Episode 2 claims are always checked).
+  expect(end[1]!.play!.record!.p1.made).toBeGreaterThan(0);
+  // D-258: after the result every player's guess is shown next to the outcome, and each record counts it.
+  for (const v of end) {
+    expect(v!.play!.predictions!.map((x) => x.pid).sort()).toEqual(['p1', 'p2', 'p3']);
+    for (const x of v!.play!.predictions!) expect(typeof x.truth).toBe('string');
+    expect(Object.keys(v!.play!.guesses!).sort()).toEqual(['p1', 'p2', 'p3']);
+    for (const id of ['p1', 'p2', 'p3']) expect(v!.play!.guesses![id].guessed).toBe(1);
+  }
+  for (const p of [ana, ben, cai]) {
+    const text = await p.evaluate(() => document.body.textContent ?? '');
+    expect(text).toContain('Earned the most:');
+    for (const n of ['Ana', 'Ben', 'Cai']) expect(text).toContain(n);
+    await noHorizontalScroll(p);
+  }
+  // Private until marked: a guess from another seat never reached a device before the summary (the unit test
+  // room-privacy.test.ts checks every message); here, each device holds only this seat's own trail.
+  for (const [p, id] of [[ana, 'p1'], [ben, 'p2'], [cai, 'p3']] as const) expect((await roomView(p))!.viewer).toBe(id);
+
+  // "Same table again": only the host has the button; the others see who can start it.
+  await expect(ben.locator('[data-wait-host]')).toContainText('Ana');
+  await expect(ben.locator('[data-same-table]')).toHaveCount(0);
+  await ana.locator('[data-same-table]').click();
+  for (const p of [ana, ben, cai]) await expect.poll(async () => (await roomView(p))?.phase.kind, { timeout: 15_000 }).not.toBe('LEVEL_DEBRIEF');
+  const again = (await roomView(ben))!;
+  expect(again.levelIndex).toBe(2);
+  expect(again.players.map((x) => x.id)).toEqual(seats);
+  // The bots remember Ana's record from the game just played; the guess records carry on in this room.
+  expect(again.play!.remembered?.p1).toEqual(end[1]!.play!.record!.p1);
+  expect(again.play!.guesses).toEqual(end[1]!.play!.guesses);
+  // A room stores nothing about anyone on a device across sessions (D-255).
+  for (const p of [ana, ben, cai]) expect(await p.evaluate(() => localStorage.getItem('veil.play.lastRecord.v1'))).toBeNull();
+  // The game code (seed) is never on screen during online play.
+  for (const p of [ana, ben, cai]) await expect(p.locator('body')).not.toContainText(`room-${code}`);
 });

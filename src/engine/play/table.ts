@@ -22,6 +22,12 @@ export interface PredictionRecord {
   pick: string;
   /** Set when the episode ends: was the guess right? */
   right?: boolean;
+  /**
+   * V14 (D-258): set when the episode ends, the same for every guesser: the ids it was about, joined by ',', or
+   * 'NOBODY'. PEEK: who peeked. RICHEST, WINNER: who came top. LIAR: who lied. TRAIN_LIE: who lied about training
+   * from that round on. (`right` is still about everyone but the guesser, as the question says.)
+   */
+  truth?: string;
 }
 
 /** Where each episode's prediction is offered: the decision screen (step) and the rounds it may be made in. */
@@ -84,22 +90,34 @@ function tops(xs: Record<PlayerId, number>): PlayerId[] {
 
 const liesBy = (s: GameState, pid: PlayerId, fromRound = 1) => s.play!.claimLog.filter((c) => c.level === s.levelIndex && c.pid === pid && c.lied && c.round >= fromRound).length;
 
+const idsOr = (ids: PlayerId[]) => (ids.length ? ids.join(',') : 'NOBODY');
+
 /** At the episode's end: mark every prediction of this episode right or wrong. */
 export function resolvePredictions(s: GameState): void {
   const pl = s.play!;
   for (const x of pl.predictions ?? []) {
     if (x.level !== s.levelIndex || x.right !== undefined) continue;
     if (x.q === 'PEEK') {
-      const any = (s.levelState as P1State).rounds.some((r) => r.peeked.some((id) => id !== x.pid));
+      const rounds = (s.levelState as P1State).rounds;
+      const any = rounds.some((r) => r.peeked.some((id) => id !== x.pid));
       x.right = (x.pick === 'YES') === any;
-    } else if (x.q === 'RICHEST') x.right = tops(episodeGain(s)).includes(x.pick);
-    else if (x.q === 'WINNER') x.right = tops(Object.fromEntries(s.players.map((p) => [p.id, playScore(s, p.id)]))).includes(x.pick);
-    else if (x.q === 'LIAR') {
+      x.truth = idsOr(s.players.filter((p) => rounds.some((r) => r.peeked.includes(p.id))).map((p) => p.id));
+    } else if (x.q === 'RICHEST') {
+      const top = tops(episodeGain(s));
+      x.right = top.includes(x.pick);
+      x.truth = top.join(',');
+    } else if (x.q === 'WINNER') {
+      const top = tops(Object.fromEntries(s.players.map((p) => [p.id, playScore(s, p.id)])));
+      x.right = top.includes(x.pick);
+      x.truth = top.join(',');
+    } else if (x.q === 'LIAR') {
       const liars = s.players.filter((p) => p.id !== x.pid && liesBy(s, p.id) > 0).map((p) => p.id);
       x.right = x.pick === 'NOBODY' ? liars.length === 0 : liars.includes(x.pick);
+      x.truth = idsOr(s.players.filter((p) => liesBy(s, p.id) > 0).map((p) => p.id));
     } else if (x.q === 'TRAIN_LIE') {
       const any = s.players.some((p) => p.id !== x.pid && liesBy(s, p.id, x.round) > 0);
       x.right = (x.pick === 'YES') === any;
+      x.truth = idsOr(s.players.filter((p) => liesBy(s, p.id, x.round) > 0).map((p) => p.id));
     }
   }
 }

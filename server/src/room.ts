@@ -3,13 +3,13 @@
 // seat; a client can never name a seat. Storage holds the setup (in the log's START_RUN), the action
 // log, and small room records; the state is rebuilt by replaying the log when the object wakes up.
 import { DurableObject } from 'cloudflare:workers';
-import { reduce, replay, visibleState } from '../../src/engine/engine';
+import { reduce, replay } from '../../src/engine/engine';
+import { againConfig, gameOver } from './room-rules';
 import { BOT_PROFILES } from '../../src/engine/params';
 import { compareRules, currentRules } from '../../src/engine/version';
 import type { RulesVersion } from '../../src/engine/types';
 import type { GameState, LoggedAction, PlayerId, SetupConfig } from '../../src/engine/types';
 import {
-  lockedIn,
   newTable,
   pendingHumans,
   screenKey,
@@ -25,6 +25,7 @@ import {
   VERSION_MESSAGES,
   joinRulesError,
   parseClientMessage,
+  stateMessage,
   type ClientMessage,
   type ErrorCode,
   type LobbySeat,
@@ -105,7 +106,7 @@ export class Room extends DurableObject<Env> {
     this.load();
     // A deploy that changed the rules would replay this room's log into a different game: close the room
     // instead of continuing it silently.
-    if (this.meta?.started && compareRules(this.meta.rules) === 'different') await this.closeForUpdate();
+    if (this.meta?.started && compareRules(this.meta.rules, currentRules(rulesetOf(this.meta))) === 'different') await this.closeForUpdate();
     else if (this.meta?.started) this.rebuild();
   }
 
@@ -234,6 +235,7 @@ export class Room extends DurableObject<Env> {
     const seat = att.seat;
     if (m.type === 'LEAVE') return this.leave(ws, seat);
     if (m.type === 'START') return this.start(ws, seat, m);
+    if (m.type === 'AGAIN') return this.again(ws, seat);
     if (!this.table) return this.send(ws, err('NOT_STARTED', 'The game has not started yet.'));
     // The server sets `from` from the connection's seat; nothing in the message can name a seat.
     let a: TableAction;
@@ -286,7 +288,8 @@ export class Room extends DurableObject<Env> {
   private async join(ws: WebSocket, m: Extract<ClientMessage, { type: 'JOIN' }>): Promise<void> {
     const meta = this.meta!;
     // The page renders this server's views with its own engine, so both must run the same rules (D-83).
-    const mismatch = joinRulesError(m.rules, currentRules());
+    // V14 (D-257): Play rooms also need the same Play numbers; a page that sends its Play rules is checked on them.
+    const mismatch = joinRulesError(m.rules, currentRules()) ?? (m.playRules ? joinRulesError(m.playRules, currentRules('PLAY')) : null);
     if (mismatch) return this.send(ws, err(mismatch, VERSION_MESSAGES[mismatch]));
     let seat: Seat | undefined;
     let token = m.token;
@@ -320,7 +323,7 @@ export class Room extends DurableObject<Env> {
     seat.missed = 0;
     seat.left = false;
     if (!meta.host || !this.seats.some((s) => s.id === meta.host)) meta.host = seat.id;
-    this.send(ws, { v: 1, type: 'WELCOME', code: meta.code, yourSeat: seat.id, token: token!, rules: currentRules() });
+    this.send(ws, { v: 1, type: 'WELCOME', code: meta.code, yourSeat: seat.id, token: token!, rules: currentRules(), playRules: currentRules('PLAY') });
     this.armDeadline();
     this.save();
     await this.scheduleAlarm();
@@ -336,7 +339,7 @@ export class Room extends DurableObject<Env> {
     this.seats = this.seats.filter((s) => here.includes(s.id));
     const nPlayers = Math.max(m.nPlayers ?? 4, this.seats.length) as 2 | 3 | 4;
     if (nPlayers < 2) return this.send(ws, err('INVALID_ACTION', 'A game needs at least two seats.'));
-    meta.settings = { mode: m.mode, level: m.level, difficulty: m.difficulty, nPlayers };
+    meta.settings = { mode: m.mode, level: m.level, difficulty: m.difficulty, nPlayers, ...(m.ruleset ? { ruleset: m.ruleset } : {}) };
     const config: SetupConfig = {
       mode: m.mode,
       level: m.level,
@@ -344,9 +347,31 @@ export class Room extends DurableObject<Env> {
       difficulty: m.difficulty,
       seed: `room-${meta.code}-${randomToken().slice(0, 12)}`,
       humans: this.seats.map((s) => ({ id: s.id, name: s.name })),
+      // V14 (D-257): a Play room runs the Play ruleset, as solo Play does.
+      ...(m.ruleset ? { ruleset: m.ruleset } : {}),
     };
     meta.started = true;
-    meta.rules = currentRules();
+    meta.rules = currentRules(rulesetOf(meta));
+    await this.commit(newTable(reduce(null as unknown as GameState, { type: 'START_RUN', config })));
+  }
+
+  /**
+   * V14 (D-259): "Same table again". Host only, once the game is over: a new game in this room with the same
+   * seats (people and bots), the same settings and a new seed (see againConfig).
+   */
+  private async again(ws: WebSocket, seat: PlayerId): Promise<void> {
+    const meta = this.meta!;
+    const old = this.table?.game;
+    if (!old) return this.send(ws, err('NOT_STARTED', 'The game has not started yet.'));
+    if (meta.host !== seat) return this.send(ws, err('NOT_HOST', 'Only the host can start the game.'));
+    if (!gameOver(old)) return this.send(ws, err('INVALID_ACTION', 'That move is not possible right now.'));
+    const config = againConfig(old, `room-${meta.code}-${randomToken().slice(0, 12)}`);
+    for (const s of this.seats) s.missed = 0;
+    meta.rules = currentRules(rulesetOf(meta));
+    // The finished game's log goes; the new game's log starts from its own setup.
+    this.sql.exec('DELETE FROM log');
+    this.savedLog = 0;
+    this.flow = { held: {}, ready: [], deadline: null, deadlineKey: null };
     await this.commit(newTable(reduce(null as unknown as GameState, { type: 'START_RUN', config })));
   }
 
@@ -532,22 +557,12 @@ export class Room extends DurableObject<Env> {
     const sendLobby = withLobby || lobbyJson !== this.lastLobby;
     this.lastLobby = lobbyJson;
     const t = this.table;
-    const locked = t ? lockedIn(t) : [];
     for (const ws of this.ctx.getWebSockets()) {
       const att = ws.deserializeAttachment() as Attachment | null;
       if (!att?.seat) continue;
       if (sendLobby) this.send(ws, lobby);
       if (!t) continue;
-      this.send(ws, {
-        v: 1,
-        type: 'STATE',
-        view: visibleState(t.game, att.seat, { hideSeed: true }),
-        yourSeat: att.seat,
-        deadline: this.flow.deadline,
-        lockedIn: locked,
-        readyCount: t.ready.length,
-        serverNow: Date.now(),
-      });
+      this.send(ws, stateMessage(t, att.seat, this.flow.deadline, Date.now()));
     }
   }
 
@@ -558,6 +573,11 @@ export class Room extends DurableObject<Env> {
       // The socket closed; webSocketClose cleans up.
     }
   }
+}
+
+/** The ruleset a room's game runs (V14, D-257): absent means the economics mode (Study). */
+function rulesetOf(meta: Meta): 'STUDY' | 'PLAY' {
+  return meta.settings.ruleset ?? 'STUDY';
 }
 
 function err(code: ErrorCode, message: string): ServerMessage {

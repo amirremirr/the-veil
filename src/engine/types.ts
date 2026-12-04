@@ -81,6 +81,11 @@ export interface SetupConfig {
    * claims true). Bots weigh it at PLAY.MEMORY_WEIGHT when they judge that seat's claims. Rooms never set it.
    */
   remembered?: Record<PlayerId, { made: number; kept: number }>;
+  /**
+   * V14 (D-258): rooms only. Each human seat's predictions earlier in this room session (games before this one at
+   * the same table): how many were marked, how many were right. Display only; predictions pay nothing.
+   */
+  session?: Record<PlayerId, { guessed: number; right: number }>;
 }
 
 export interface HumanSeat {

@@ -47,7 +47,7 @@ export function PlaytestPanel({ v }: { v: ViewState }) {
       const i = v.players.findIndex((p) => p.id === x);
       return i >= 0 ? `s${i}` : x;
     };
-    setPreds((v.play?.predictions ?? []).map((x) => [x.level, x.q, seat(x.pick), x.right === undefined ? null : x.right ? 1 : 0]));
+    setPreds((v.play?.predictions ?? []).filter((x) => x.pid === v.viewer).map((x) => [x.level, x.q, seat(x.pick), x.right === undefined ? null : x.right ? 1 : 0]));
     setSurvey(s);
     const l = currentLog();
     if (!l) return;

@@ -747,12 +747,17 @@
     "joinTab": "Join a room",
     "name": "Your name",
     "nameHint": "1 to 20 characters. Others see this name.",
+    "whichGame": "Which game",
+    "playDesc": "A life of five episodes, or one episode. Claims, calls and secrets at the table.",
     "whatToPlay": "What to play",
     "fullGame": "Full game",
     "fullGameDesc": "All five levels, about 40 minutes.",
     "oneLevel": "One level",
     "oneLevelDesc": "One level, about 8 minutes.",
     "whichLevel": "Which level",
+    "whichEpisode": "Which episode",
+    "seats": "Seats at the table",
+    "seatsHint": "People and computer players together. The computer fills the empty seats.",
     "create": "Create room",
     "code": "Room code",
     "codeHint": "Four letters, from the person who made the room.",
@@ -771,6 +776,8 @@
     "offlineTag": "offline",
     "settingsFull": "Full game, {difficulty}",
     "settingsLevel": "Level {n}: {name}, {difficulty}",
+    "settingsLife": "A whole life, {difficulty}",
+    "settingsEpisode": "Episode {n}: {name}, {difficulty}",
     "start": "Start the game",
     "startHint": "Empty seats are played by the computer. You can start alone.",
     "waitingHost": "Waiting for {name} to start the game.",
@@ -1154,6 +1161,7 @@
       "colScore": "Score",
       "again": "Play again",
       "sameTable": "Same table again",
+      "waitHost": "{name}, the host, can start the same table again.",
       "menu": "Main menu",
       "seed": "Challenge code: {seed}",
       "lieLabel": "Biggest lie",
@@ -2627,17 +2635,29 @@
       "NO": "No",
       "result": "Your guess, {pick}: {res}",
       "right": "right.",
-      "wrong": "wrong."
+      "wrong": "wrong.",
+      "each": "{name}, {pick}: {res}",
+      "answer": {
+        "PEEK": "Peeked: {x}.",
+        "RICHEST": "Earned the most: {x}.",
+        "LIAR": "Lied about their risk: {x}.",
+        "TRAIN_LIE": "Lied about training: {x}.",
+        "WINNER": "Finished first: {x}."
+      },
+      "onlyOne": "Only {name} guessed right."
     },
     "rec": {
-      "_note": "V11 (D-246): each player's record under their podium. Claims kept of claims checked; calls right of calls made.",
+      "_note": "V11 (D-246): each player's record under their podium. Claims kept of claims checked; calls right of calls made. V14 (D-258): in a room, then guesses right this room session.",
       "a11y": "{name}: kept {k} of {m} claims. Right on {r} of {c} calls.",
       "a11yNoCalls": "{name}: kept {k} of {m} claims. No calls.",
       "claims": "{k}/{m}",
       "calls": "{r}/{c}",
       "legend": "Under each player: claims kept, then calls right.",
       "prevA11y": "Last game on this device: kept {k} of {m} claims. The bots remember it.",
-      "prev": "last {k}/{m}"
+      "prev": "last {k}/{m}",
+      "prevRoomA11y": "Last game at this table: kept {k} of {m} claims. The bots remember it.",
+      "guess": "{r}/{g}",
+      "guessA11y": "Guesses right this session: {r} of {g}."
     }
   }
 }

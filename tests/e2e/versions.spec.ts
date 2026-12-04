@@ -20,6 +20,8 @@ async function newPage(browser: Browser): Promise<Page> {
 async function createRoom(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Play with friends' }).click();
   await page.getByLabel('Your name').fill('Ana');
+  // V14 (D-257): Play is the first choice for a room; these tests use the economics mode.
+  await page.getByRole('button', { name: /With the economics/ }).click();
   await page.getByRole('button', { name: /One level/ }).click();
   await page.getByRole('button', { name: /Behind the Veil/ }).click();
   await page.getByRole('button', { name: 'Create room' }).click();

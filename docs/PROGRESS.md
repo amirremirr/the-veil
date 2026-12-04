@@ -223,3 +223,17 @@ Stop rule: the evidence-based bot target is not met, so V13 was not started. Nee
 | 5 Full gate | PARTIAL | unit, build, e2e with fit sweep, walkthroughs pass; multiplayer and versions specs NOT RUN (local room server start denied) |
 
 Needs Amir: (a) run the multiplayer and versions specs locally; (b) the Daily Life ignores the remembered record (D-254); (c) rooms play Study rules, so Play records are not in rooms yet (D-255); (d) three buttons on the end screens. Report: docs/V13_REPORT.md. Rules hash 204feb8addcf0579. Human validation: NOT DONE.
+
+## V14 (branch v14 from origin/v13 at f8b1038)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Rooms offer Play | DONE | whole life or one episode, 2 to 4 seats, difficulty; economics second (D-257) |
+| 2 Play features in rooms | DONE | claims, calls with stakes, records, guesses, summaries, "Same table again" in the room (D-258, D-259) |
+| 3 Privacy per seat | DONE | `stateMessage` + `tests/server/room-privacy.test.ts`; 3 injected leaks caught (D-260) |
+| 4 Timeouts and drops | DONE | shared flow unchanged; every Play decision screen tested idle and dropped (D-261) |
+| 5 Multiplayer e2e | WRITTEN, NOT RUN | room server start denied; server-free room screen spec passes (D-262) |
+| 7 Guesses shown in rooms | DONE | everyone's guess beside the outcome; guess record on podiums; no coins (D-258) |
+| 6 Full gate | PARTIAL | typecheck, build, 307 unit tests, e2e 56 passed incl. 30-seed fit sweep, 375 px room screens, sim identical to v13; multiplayer and versions specs NOT RUN |
+
+Needs Amir: (a) run `tests/e2e/multiplayer.spec.ts` and `tests/e2e/versions.spec.ts` with the local room server (G.3); the Play room test has never run; (b) bots in a room remember each person's last-game record at half weight after "Same table again" (D-259); (c) marked guesses are visible to every seat, also in solo views (D-258); (d) a room's guess line may fold under "More" on full summaries. Report: docs/V14_REPORT.md. Rules hash bfa17ccbccf4f9f1. Human validation: NOT DONE.

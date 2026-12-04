@@ -135,7 +135,11 @@ function onMessage(m: ServerMessage): void {
     case 'WELCOME':
       // The server runs the engine and this page renders its views: both must use the same rules (D-75, D-83).
       // The server also checks the rules this page sends with JOIN; this covers a server built from other rules.
-      if (compareRules(m.rules, devRules.expect ?? currentRules()) === 'different') {
+      // V14 (D-257): and the same Play numbers, which Play rooms run (a server that sends them).
+      if (
+        compareRules(m.rules, devRules.expect ?? currentRules()) === 'different' ||
+        (m.playRules && !devRules.expect && compareRules(m.playRules, currentRules('PLAY')) === 'different')
+      ) {
         leaving = true;
         useRoom.setState({ fatal: 'VERSION_MISMATCH', status: 'closed' });
         ws?.close();
@@ -202,7 +206,7 @@ function open(code: string): void {
     const was = useRoom.getState().wasOpen;
     useRoom.setState({ status: 'open', wasOpen: true, restoredAt: was ? Date.now() : null });
     const token = savedToken(code);
-    send({ type: 'JOIN', name, ...(token ? { token } : {}), rules: devRules.send ?? currentRules() });
+    send({ type: 'JOIN', name, ...(token ? { token } : {}), rules: devRules.send ?? currentRules(), ...(devRules.send ? {} : { playRules: currentRules('PLAY') }) });
   };
   sock.onmessage = (e) => {
     const handle = () => {
@@ -235,7 +239,7 @@ function open(code: string): void {
 }
 
 /** Create a room on the server and return its code. */
-export async function createRoom(settings: { mode: Mode; level?: LevelId; difficulty: Difficulty }): Promise<string> {
+export async function createRoom(settings: RoomChoice): Promise<string> {
   const r = await fetch(`${ROOM_SERVER!.replace(/\/$/, '')}/rooms`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -278,8 +282,24 @@ export function leaveRoom(): void {
   }
 }
 
-export function startRoomGame(settings: { mode: Mode; level?: LevelId; difficulty: Difficulty }): void {
-  sendAction({ type: 'START', mode: settings.mode, difficulty: settings.difficulty, ...(settings.mode === 'SINGLE_LEVEL' ? { level: settings.level ?? 1 } : {}) });
+/** What the host chooses for a room (V14, D-257): Play (a whole life or one episode) or the economics mode. */
+export type RoomChoice = { mode: Mode; level?: LevelId; difficulty: Difficulty; nPlayers?: 2 | 3 | 4; ruleset?: 'PLAY' };
+
+export function startRoomGame(settings: RoomChoice): void {
+  const one = settings.mode === 'SINGLE_LEVEL' || settings.mode === 'EPISODE';
+  sendAction({
+    type: 'START',
+    mode: settings.mode,
+    difficulty: settings.difficulty,
+    ...(one ? { level: settings.level ?? 1 } : {}),
+    ...(settings.nPlayers ? { nPlayers: settings.nPlayers } : {}),
+    ...(settings.ruleset ? { ruleset: settings.ruleset } : {}),
+  });
+}
+
+/** V14 (D-259): host only, after the game: a new game at the same table in this room. */
+export function roomAgain(): void {
+  sendAction({ type: 'AGAIN' });
 }
 
 export function sendRoomMessage(msg: StructuredMessage): void {

@@ -34,12 +34,34 @@ const Target = () => (
   </svg>
 );
 
+/** V14 (D-258): a small crystal ball for a player's predictions this room session. */
+const Ball = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden className="inline-block align-[-1px]" fill="none" stroke="currentColor" strokeWidth="3">
+    <circle cx="12" cy="10" r="7" />
+    <path d="M6 21h12" strokeLinecap="round" />
+  </svg>
+);
+
+/** V14 (D-258): in a room, a player's predictions this room session (marked so far), or null. */
+export function guessRecordOf(v: ViewState, id: string): { right: number; guessed: number } | null {
+  const g = v.play?.guesses?.[id];
+  return g && g.guessed > 0 ? g : null;
+}
+
 /** The record in words, for screen readers (the podium's own label carries it). */
 export function recordLabel(v: ViewState, id: string): string {
   const x = recordOf(v, id);
   const prev = v.play?.remembered?.[id];
+  const room = !!v.play?.guesses;
+  const g = guessRecordOf(v, id);
   const now = t(x.c ? 'play.rec.a11y' : 'play.rec.a11yNoCalls', { name: shortName(v, id), k: x.k, m: x.m, r: x.r, c: x.c });
-  return prev ? `${now} ${t('play.rec.prevA11y', { k: prev.kept, m: prev.made })}` : now;
+  return [
+    now,
+    prev ? t(room ? 'play.rec.prevRoomA11y' : 'play.rec.prevA11y', { k: prev.kept, m: prev.made }) : '',
+    g ? t('play.rec.guessA11y', { r: g.right, g: g.guessed }) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 /** V13 (D-254): a looping arrow for the record bots remember from your previous game on this device. */
@@ -54,12 +76,13 @@ const Again = () => (
 export function RecordLine({ v, id }: { v: ViewState; id: string }) {
   const x = recordOf(v, id);
   const prev = v.play?.remembered?.[id];
-  if (!x.m && !x.c && !prev) return null;
+  const g = guessRecordOf(v, id);
+  if (!x.m && !x.c && !prev && !g) return null;
   const label = recordLabel(v, id);
   return (
     <span className="relative block whitespace-nowrap text-[13px] font-semibold leading-tight text-soft" title={label} data-record={id} data-record-k={x.k} data-record-m={x.m} data-record-r={x.r} data-record-c={x.c}>
       <span aria-hidden>
-        {(x.m > 0 || !prev) && (
+        {(x.m > 0 || (!prev && !g)) && (
           <>
             <Bubble /> {t('play.rec.claims', { k: x.k, m: x.m })}{' '}
           </>
@@ -71,8 +94,13 @@ export function RecordLine({ v, id }: { v: ViewState; id: string }) {
         )}
         {x.c > 0 && (
           <>
-            <Target /> {t('play.rec.calls', { r: x.r, c: x.c })}
+            <Target /> {t('play.rec.calls', { r: x.r, c: x.c })}{' '}
           </>
+        )}
+        {g && (
+          <span data-record-guess={`${g.right}/${g.guessed}`}>
+            <Ball /> {t('play.rec.guess', { r: g.right, g: g.guessed })}
+          </span>
         )}
       </span>
     </span>
@@ -100,7 +128,7 @@ export function guessOpen(v: ViewState): boolean {
   const d = PREDICTION[v.levelIndex];
   if (!d || !v.play || (v.phase.step !== d.step && v.phase.step !== d.alt)) return false;
   if (d.firstRoundOnly && v.round !== 1) return false;
-  return !(v.play.predictions ?? []).some((x) => x.level === v.levelIndex);
+  return !(v.play.predictions ?? []).some((x) => x.pid === v.viewer && x.level === v.levelIndex);
 }
 
 function optionLabel(v: ViewState, o: string): string {
@@ -134,9 +162,30 @@ export function GuessRow({ v }: { v: ViewState }) {
 
 /** The summary's line on the viewer's guess this episode, or null when they made none. */
 export function guessResult(v: ViewState): string | null {
-  const x = (v.play?.predictions ?? []).find((p) => p.level === v.levelIndex);
+  if (v.play?.guesses) return roomGuesses(v);
+  const x = (v.play?.predictions ?? []).find((p) => p.pid === v.viewer && p.level === v.levelIndex);
   if (!x || x.right === undefined) return null;
   return t('play.guess.result', { pick: optionLabel(v, x.pick), res: t(x.right ? 'play.guess.right' : 'play.guess.wrong') });
+}
+
+/**
+ * V14 (D-258): in a room, after the episode: what happened, then every player's guess with right or wrong, and
+ * "Only X guessed right." when exactly one of two or more guessers was. Null when nobody guessed.
+ */
+export function roomGuesses(v: ViewState): string | null {
+  const xs = (v.play?.predictions ?? []).filter((p) => p.level === v.levelIndex && p.right !== undefined);
+  if (!xs.length) return null;
+  const order = v.players.map((p) => p.id);
+  xs.sort((a, b) => order.indexOf(a.pid) - order.indexOf(b.pid));
+  const truth = xs[0].truth;
+  const answer = truth === undefined ? '' : truth === 'NOBODY' ? t('play.guess.NOBODY') : truth.split(',').map((id) => shortName(v, id)).join(', ');
+  const parts = [
+    answer ? t(`play.guess.answer.${xs[0].q}`, { x: answer }) : '',
+    ...xs.map((x) => t('play.guess.each', { name: shortName(v, x.pid), pick: optionLabel(v, x.pick), res: t(x.right ? 'play.guess.right' : 'play.guess.wrong') })),
+  ];
+  const right = xs.filter((x) => x.right);
+  if (xs.length > 1 && right.length === 1) parts.push(t('play.guess.onlyOne', { name: shortName(v, right[0].pid) }));
+  return parts.filter(Boolean).join(' ');
 }
 
 // ---------------------------------------------------------------------------------------------------------

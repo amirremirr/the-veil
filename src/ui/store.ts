@@ -6,7 +6,7 @@ import { canResume } from '../engine/version';
 import type { Action, Difficulty, GameState, LevelId, Ruleset, SetupConfig, ValuesCard } from '../engine/types';
 import { act as flowAct, settle } from '../shared/flow';
 import { withGuess } from './play/Table';
-import { leaveRoom, roomAct, sendRoomMessage } from './room';
+import { leaveRoom, roomAct, roomAgain, sendRoomMessage } from './room';
 import { clearPick } from './play/challenges';
 
 export type Screen = 'title' | 'howPlay' | 'mode' | 'setup' | 'playMode' | 'playSetup' | 'game' | 'archives' | 'settings' | 'about' | 'friends' | 'lobby';
@@ -269,6 +269,8 @@ export const useStore = create<Store>((set, get) => {
       get().start({ ...config, seed: sameSeed ? g.config.seed : undefined });
     },
     sameTable() {
+      // V14 (D-259): in a room the server starts it (host only), with the same people and bots.
+      if (get().online) return roomAgain();
       // V13 (D-253): a new game with the same bots and a new seed.
       const g = get().game;
       if (!g) return;

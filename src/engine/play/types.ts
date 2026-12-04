@@ -196,6 +196,8 @@ export interface PlayView {
   record: Record<PlayerId, { made: number; kept: number }>;
   /** V13 (D-254): solo play: the human's record from the previous game on this device, when bots remember it. */
   remembered?: Record<PlayerId, { made: number; kept: number }>;
+  /** V14 (D-258): rooms: each human's predictions this room session (marked, right). */
+  guesses?: Record<PlayerId, { guessed: number; right: number }>;
   /** Final scores of everyone, once every card is public. */
   finalScores: Record<PlayerId, number> | null;
   startingBank: number;

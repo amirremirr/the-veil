@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Difficulty, LevelId, Mode } from '../../engine/types';
 import { CODE_RE, cleanName } from '../../../server/src/protocol';
 import { useStore } from '../store';
+import { PLAY } from '../../engine/play/params';
 import { createRoom, joinRoom, leaveRoom, startRoomGame, useRoom } from '../room';
 import { t } from '../i18n';
 import { Avatar, FormCard, Page } from '../components/common';
@@ -31,8 +32,16 @@ export function Friends() {
   const [tab, setTab] = useState<'create' | 'join'>(friendsFor?.tab ?? 'create');
   const [name, setName] = useState(savedName());
   const [code, setCode] = useState(friendsFor?.code ?? '');
-  const [mode, setMode] = useState<Mode>('FULL_RUN');
+  // V14 (D-257): Play first (a whole life or one episode), the economics mode as the second option.
+  const [game, setGame] = useState<'PLAY' | 'STUDY'>('PLAY');
+  const [mode, setMode] = useState<Mode>('LIFE');
   const [level, setLevel] = useState<LevelId>(1);
+  const [seats, setSeats] = useState<2 | 3 | 4>(PLAY.DEFAULT_SEATS);
+  const pickGame = (g: 'PLAY' | 'STUDY') => {
+    setGame(g);
+    setMode(g === 'PLAY' ? 'LIFE' : 'FULL_RUN');
+  };
+  const one = mode === 'SINGLE_LEVEL' || mode === 'EPISODE';
   const [difficulty, setDifficulty] = useState<Difficulty>(settings.difficulty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +54,7 @@ export function Friends() {
     setError(null);
     setBusy(true);
     try {
-      if (tab === 'create') c = await createRoom({ mode, level: mode === 'SINGLE_LEVEL' ? level : undefined, difficulty });
+      if (tab === 'create') c = await createRoom({ mode, level: one ? level : undefined, difficulty, nPlayers: seats, ...(game === 'PLAY' ? { ruleset: 'PLAY' as const } : {}) });
       rememberName(n);
       joinRoom(c, n);
       go('lobby');
@@ -99,15 +108,58 @@ export function Friends() {
           {tab === 'create' && (
             <>
               <fieldset>
-                <legend className="label mb-1">{t('room.whatToPlay')}</legend>
-                <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t('room.whatToPlay')}>
-                  {(['FULL_RUN', 'SINGLE_LEVEL'] as Mode[]).map((m) => (
-                    <button key={m} type="button" aria-pressed={mode === m} className="choice block" onClick={() => setMode(m)}>
-                      <span className="block font-semibold">{t(m === 'FULL_RUN' ? 'room.fullGame' : 'room.oneLevel')}</span>
-                      <span className="block text-xs text-soft">{t(m === 'FULL_RUN' ? 'room.fullGameDesc' : 'room.oneLevelDesc')}</span>
+                <legend className="label mb-1">{t('room.whichGame')}</legend>
+                <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t('room.whichGame')}>
+                  {(['PLAY', 'STUDY'] as const).map((g) => (
+                    <button key={g} type="button" aria-pressed={game === g} className="choice block" data-room-game={g} onClick={() => pickGame(g)}>
+                      <span className="block font-semibold">{t(g === 'PLAY' ? 'play.choose.fun' : 'play.choose.econ')}</span>
+                      <span className="block text-xs text-soft">{t(g === 'PLAY' ? 'room.playDesc' : 'play.choose.econDesc')}</span>
                     </button>
                   ))}
                 </div>
+              </fieldset>
+              <fieldset>
+                <legend className="label mb-1">{t('room.whatToPlay')}</legend>
+                <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label={t('room.whatToPlay')}>
+                  {(game === 'PLAY' ? (['LIFE', 'EPISODE'] as Mode[]) : (['FULL_RUN', 'SINGLE_LEVEL'] as Mode[])).map((m) => (
+                    <button key={m} type="button" aria-pressed={mode === m} className="choice block" data-room-mode={m} onClick={() => setMode(m)}>
+                      <span className="block font-semibold">
+                        {t(m === 'LIFE' ? 'play.modes.life' : m === 'EPISODE' ? 'play.modes.episode' : m === 'FULL_RUN' ? 'room.fullGame' : 'room.oneLevel')}
+                      </span>
+                      <span className="block text-xs text-soft">
+                        {m === 'LIFE'
+                          ? t('play.modes.lifeDesc')
+                          : m === 'EPISODE'
+                            ? t('play.modes.episodeDesc', { bank: PLAY.EPISODE_STARTING_BANK })
+                            : t(m === 'FULL_RUN' ? 'room.fullGameDesc' : 'room.oneLevelDesc')}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {mode === 'EPISODE' && (
+                <fieldset>
+                  <legend className="label mb-1">{t('room.whichEpisode')}</legend>
+                  <div className="grid gap-2" role="group" aria-label={t('room.whichEpisode')}>
+                    {([1, 2, 3, 4, 5] as LevelId[]).map((n) => (
+                      <button key={n} type="button" aria-pressed={level === n} className="choice block" data-room-episode={n} onClick={() => setLevel(n)}>
+                        <span className="label block">{t('play.modes.ep', { n })}</span>
+                        <span className="block font-semibold">{t(`play.episodes.${n}.name`)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              <fieldset>
+                <legend className="label mb-1">{t('room.seats')}</legend>
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label={t('room.seats')}>
+                  {([2, 3, 4] as const).map((n) => (
+                    <button key={n} type="button" aria-pressed={seats === n} className="choice justify-center" data-room-seats={n} onClick={() => setSeats(n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <span className="mt-1 block text-xs text-soft">{t('room.seatsHint')}</span>
               </fieldset>
               {mode === 'SINGLE_LEVEL' && (
                 <fieldset>
@@ -191,9 +243,13 @@ export function Lobby() {
   const hostName = r.seats.find((s) => s.seat === r.host)?.name ?? '';
   const s = r.settings;
   const settingsLine = s
-    ? s.mode === 'FULL_RUN'
-      ? t('room.settingsFull', { difficulty: t(`setup.${s.difficulty}`) })
-      : t('room.settingsLevel', { n: s.level ?? 1, name: t(`levels.${s.level ?? 1}.name`), difficulty: t(`setup.${s.difficulty}`) })
+    ? s.mode === 'LIFE'
+      ? t('room.settingsLife', { difficulty: t(`setup.${s.difficulty}`) })
+      : s.mode === 'EPISODE'
+        ? t('room.settingsEpisode', { n: s.level ?? 1, name: t(`play.episodes.${s.level ?? 1}.name`), difficulty: t(`setup.${s.difficulty}`) })
+        : s.mode === 'FULL_RUN'
+          ? t('room.settingsFull', { difficulty: t(`setup.${s.difficulty}`) })
+          : t('room.settingsLevel', { n: s.level ?? 1, name: t(`levels.${s.level ?? 1}.name`), difficulty: t(`setup.${s.difficulty}`) })
     : '';
   const empty = Math.max(0, (s?.nPlayers ?? 4) - r.seats.length);
   return (
