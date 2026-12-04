@@ -41,7 +41,29 @@ interface RoomStore {
   pendingSince: number | null;
   /** A TopBar is on screen, so the "Thinking..." indicator sits there instead of floating. */
   topBar: boolean;
+  /** V16 (D-269): the host turned the room's chat off. */
+  chatOff: boolean;
+  /** V16 (D-268): the chat box's text. It stays until the server confirms the line (CHAT_OK). */
+  chatDraft: string;
+  /** V16 (D-268): the line being sent, or the last one that was not sent (and why). Null once confirmed. */
+  chatSend: ChatSend | null;
+  /** V16 (D-268): the chat sheet is open (kept here so a confirmed line can close it). */
+  chatOpen: boolean;
+  /** V16 (D-269): seats this device has muted in this room (their lines are hidden here only). */
+  muted: string[];
 }
+
+/** V16 (D-268): why a line was not sent: no connection, no answer in time, or the server's reason. */
+export type ChatFail = 'OFFLINE' | 'NO_ANSWER' | 'RATE' | 'OFF' | 'NO_CHAT' | 'NOT_NOW' | 'NO_LINES' | 'EMPTY' | 'TOO_LONG';
+export interface ChatSend {
+  /** The page's own id for the line; a retry of the same text reuses it, so the server never counts it twice. */
+  cid: string;
+  text: string;
+  state: 'sending' | 'failed';
+  reason?: ChatFail;
+}
+/** V16 (D-268): how long the page waits for CHAT_OK before it says "Not sent". */
+export const CHAT_WAIT_MS = 6000;
 
 const initial: RoomStore = {
   code: null,
@@ -64,6 +86,11 @@ const initial: RoomStore = {
   fatal: null,
   pendingSince: null,
   topBar: false,
+  chatOff: false,
+  chatDraft: '',
+  chatSend: null,
+  chatOpen: false,
+  muted: [],
 };
 
 export const useRoom = create<RoomStore>(() => ({ ...initial }));
@@ -82,6 +109,28 @@ function saveToken(code: string, token: string | null): void {
     else localStorage.removeItem(tokenKey(code));
   } catch {
     // Storage unavailable: reconnecting after a reload will not reclaim the seat.
+  }
+}
+
+const muteKey = (code: string) => `the-veil:room:${code}:muted`;
+function loadMuted(code: string): string[] {
+  try {
+    const x = JSON.parse(localStorage.getItem(muteKey(code)) ?? '[]') as unknown;
+    return Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** V16 (D-269): mute or unmute one player's chat on this device only (nobody else is told). */
+export function toggleMute(seat: string): void {
+  const r = useRoom.getState();
+  const muted = r.muted.includes(seat) ? r.muted.filter((x) => x !== seat) : [...r.muted, seat];
+  useRoom.setState({ muted });
+  try {
+    if (r.code) localStorage.setItem(muteKey(r.code), JSON.stringify(muted));
+  } catch {
+    // Storage unavailable: the mute lasts until the page closes.
   }
 }
 
@@ -146,10 +195,13 @@ function onMessage(m: ServerMessage): void {
         return;
       }
       saveToken(m.code, m.token);
-      useRoom.setState({ yourSeat: m.yourSeat, code: m.code, error: null });
+      useRoom.setState({ yourSeat: m.yourSeat, code: m.code, error: null, muted: loadMuted(m.code) });
       return;
     case 'LOBBY':
-      useRoom.setState({ seats: m.seats, host: m.host, settings: m.settings, started: m.started });
+      useRoom.setState({ seats: m.seats, host: m.host, settings: m.settings, started: m.started, chatOff: !!m.chatOff });
+      return;
+    case 'CHAT_OK':
+      chatDelivered(m.cid);
       return;
     case 'STATE': {
       const prev = r.view;
@@ -173,6 +225,9 @@ function onMessage(m: ServerMessage): void {
         error: null,
         pendingSince: null,
       });
+      // V16 (D-268): the line is in the game even if its CHAT_OK was lost on the way (a dropped connection).
+      const cs = useRoom.getState().chatSend;
+      if (cs && m.view.play?.chat?.some((c) => c.from === m.yourSeat && c.cid === cs.cid)) chatDelivered(cs.cid);
       return;
     }
     case 'ERROR':
@@ -190,8 +245,34 @@ function onMessage(m: ServerMessage): void {
         ws?.close();
         return;
       }
+      if (m.ref !== undefined) {
+        // V16 (D-268): a refused chat line: keep the draft and say why. A chat line is never a pending action.
+        const cs = useRoom.getState().chatSend;
+        useRoom.setState({ error: m.code, ...(cs && cs.cid === m.ref ? { chatSend: { ...cs, state: 'failed' as const, reason: m.reason ?? 'NOT_NOW' } } : {}) });
+        return;
+      }
       useRoom.setState({ error: m.code, pendingSince: null });
       return;
+  }
+}
+
+/** V16 (D-268): the server has the line: clear the draft and close the chat sheet. */
+function chatDelivered(cid: string): void {
+  const cs = useRoom.getState().chatSend;
+  if (!cs || cs.cid !== cid) return;
+  clearTimeout(chatTimer);
+  useRoom.setState({ chatSend: null, chatDraft: '', chatOpen: false });
+}
+
+let chatTimer: ReturnType<typeof setTimeout> | undefined;
+const newCid = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+/** A line still waiting for its answer when the connection drops was not sent (as far as this page knows). */
+function chatLost(): void {
+  const cs = useRoom.getState().chatSend;
+  if (cs?.state === 'sending') {
+    clearTimeout(chatTimer);
+    useRoom.setState({ chatSend: { ...cs, state: 'failed', reason: 'OFFLINE' } });
   }
 }
 
@@ -222,6 +303,7 @@ function open(code: string): void {
   sock.onclose = () => {
     if (ws !== sock) return;
     ws = null;
+    chatLost();
     if (leaving) {
       useRoom.setState({ status: 'closed' });
       return;
@@ -306,9 +388,32 @@ export function roomAgain(): void {
  * V15 (D-265): one chat line. Sent straight away, not through sendAction: a chat line must never block (or be
  * blocked by) the screen's own button. The server's engine checks every limit; a refused line comes back as
  * INVALID_ACTION. Dev and e2e builds call this through `__roomChat` to send a line the page itself would not.
+ * V16 (D-268): the line carries the page's own id (`cid`). The draft stays until the server answers CHAT_OK
+ * with that id; with no open connection, a refusal (ERROR with `ref`) or no answer in CHAT_WAIT_MS, the line is
+ * marked not sent, with the reason, and the draft stays for a retry. A retry of the same text reuses the id, so a
+ * line that did arrive (its answer lost) is never shown twice. Returns false when it could not even be sent.
  */
-export function sendRoomChat(text: string): void {
-  send({ type: 'CHAT', text });
+export function sendRoomChat(text: string): boolean {
+  const prev = useRoom.getState().chatSend;
+  if (prev?.state === 'sending' && prev.text === text) return true;
+  const cid = prev && prev.text === text ? prev.cid : newCid();
+  clearTimeout(chatTimer);
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    useRoom.setState({ chatSend: { cid, text, state: 'failed', reason: 'OFFLINE' } });
+    return false;
+  }
+  useRoom.setState({ chatSend: { cid, text, state: 'sending' } });
+  send({ type: 'CHAT', text, cid });
+  chatTimer = setTimeout(() => {
+    const cs = useRoom.getState().chatSend;
+    if (cs && cs.cid === cid && cs.state === 'sending') useRoom.setState({ chatSend: { ...cs, state: 'failed', reason: 'NO_ANSWER' } });
+  }, CHAT_WAIT_MS);
+  return true;
+}
+
+/** V16 (D-269): host only: turn the room's chat off or on for everyone (the server checks who sent it). */
+export function setRoomChat(on: boolean): void {
+  send({ type: 'SET_CHAT', on });
 }
 
 export function sendRoomMessage(msg: StructuredMessage): void {

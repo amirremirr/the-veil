@@ -361,7 +361,7 @@ export function step(s: GameState, action: Action): boolean {
     }
     case 'CHAT':
       // V15 (D-265): Play rooms only; every limit is checked in sendChat.
-      return sendChat(s, action.from, action.text);
+      return sendChat(s, action.from, action.text, action.cid);
     case 'SUBMIT_DECISION': {
       if (s.phase.kind !== 'DECIDE') return false;
       const d = def(s);

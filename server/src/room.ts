@@ -20,7 +20,9 @@ import {
   type Table,
   type TableAction,
 } from '../../src/shared/flow';
+import { chatHas, chatRefusal, type ChatRefusal } from '../../src/engine/play/chat';
 import {
+  CID_RE,
   LIMITS,
   VERSION_MESSAGES,
   joinRulesError,
@@ -59,6 +61,8 @@ interface Meta {
   started: boolean;
   /** Rules the game was started under (D-75). A log only replays the same under the same rules. */
   rules?: RulesVersion;
+  /** V16 (D-269): the host turned the room's chat off. */
+  chatOff?: boolean;
 }
 
 interface Flow {
@@ -225,7 +229,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     if (!this.meta) return this.send(ws, err('ROOM_CLOSED', 'This room has closed.'));
-    if (!this.allow(ws)) return this.send(ws, err('RATE_LIMITED', 'Too many messages. Slow down a little.'));
+    if (!this.allow(ws)) return this.send(ws, { ...err('RATE_LIMITED', 'Too many messages. Slow down a little.'), ...chatRef(raw, 'RATE') });
     const m = parseClientMessage(raw);
     if ('error' in m) return this.send(ws, err(m.error, m.error === 'TOO_LARGE' ? 'Message too large.' : 'Message not understood.'));
     const att = ws.deserializeAttachment() as Attachment;
@@ -236,11 +240,12 @@ export class Room extends DurableObject<Env> {
     if (m.type === 'LEAVE') return this.leave(ws, seat);
     if (m.type === 'START') return this.start(ws, seat, m);
     if (m.type === 'AGAIN') return this.again(ws, seat);
+    if (m.type === 'SET_CHAT') return this.setChat(ws, seat, m.on);
     if (!this.table) return this.send(ws, err('NOT_STARTED', 'The game has not started yet.'));
+    if (m.type === 'CHAT') return this.chat(ws, seat, m);
     // The server sets `from` from the connection's seat; nothing in the message can name a seat.
     let a: TableAction;
     if (m.type === 'SEND_MESSAGE') a = { type: 'SEND_MESSAGE', from: seat, msg: m.msg };
-    else if (m.type === 'CHAT') a = { type: 'CHAT', from: seat, text: m.text };
     else if (m.type === 'SUBMIT_DECISION') a = { type: 'DECIDE', from: seat, decision: m.decision };
     else if (m.type === 'SUBMIT_GUESSES') a = { type: 'GUESSES', from: seat, guesses: m.guesses };
     else a = { type: 'READY', from: seat };
@@ -374,6 +379,35 @@ export class Room extends DurableObject<Env> {
     this.savedLog = 0;
     this.flow = { held: {}, ready: [], deadline: null, deadlineKey: null };
     await this.commit(newTable(reduce(null as unknown as GameState, { type: 'START_RUN', config })));
+  }
+
+  /**
+   * V16 (D-268): one chat line. The sender always gets an answer: CHAT_OK with the line's client id once the line
+   * is in the game (also when an earlier try already put it there, so a retry never shows it twice), or ERROR
+   * INVALID_ACTION with the id and the reason. The page keeps the draft until CHAT_OK.
+   */
+  private async chat(ws: WebSocket, seat: PlayerId, m: Extract<ClientMessage, { type: 'CHAT' }>): Promise<void> {
+    const t = this.table!;
+    const ref = m.cid ? { ref: m.cid } : {};
+    const refuse = (reason: ChatRefusal | 'OFF') =>
+      this.send(ws, { ...err('INVALID_ACTION', reason === 'OFF' ? 'The host turned chat off.' : 'That message could not be sent.'), ...ref, reason });
+    if (m.cid && chatHas(t.game, seat, m.cid)) return this.send(ws, { v: 1, type: 'CHAT_OK', cid: m.cid });
+    if (this.meta!.chatOff) return refuse('OFF');
+    const why = chatRefusal(t.game, seat, m.text);
+    if (why) return refuse(why);
+    const next = tableStep(t, { type: 'CHAT', from: seat, text: m.text, ...(m.cid ? { cid: m.cid } : {}) }, this.connected());
+    if (!next) return refuse('NOT_NOW');
+    await this.commit(next);
+    if (m.cid) this.send(ws, { v: 1, type: 'CHAT_OK', cid: m.cid });
+  }
+
+  /** V16 (D-269): host only, any time: turn the room's chat off or on for everyone. Lines already sent stay in the log. */
+  private async setChat(ws: WebSocket, seat: PlayerId, on: boolean): Promise<void> {
+    const meta = this.meta!;
+    if (meta.host !== seat) return this.send(ws, err('NOT_HOST', 'Only the host can change this.'));
+    meta.chatOff = !on;
+    this.save();
+    this.broadcast(true);
   }
 
   private async leave(ws: WebSocket, seat: PlayerId): Promise<void> {
@@ -548,7 +582,7 @@ export class Room extends DurableObject<Env> {
     const here = this.connected();
     const seats: LobbySeat[] = this.seats.map((s) => ({ seat: s.id, name: s.name, connected: here.includes(s.id) }));
     const meta = this.meta!;
-    return { v: 1, type: 'LOBBY', code: meta.code, seats, host: meta.host, settings: meta.settings, started: meta.started };
+    return { v: 1, type: 'LOBBY', code: meta.code, seats, host: meta.host, settings: meta.settings, started: meta.started, ...(meta.chatOff ? { chatOff: true } : {}) };
   }
 
   /** Send every joined connection its own view. The lobby is sent when it changed (or to everyone on a join). */
@@ -581,8 +615,19 @@ function rulesetOf(meta: Meta): 'STUDY' | 'PLAY' {
   return meta.settings.ruleset ?? 'STUDY';
 }
 
-function err(code: ErrorCode, message: string): ServerMessage {
+function err(code: ErrorCode, message: string): Extract<ServerMessage, { type: 'ERROR' }> {
   return { v: 1, type: 'ERROR', code, message };
+}
+
+/** V16 (D-268): a refused message that was a chat line with a client id carries that id back (`ref`) and why. */
+function chatRef(raw: string | ArrayBuffer, reason: 'RATE'): { ref?: string; reason?: 'RATE' } {
+  if (typeof raw !== 'string' || raw.length > LIMITS.MESSAGE_BYTES) return {};
+  try {
+    const m = JSON.parse(raw) as { type?: unknown; cid?: unknown };
+    return m && m.type === 'CHAT' && typeof m.cid === 'string' && CID_RE.test(m.cid) ? { ref: m.cid, reason } : {};
+  } catch {
+    return {};
+  }
 }
 
 function randomToken(): string {
