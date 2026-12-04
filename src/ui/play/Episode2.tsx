@@ -6,6 +6,7 @@ import type { ViewState } from '../../engine/types';
 import type { P2Round } from '../../engine/play/ep2';
 import { BANDS } from '../../engine/play/ep2';
 import { PLAY } from '../../engine/play/params';
+import { perHour } from './preview2';
 import { useStore } from '../store';
 import { t } from '../i18n';
 import { ChoicesDid } from './Choices';
@@ -55,16 +56,19 @@ export function MyCards2({ v, next }: { v: ViewState; next: () => void }) {
   );
 }
 
+/** V18 (D-281): each tile says what one more hour pays you at that tax (preview2.ts perHour). */
 export function TaxScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
+  const lv = lv2(v);
   const [x, setX] = useState<number | null>(null);
   return (
     <Stage v={v} footer={<BigButton disabled={x === null} onClick={() => act(x)}>{t('play.l2.tax.submit')}</BigButton>}>
       <h1 className="h-show text-hero leading-tight">{t('play.l2.tax.title')}</h1>
       <p className="mt-1 text-small">{t('play.l2.tax.how')}</p>
+      <p className="mt-1 text-small font-semibold" data-tax-hour>{t('play.l2.tax.holds', { r: PLAY.L2.ROUNDS })} {t('play.l2.tax.hourHow')}</p>
       <div className="mt-auto grid grid-cols-3 gap-2 pt-3" role="group" aria-label={t('play.l2.tax.title')}>
         {PLAY.L2.TAX_OPTIONS.map((o) => (
-          <Tile key={o} on={x === o} title={pct(o)} desc={t(o === 0 ? 'play.l2.tax.none' : 'play.l2.tax.shared')} onClick={() => setX(o)} />
+          <Tile key={o} on={x === o} title={pct(o)} desc={t('play.l2.tax.perHour', { x: fmt1(perHour(lv.myTalent, lv.talentMult, o, v.players.length)) })} onClick={() => setX(o)} />
         ))}
       </div>
     </Stage>
@@ -144,6 +148,33 @@ export function IncomeScreen({ v }: { v: ViewState }) {
   );
 }
 
+/** V18 (D-284): what the audience believed about you last round (the engine's poll), or null (Hard shows no poll). */
+export function audienceRead(v: ViewState): string | null {
+  if (v.play!.pollMode === 'NEVER') return null;
+  const p = lv2(v).poll?.[v.viewer];
+  return p === undefined ? null : t('play.l2.read', { p: pct(p) });
+}
+
+/**
+ * V18 (D-282): the Hard Work Prize, explained once before the first vote: what you vote on, what you see, what is
+ * hidden, what the winner gets and how it is decided (src/engine/play/ep2.ts resolve PRIZE).
+ */
+export function PrizeRulesBeat({ v, next }: { v: ViewState; next: () => void }) {
+  const two = v.players.length === 2;
+  return (
+    <Stage v={v} footer={<BigButton beatNext onClick={next}>{t('play.l2.prizeRules.go')}</BigButton>}>
+      <div className="my-auto space-y-2" data-prize-rules>
+        <h1 className="h-show text-title leading-tight">{t('play.l2.prizeRules.title')}</h1>
+        <p className="text-body">{t('play.l2.prizeRules.what', { n: PLAY.HUSTLE_PRIZE })}</p>
+        <p className="text-small"><span className="font-bold">{t('play.l2.prizeRules.seeLabel')}</span> {t(v.play!.pollMode === 'NEVER' ? 'play.l2.prizeRules.seeNoPoll' : 'play.l2.prizeRules.see')}</p>
+        <p className="text-small"><span className="font-bold">{t('play.l2.prizeRules.hiddenLabel')}</span> {t('play.l2.prizeRules.hidden')}</p>
+        <p className="text-small">{t(two ? 'play.l2.prizeRules.howTwo' : 'play.l2.prizeRules.how')}</p>
+        <p className="text-small">{t('play.l2.prizeRules.caught')}</p>
+      </div>
+    </Stage>
+  );
+}
+
 /** READ: the Hustle Prize vote. Rows show income and the audience poll. */
 export function PrizeScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
@@ -191,8 +222,8 @@ export function PrizeBeat({ v, next }: { v: ViewState; next: () => void }) {
       <div className="my-auto" data-outcome>
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l2.won.label')}</p>
         {/* V11: a long result (a tie the audience broke) takes the title size, so the screen fits 360 x 760. */}
-        <h1 className={`h-show mt-1 ${head.length > 30 ? 'text-title' : 'text-hero'} leading-tight text-spot`}>{head}</h1>
-        <p className="mt-3 text-small"><span className="font-bold">{t('play.cast.prizeVotes')}</span> {v.players.map((p) => t('play.cast.votedFor', { a: shortName(v, p.id), b: r.votes?.[p.id] ? shortName(v, r.votes[p.id]!) : t('play.barBeat.noOne') })).join(', ')}</p>
+        <h1 className={`h-show mt-1 ${head.length > 30 || audienceRead(v) ? 'text-title' : 'text-hero'} leading-tight text-spot`}>{head}</h1>
+        <p className="mt-3 text-small"><span className="font-bold">{t('play.cast.prizeVotes')}</span> {v.players.map((p) => t('play.cast.votedFor', { a: shortName(v, p.id), b: r.votes?.[p.id] ? shortName(v, r.votes[p.id]!) : t('play.barBeat.noOne') })).join(', ')}{audienceRead(v) ? <span data-read> {audienceRead(v)}</span> : null}</p>
         {/* UI V4 (V3): what your choices did; it adds up to the bank change. */}
         <ChoicesDid v={v} />
         {giftLines(v, r.gifts as Record<string, Gift> | undefined) && <p className="mt-1 text-small" data-gifts>{giftLines(v, r.gifts as Record<string, Gift> | undefined)}</p>}
@@ -217,6 +248,7 @@ export function CardsReveal2({ v }: { v: ViewState }) {
     : t('play.l2.peak.none');
   // The twin of "Just a Worrier": a hard worker with bad dice.
   const unlucky = v.players.find((p) => avgE(p.id) >= 7 && Math.min(...lv.rounds.map((r) => r.luck?.[p.id] ?? 0)) < 0);
+  const pair = surprisePair(v);
   const bandOf = (e: number) => (e <= PLAY.L2.BANDS[0] ? 'LITTLE' : e <= PLAY.L2.BANDS[1] ? 'SOME' : 'LOT');
   const chipsOf = (id: string) =>
     lv.rounds.map((r, k) => {
@@ -261,12 +293,35 @@ export function CardsReveal2({ v }: { v: ViewState }) {
       </Details>
       <p className="h-show mt-2 text-lead leading-tight">{peak}</p>
       {unlucky && <p className="mt-1 text-small font-semibold">{t('play.l2.peak.unlucky', { name: shortName(v, unlucky.id) })}</p>}
+      {pair && <p className="mt-1 text-small" data-surprise>{t('play.l2.peak.pair', { r: pair.r, a: shortName(v, pair.a), ea: pair.ea, ya: coins(pair.ya), b: shortName(v, pair.b), eb: pair.eb, yb: coins(pair.yb) })}</p>}
       <div className="mt-2">
         
       </div>
     </>,
   );
   return <StagedReveal v={v} label={t('play.cards.label')} title={t('play.l2.peak.title')} steps={steps} final={final} onDone={() => act()} />;
+}
+
+/**
+ * V18 (D-284): the round where someone worked more hours than another but made less, with the biggest hour gap
+ * (the revealed hours and incomes; null when it never happened).
+ */
+export function surprisePair(v: ViewState): { r: number; a: string; ea: number; ya: number; b: string; eb: number; yb: number } | null {
+  const lv = lv2(v);
+  let best: ReturnType<typeof surprisePair> = null;
+  let gap = 0;
+  lv.rounds.forEach((r, k) => {
+    for (const a of v.players)
+      for (const b of v.players) {
+        const ea = r.effort?.[a.id], eb = r.effort?.[b.id], ya = r.y?.[a.id], yb = r.y?.[b.id];
+        if (ea === undefined || eb === undefined || ya === undefined || yb === undefined) continue;
+        if (ea > eb && ya < yb && ea - eb > gap) {
+          gap = ea - eb;
+          best = { r: k + 1, a: a.id, ea, ya, b: b.id, eb, yb };
+        }
+      }
+  });
+  return best;
 }
 
 export function summary2(v: ViewState): { lie: string } {

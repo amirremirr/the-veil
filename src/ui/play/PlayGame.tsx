@@ -19,8 +19,8 @@ import { HowItWorks } from './HowItWorks';
 import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
 import { eventText, timesWord } from './logic';
-import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, VoteScreen1, summary1 } from './Episode1';
-import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
+import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, RulesBeat1, VoteScreen1, summary1 } from './Episode1';
+import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
 import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
@@ -147,6 +147,8 @@ function DecisionFlow1({ v }: { v: ViewState }) {
   const next = () => setK((x) => x + 1);
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V18 (D-280): the four rules side by side, before round 1's claim (after the event, which can change the leak).
+  if (stepId === 'CLAIM' && v.round === 1 && k === beats.length + (evBanner ? 1 : 0)) return <RulesBeat1 v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -192,6 +194,8 @@ function DecisionFlow2({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCards2 v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V18 (D-282): the Hard Work Prize explained once, before the episode's first prize vote.
+  if (stepId === 'PRIZE' && v.round === 1 && k === 0) return <PrizeRulesBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -308,8 +312,15 @@ function Extra3({ v, lv }: { v: ViewState; lv: L3View }) {
 function Extra2({ v }: { v: ViewState }) {
   const lv = v.levelView as { rounds: Array<{ winners?: string[] }> };
   const w = lv.rounds[lv.rounds.length - 1]?.winners ?? [];
-  if (!w.length) return null;
-  return <p className="text-small font-semibold text-spot" data-carry-extra>{t('play.carry.prize', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) })}</p>;
+  const read = audienceRead(v);
+  if (!w.length && !read) return null;
+  return (
+    <p className="text-small font-semibold text-spot" data-carry-extra>
+      {w.length ? t('play.carry.prize', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) }) : ''}
+      {w.length && read ? ' ' : ''}
+      {read ?? ''}
+    </p>
+  );
 }
 
 /** V5 N3: Episode 4's extra line on the carried result: the HireBot rule the table chose. */

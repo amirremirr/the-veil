@@ -19,6 +19,7 @@ import { Coach } from './Coach';
 import { BigButton, Face, Note, Stage } from './OnAir';
 import { GiftBar, Tile, giftLines } from './Episode3';
 import { timesWord, ledgerRows } from './logic';
+import { bestRuleFor, cardUnderRules, kappa1, rulePreview } from './preview1';
 
 type Gift = { to: string; amount: number };
 
@@ -41,12 +42,96 @@ export function PeekScreen({ v }: { v: ViewState }) {
   const lv = lv1(v);
   return (
     <Stage v={v} footer={<BigButton disabled={x === null} onClick={() => act(x)}>{t('play.l1.peek.submit')}</BigButton>}>
-      <h1 className="h-show text-hero leading-tight">{t('play.l1.peek.title')}</h1>
-      <p className="mt-2 text-body">{t('play.l1.peek.how', { c: lv.peekCost })}</p>
-      <p className="mt-2 text-small font-semibold">{t('play.l1.peek.public')}</p>
+      {/* V18 (D-280): a size smaller, so the two lines on what a peek shows fit 360 x 760 under round 1's result. */}
+      <h1 className="h-show text-title leading-tight">{t('play.l1.peek.title')}</h1>
+      <p className="mt-1 text-small">{t('play.l1.peek.how', { c: lv.peekCost })} {t('play.l1.peek.only')}</p>
+      <p className="mt-1 text-small" data-peek-only>{t('play.l1.peek.why')}</p>
+      <p className="mt-1 text-small font-semibold">{t('play.l1.peek.public')}</p>
       <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
         <Tile on={x === true} title={t('play.l1.peek.yes')} desc={t('play.l1.peek.yesDesc', { c: lv.peekCost })} onClick={() => setX(true)} />
         <Tile on={x === false} title={t('play.l1.peek.no')} desc={t('play.l1.peek.noDesc', { c: lv.peekCost })} onClick={() => setX(false)} />
+      </div>
+    </Stage>
+  );
+}
+
+/**
+ * V18 (D-280): before round 1's claim, the four rules side by side. Each number is the engine's own outcome1,
+ * averaged over every deal of the public deck, so it uses nobody's card.
+ */
+export function RulesBeat1({ v, next }: { v: ViewState; next: () => void }) {
+  const lv = lv1(v);
+  const rows = rulePreview(lv.deck, v.players.length, kappa1(v, v.round));
+  const lo = Math.min(...lv.deck);
+  const hi = Math.max(...lv.deck);
+  const r0 = (x: number) => String(Math.round(x));
+  return (
+    <Stage v={v} footer={<BigButton beatNext onClick={next}>{t('play.l1.rules.go')}</BigButton>}>
+      <div className="my-auto" data-rules1>
+        <h1 className="h-show text-title leading-tight">{t('play.l1.rules.title')}</h1>
+        <p className="mt-1 text-small">{t('play.l1.rules.head')}</p>
+        <table className="mt-2 w-full text-small">
+          <thead>
+            <tr className="text-soft">
+              <th className="py-1 text-start font-semibold">{t('play.l1.rules.colRule')}</th>
+              <th className="py-1 text-end font-semibold">{t('play.l1.rules.colCard', { y: coins(lo) })}</th>
+              <th className="py-1 text-end font-semibold">{t('play.l1.rules.colCard', { y: coins(hi) })}</th>
+              <th className="py-1 text-end font-semibold">{t('play.l1.rules.colLeak')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.rule} className="border-t border-card" data-rule-row={r.rule}>
+                <td className="py-1.5 pe-1">
+                  <span className="block font-bold leading-tight">{ruleName(r.rule)}</span>
+                  <span className="block leading-tight text-soft">{t(`play.l1.rule.${r.rule}.desc`)}</span>
+                </td>
+                <td className="py-1.5 text-end font-semibold">{r0(r.low)}</td>
+                <td className="py-1.5 text-end font-semibold">{r0(r.high)}</td>
+                <td className="py-1.5 text-end">{r0(r.leak)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-small">{t('play.l1.rules.shared')} {t('play.l1.rules.leak')}</p>
+        <p className="mt-1 text-small text-soft">{t('play.l1.rules.avg')}</p>
+      </div>
+    </Stage>
+  );
+}
+
+/**
+ * V18 (D-283): after the reveal, your card under each rule (the last round's real incomes, exact), whether you kept
+ * your claims, and what the peekers did with what they saw.
+ */
+export function CardCheck1({ v, onDone }: { v: ViewState; onDone: () => void }) {
+  const lv = lv1(v);
+  const k = lv.rounds.length;
+  const r = lv.rounds[k - 1];
+  const me = v.viewer;
+  const rows = cardUnderRules(v, r, k);
+  const made = lv.rounds.filter((x) => x.claims[me] && x.claims[me] !== 'SILENT');
+  const kept = made.filter((x) => x.claims[me] === x.votes[me]).length;
+  const claimLine = made.length ? t('play.l1.check.kept', { k: kept, m: made.length }) : t('play.l1.check.noClaim');
+  const peekers = r.peeked;
+  const self = peekers.filter((id) => r.votes[id] === bestRuleFor(v, r, k, id)).length;
+  const lesson = peekers.length ? t('play.l1.check.peekers', { k: self, m: peekers.length }) : t('play.l1.check.noPeek');
+  return (
+    <Stage v={v} footer={<BigButton onClick={onDone}>{t('play.l1.check.go')}</BigButton>}>
+      <div className="my-auto" data-card-check>
+        <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l1.check.label')}</p>
+        <h1 className="h-show mt-1 text-title leading-tight">{t('play.l1.check.title')}</h1>
+        <p className="mt-1 text-small">{t('play.l1.check.sub', { r: k, y: coins(r.incomes[me]) })}</p>
+        <ul className="mt-2 space-y-1">
+          {rows.map((x) => (
+            <li key={x.rule} className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${x.rule === r.winner ? 'bg-spot text-onspot' : 'bg-card'}`} data-check-row={x.rule}>
+              <span className="flex-1 text-small font-bold">{ruleName(x.rule)}{x.rule === r.winner ? ` · ${t('play.l1.check.won')}` : ''}</span>
+              <span className="h-show text-lead">{coins(x.w)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-small font-semibold">{claimLine}</p>
+        <p className="mt-1 text-small">{lesson}</p>
       </div>
     </Stage>
   );
@@ -154,6 +239,7 @@ export function IncomesBeat({ v, next, last }: { v: ViewState; next: () => void;
 /** The peak: peekers' votes next to their incomes, and every claim stamped TRUE or LIE. */
 export function CardsReveal1({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
+  const [check, setCheck] = useState(false);
   const lv = lv1(v);
   const r2 = lv.rounds[lv.rounds.length - 1];
   const me = v.viewer;
@@ -201,7 +287,8 @@ export function CardsReveal1({ v }: { v: ViewState }) {
       </div>
     </>,
   );
-  return <StagedReveal v={v} label={t('play.cards.label')} title={t('play.l1.peak.title')} steps={steps} final={final} onDone={() => act()} />;
+  if (check) return <CardCheck1 v={v} onDone={() => act()} />;
+  return <StagedReveal v={v} label={t('play.cards.label')} title={t('play.l1.peak.title')} steps={steps} final={final} beatNext onDone={() => setCheck(true)} />;
 }
 
 export function summary1(v: ViewState): { lie: string } {

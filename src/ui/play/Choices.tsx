@@ -11,6 +11,8 @@ import { shortName } from '../game';
 import { ledgerRows } from './logic';
 import { MoneyLedger } from './Ledger';
 import { bandOf } from '../../engine/play/ep2';
+import { L2 } from '../../engine/params';
+import { multFor } from './preview2';
 import { useContext, useEffect, type ReactNode } from 'react';
 import { sfxMoney } from './sound';
 import type { L1View } from './Episode1';
@@ -104,7 +106,15 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     const lv = v.levelView as L2View;
     const r = lv.rounds[lv.rounds.length - 1];
     const luck = Math.round(r.luck?.[me] ?? 0);
-    rows.push({ kind: 'choice', text: t('play.did.worked', { e: r.effort?.[me] ?? 0 }), n: take('income') + take('hours') - luck });
+    // V18 (D-284): talent x hours, the cost of the hours and base pay as separate rows (income = base + talent x
+    // hours x pay per hour + die, src/engine/play/ep2.ts gross). Base pay joins the usual row.
+    const e = r.effort?.[me] ?? 0;
+    const income = take('income');
+    const base = L2.BASE_INCOME;
+    rows.push({ kind: 'choice', text: t('play.did.talentHours', { a: lv.myTalent, e, m: multFor(v, lv.rounds.length) }), n: income - luck - base });
+    const hours = take('hours');
+    if (hours) rows.push({ kind: 'choice', text: t('play.did.hoursCost', { e }), n: hours });
+    rows.push({ kind: 'usual', text: t('play.did.baseUsual'), n: base });
     const c = myClaim(vr);
     if (c) rows.push(claimRow(vr, t('play.cast.claim.effort', { b: t(`play.l2.band.${c}`).toLowerCase() }), c !== bandOf(r.effort?.[me] ?? 0)));
     rows.push({ kind: 'luck', text: t(luck >= 0 ? 'play.did.dieUp' : 'play.did.dieDown'), n: luck });

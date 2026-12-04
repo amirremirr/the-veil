@@ -1694,7 +1694,9 @@
         "yesDesc": "Pay {c} now. You vote knowing your income.",
         "no": "Stay blind",
         "noDesc": "Keep {c}. You vote blind.",
-        "submit": "Decide"
+        "submit": "Decide",
+        "only": "You see only your own card, not anyone else's.",
+        "why": "If you know your card, you can vote for the rule that pays it best."
       },
       "youKnow": "You peeked: income {y}.",
       "youDont": "Income: unknown.",
@@ -1731,6 +1733,28 @@
       "sum": {
         "lie": "{name} said {said} and voted {did}.",
         "lieYou": "You said {said} and voted {did}."
+      },
+      "rules": {
+        "title": "Four rules for sharing",
+        "head": "If this rule wins, what you keep on average this round:",
+        "colRule": "Rule",
+        "colCard": "Card {y}",
+        "colLeak": "Lost",
+        "shared": "Tax money is shared equally.",
+        "leak": "Some tax leaks away: more tax, a smaller total.",
+        "avg": "Averages over every deal of the cards, before living costs.",
+        "go": "Next"
+      },
+      "check": {
+        "label": "Behind the veil",
+        "title": "Your card under each rule",
+        "sub": "Round {r}: you got {y}. What you would keep, before peek costs and gifts:",
+        "won": "won",
+        "kept": "You kept {k} of {m} claims.",
+        "noClaim": "You made no claims.",
+        "peekers": "{k} of {m} who peeked voted for the rule that paid their own card best.",
+        "noPeek": "Nobody peeked. Every vote was made behind the veil.",
+        "go": "Next"
       }
     },
     "l2": {
@@ -1752,9 +1776,10 @@
       "tax": {
         "title": "What tax do you vote for?",
         "how": "The middle vote wins. With 2 or 4 players, the lower middle vote wins. Tax is shared, and some is lost.",
-        "none": "No tax",
-        "shared": "Shared out",
-        "submit": "Vote"
+        "submit": "Vote",
+        "holds": "It holds for all {r} rounds.",
+        "hourHow": "Each tile: what one more hour pays you, before the cost of the hour.",
+        "perHour": "1 more hour: +{x}"
       },
       "effort": {
         "tax": "Tax {t}",
@@ -1801,7 +1826,8 @@
         "star": "{name} won or shared the Hard Work Prize {n}x. Worked {e} hours a round. Best die {d}.",
         "starYou": "You won or shared the Hard Work Prize {n}x. You worked {e} hours a round. Best die {d}.",
         "none": "Nobody won outright. The table couldn't agree who worked hardest.",
-        "unlucky": "{name}: worked hard, rolled badly."
+        "unlucky": "{name}: worked hard, rolled badly.",
+        "pair": "Round {r}: {a} worked {ea} hours and made {ya}. {b} worked {eb} hours and made {yb}. Talent and dice did the rest."
       },
       "sum": {
         "lie": "{name} overclaimed effort {n}.",
@@ -1810,6 +1836,20 @@
       "taxIn": {
         "label": "The tax vote",
         "how": "The middle vote wins (the lower middle one with 2 or 4 players). It holds for the whole episode."
+      },
+      "read": "The audience thought you worked a lot: {p}.",
+      "prizeRules": {
+        "title": "The Hard Work Prize",
+        "what": "Each round, vote for who worked the most hours. The winner gets {n} coins.",
+        "seeLabel": "You see:",
+        "see": "everyone's income, their claims and the audience poll.",
+        "seeNoPoll": "everyone's income and their claims.",
+        "hiddenLabel": "Hidden:",
+        "hidden": "hours, talent and dice, until the end.",
+        "how": "Most votes wins. You can't vote for yourself. A tie goes to the audience's read.",
+        "howTwo": "With two of you, the votes always tie. The audience decides from income and claims.",
+        "caught": "Someone caught lying in a call can't win that round.",
+        "go": "To the vote"
       }
     },
     "l5": {
@@ -2373,7 +2413,6 @@
       "l1lost": "the table picked {rule}.",
       "peeked": "You peeked at your income.",
       "dealt": "you were dealt {y}.",
-      "worked": "You worked {e} hours (pay minus the cost of your hours).",
       "dieUp": "your die was kind.",
       "dieDown": "your die was unkind.",
       "prize": "the table gave you the Hard Work Prize.",
@@ -2405,7 +2444,10 @@
       "finaleUsual": "The finale covers your living costs.",
       "thisRound": "this round",
       "wheelHitCovered": "the wheel hit you, but cover paid.",
-      "lastTitle": "Last round"
+      "lastTitle": "Last round",
+      "talentHours": "Talent {a} x {e} hours x {m}.",
+      "hoursCost": "The cost of {e} hours.",
+      "baseUsual": "Base pay and living costs."
     },
     "styles": {
       "title": "Three style directions",
