@@ -1,4 +1,5 @@
 // V16 item 6 (D-271): why E4b fails in a life and not in a single Episode 4. Diagnosis only; nothing is tuned.
+// V16.1 (D-273): the same script measures the fix (earlier episodes' claims at half weight in claimCred).
 //   npx tsx sim/v16-e4b.ts --games 400 --players 2 --difficulty EASY --seed v15-confirm
 // Runs the same seeds as whole lives and as single Episode 4 games (bots only, as sim/episodes.ts does), and in
 // round 1 of Episode 4 (no Hiring Spree) records, for every Square who passed the test: trained or not, claimed
@@ -7,8 +8,8 @@
 // (made 0, kept 0, as at the start of a single episode) would have crossed the hiring line. E4b is the share of
 // these passing Squares hired complex (quota picks excluded), pooled over games, as sim/metrics.ts counts it.
 import { createInitialState, step } from '../src/engine/engine';
-import { PLAY } from '../src/engine/play/params';
 import { claimCred, judgeRead, p4Params } from '../src/engine/play/ep4';
+import { PLAY } from '../src/engine/play/params';
 import type { Difficulty, GameState, PlayerId } from '../src/engine/types';
 
 function arg(name: string, def: string): string {
@@ -60,9 +61,10 @@ function playOne(mode: 'LIFE' | 'EPISODE', seed: string): Row[] {
         s.players.map((p) => {
           const r = s.reliability[p.id] ?? { made: 0, kept: 0 };
           const k = claimCred(s, p.id);
-          // claimCred with made = kept = 0 (a single episode's start): CLAIM_WEIGHT_EP4 x the table's mean honesty.
-          const honesty = ((k / PLAY.CLAIM_WEIGHT_EP4) * (r.made + 2) - r.kept) / 2;
-          return [p.id, { k, fresh: PLAY.CLAIM_WEIGHT_EP4 * honesty, made: r.made, kept: r.kept }];
+          // claimCred with no record at all (a single episode's start), computed by claimCred itself on a copy.
+          const blank = { ...s, reliability: { ...s.reliability, [p.id]: { made: 0, kept: 0 } }, levelState: { ...(s.levelState as object), earlier: {} } } as GameState;
+          const fresh = claimCred(blank, p.id);
+          return [p.id, { k, fresh, made: r.made, kept: r.kept }];
         }),
       );
     const l = s.levelState as L4;
@@ -131,6 +133,14 @@ for (const mode of ['LIFE', 'EPISODE'] as const) {
   const cl = rows.filter((r) => r.claimed);
   out.push(`  claimants: mean k ${mean(cl.map((r) => r.k)).toFixed(3)} (fresh ${mean(cl.map((r) => r.k0)).toFixed(3)}), mean claims made before Ep4 ${mean(cl.map((r) => r.made)).toFixed(2)}, kept ${mean(cl.map((r) => r.kept)).toFixed(2)}`);
   out.push(`  claimants: mean test meter ${mean(cl.map((r) => r.meter)).toFixed(3)}, mean read ${mean(cl.map((r) => r.read)).toFixed(3)}`);
+  const clean = cl.filter((r) => r.made > 0 && r.kept === r.made);
+  out.push(`  claimants with a clean record (every earlier claim kept, n ${clean.length}): mean k ${mean(clean.map((r) => r.k)).toFixed(3)}, mean claims ${mean(clean.map((r) => r.made)).toFixed(2)}; hiring line needs k >= 0.238`);
+  // A clean record of 8 earlier claims, all kept (about what a bot brings to Episode 4 on Easy): the weight before
+  // V16.1 (all claims at full weight) and now (earlier claims at half), from this cell's mean no-record weight.
+  const f = mean(rows.map((r) => r.k0));
+  const W = PLAY.CLAIM_WEIGHT_EP4;
+  const p = f / W;
+  out.push(`  clean record of 8 earlier claims, all kept, at this cell's table honesty: k full weight ${(W * (8 + 2 * p) / 10).toFixed(3)}, half weight ${(W * (4 + 2 * p) / 6).toFixed(3)}, no record ${f.toFixed(3)}`);
   const hired = rows.filter((r) => r.hired);
   out.push(`  hires: ${hired.length}; with a record better than fresh (k > fresh k): ${hired.filter((r) => r.k > r.k0 + 1e-9).length}; would not be hired with a fresh record: ${hired.filter((r) => !r.hiredFresh).length}`);
   const pol: Record<string, number> = {};

@@ -92,6 +92,90 @@ npx tsx sim/v16-e4b.ts --games 400 --players N --difficulty D --seed v15-confirm
 npm run sim -- --ruleset PLAY --mode LIFE --games 400 --players 4 --difficulty NORMAL --seed v15-confirm
 ```
 
-Rules hash e33e79f5718106d4.
+V16 rules hash e33e79f5718106d4.
+
+## V16.1: earlier episodes' claims at half weight in Episode 4 (D-273)
+
+Owner's instruction, on `v16` after `9b87929`. Not merged. In Episode 4, when HireBot weighs a "trained" claim (`claimCred` in `src/engine/play/ep4.ts`), claims from earlier episodes of a life now count at half weight (`PLAY.MEMORY_WEIGHT`, the weight bots give a remembered record from a previous game since v13) and Episode 4's own claims at full weight. The record as it stood when Episode 4 began is kept in `P4State.earlier`. Nothing else changed. New unit test: `tests/engine/play-ep4-v161.test.ts` (3 tests).
+
+**Target missed in one cell.** The instruction was to report the closest result and stop if E4b stayed above 10% in any life cell; it did (2 seats Easy). The owner then asked for the gate and the push of this partial fix, so it is on `v16`.
+
+Seeds and cells as in the D-271 diagnosis: `v15-confirm-0..399`, 400 bot games per cell, LIFE and single Episode 4. Before: the base grid `docs/sim-baselines/32827025ab3c6750/` (rules unchanged between it and `9b87929` for bots, D-271) and `before-ep4-*` re-run at `9b87929`. After: `docs/sim-baselines/v16.1/`.
+
+### E4b: passing Squares hired for the complex job (target at most 10%)
+
+| Cell | LIFE before | LIFE after | Single Episode 4, before = after |
+|---|---|---|---|
+| 2 seats Easy | 21.7% ± 4.9 | **18.8% ± 4.6 (FAIL)** | identical |
+| 2 seats Normal | 19.4% ± 4.9 | 4.5% ± 2.6 | identical |
+| 2 seats Hard | 0.0% | 0.0% | identical |
+| 3 seats Easy | 23.5% ± 4.0 | 5.9% ± 2.2 | identical |
+| 3 seats Normal | 5.1% ± 2.0 | 0.0% | identical |
+| 3 seats Hard | 0.0% | 0.0% | identical |
+| 4 seats Easy | 23.8% ± 3.1 | 0.0% | identical |
+| 4 seats Normal | 0.0% | 0.0% | identical |
+| 4 seats Hard | 0.0% | 0.0% | identical |
+
+Single Episode 4 output is identical line for line in all 9 cells: a single episode has no earlier claims, so the weight is the same as before.
+
+### Who claims, who trained, and the claim weight (LIFE, round 1 of Episode 4, passing Squares)
+
+| Cell | Claimed TRAINED, before | Claimed TRAINED, after | Trained | Clean-record k, after (n) |
+|---|---|---|---|---|
+| 2 seats Easy | 23.2% | 23.2% | 15.9% | 0.241 (16) |
+| 2 seats Normal | 28.4% | 16.4% | 13.4% | 0.235 (6) |
+| 3 seats Easy | 27.7% | 16.0% | 13.4% | 0.236 (18) |
+| 3 seats Normal | 16.2% | 12.0% | 12.0% | 0.225 (6) |
+| 4 seats Easy | 28.6% | 14.3% | 14.3% | 0.233 (22) |
+| Hard, 4 seats Normal | equal to trained | equal to trained | 7.1% to 7.7% | 0.210 to 0.222 |
+
+A claim moves a passing Square's read (test meter 0.533) over the hiring line (0.6) exactly when k >= 0.238. Clean record: every earlier claim kept (about 7 to 8 claims by Episode 4). For a clean record of 8 kept claims at each cell's table honesty, k with full weight / half weight / no record: 2 seats Easy 0.242 / 0.237 / 0.210; 3 seats Easy 0.241 / 0.235 / 0.205; 4 seats Easy 0.241 / 0.235 / 0.206; 2 seats Normal 0.236 / 0.227 / 0.180.
+
+**Why 2 seats Easy still fails.** Its table honesty is the highest of the nine cells, so even with no record the weight is 0.210, and a clean record at half weight lands on the line. With a fresh record on the same reads, 8.7% ± 3.0 of passing Squares there would be hired, so the earlier record is not the whole cause in that cell, and untrained Squares there still claim (23.2% claim, 15.9% trained). Nothing else was tuned, as instructed. Options for Amir are under Needs Amir below.
+
+### Other Episode 4 checks and the life
+
+E4a (Circle minus Square gap positive, bot judges) passes everywhere, within 2 points of before: 73.5, 75.3, 74.8, 75.8, 73.8, 74.5, 86.0, 85.0, 86.0% (2, 3, 4 seats x Easy, Normal, Hard). In the life grid the only status changes are E4b passing at 2 seats Normal, 3 seats Easy and 4 seats Easy; every other check keeps its before status (Episode 3 E3a and E3c, F-c and F-d at 2 seats; bank by seat at 3 and 4 seats), with values within about 0.3 points. The single Episode 4 checks (lie success, B.1, S-a to S-c, contested hires, F-d, F-f) are unchanged, line for line.
+
+### Gate (V16.1)
+
+| Check | Result |
+|---|---|
+| Typecheck (app and server) | pass |
+| Build with rules-version check | pass, rules hash `1aeb06b451cb1f03` (engine changed) |
+| `npm test` | 37 files, 325 tests, all pass (golden included); new: 3 in `tests/engine/play-ep4-v161.test.ts` |
+| e2e (`PW_NO_ROOM=1`) | 63 passed, 0 failed, 47 skipped by project rules (same counts as V16), including the 30-seed fit sweep at 360 x 760 |
+| Room specs on a local server (`multiplayer.spec.ts`, `versions.spec.ts`) | 7 of 7 pass with `wrangler dev` on 127.0.0.1:8788; server stopped afterwards. `npm ci` in `server/` was not run: it deletes `node_modules`, which A.2 forbids; the installed packages were used |
+| Walkthroughs at 375 x 760 | Episode 4: 19 screens; a whole life: 72 screens; tallest 760 px, 0 overlaps, 0 horizontal scroll |
+| Sim speed check (G.2) | 50 lives, 4 seats, Normal: 13.4 s (limit 60 s) |
+| Confirming sim | the 9-cell grid above, LIFE and single Episode 4, cached under `docs/sim-baselines/1aeb06b451cb1f03/`; 2 seats Easy re-run after the hash was regenerated is identical line for line (`confirm-2seats-EASY-final-code.txt`); the simulator exits 1 because of the reported and gate failures listed above |
+
+### Needs Amir (V16.1)
+
+1. **E4b at 2 seats Easy in a life: 18.8% ± 4.6** against a cap of 10%. Choices: count only Episode 4's own claims (memory weight 0 in `claimCred`); a lower weight for earlier claims in Episode 4 only; cap k below 0.238 for a passing Square; or a different E4b cap for 2-seat Easy lives. Not chosen here, as instructed.
+2. Claims from earlier episodes now count at half in Episode 4 in a life, so a player's honest record from Episodes 1 to 3 helps less there than before. No one has played it.
+
+### Time per phase (V16.1)
+
+| Phase | Wall clock |
+|---|---|
+| Reading and coding (`claimCred`, `P4State.earlier`, diagnosis script) | 11:42 to 11:44, 2 min |
+| Simulations (speed check, 9 cells x LIFE, single Episode 4 before and after, diagnosis) | 11:44:38 to 11:52:36, 8 min |
+| Reading the results and the stop report | 11:52 to 11:54, 2 min |
+| Waiting for the owner's decision | 11:54 to 12:00, 6 min |
+| Typecheck, build, unit tests | 12:00 to 12:02, 2 min |
+| e2e (unit test and docs written meanwhile) | 12:02 to 12:08, 6 min |
+| Room specs on the local server | 12:08 to 12:11, 3 min |
+| Walkthroughs and the confirming cell | 12:11 to 12:14, 3 min |
+
+### Commands (V16.1)
+
+```
+npx tsx sim/v16-e4b.ts --games 400 --players N --difficulty D --seed v15-confirm                       # 9 cells, LIFE and EPISODE
+npm run sim -- --ruleset PLAY --mode LIFE --games 400 --players N --difficulty D --seed v15-confirm    # 9 cells
+npm run sim -- --ruleset PLAY --mode EPISODE --episode 4 --games 400 --players N --difficulty D --seed v15-confirm
+```
+
+Rules hash 1aeb06b451cb1f03.
 
 Human validation: NOT DONE

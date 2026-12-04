@@ -264,3 +264,13 @@ Needs Amir: (a) bots calling from Episode 3 while people call from Episode 1 in 
 | 8 Full gate | DONE | typecheck, build, 322 unit tests, e2e 63 passed incl. fit sweep, desktop and overlap; 7 room specs on a local server; walkthroughs Ep1 to Ep5 and a life; one sim cell identical to the base |
 
 Needs Amir: (a) E4b in a life: fix the record carry-over or change the cap (D-271); (b) the strip covers text under the stage for up to 5 s; (c) chat off hides earlier lines; (d) no filter, mute per device. Report: docs/V16_REPORT.md. Rules hash e33e79f5718106d4. Human validation: NOT DONE.
+
+## V16.1 (branch v16, on 9b87929)
+
+| Item | Status | Notes |
+|---|---|---|
+| E4b fix (D-273) | PARTIAL | earlier episodes' claims at half weight in `claimCred`; E4b in a life now passes in 8 of 9 cells; 2 seats Easy 21.7% to 18.8% ± 4.6 (cap 10%): FAIL, reported as the closest result, nothing else tuned |
+| Measurement | DONE | D-271 seeds and cells, 400 games, LIFE and single Episode 4; single Episode 4 identical line for line; E4a passes everywhere |
+| Full gate | DONE | typecheck, build, 325 unit tests, e2e 63 passed incl. fit sweep, 7 room specs on a local server, walkthroughs Ep4 and a life, one sim cell identical |
+
+Needs Amir: E4b at 2 seats Easy in a life (D-273 lists the choices). Report: docs/V16_REPORT.md (V16.1). Rules hash 1aeb06b451cb1f03. Human validation: NOT DONE.

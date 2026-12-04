@@ -66,6 +66,11 @@ export interface P4State {
   judge: PlayerId;
   /** V6 (D-217): the seat index that judges round 1, drawn on the game stream. */
   judgeStart?: number;
+  /**
+   * V16.1 (D-273): each player's claim record as it stood when Episode 4 began (claims from earlier episodes of a
+   * life; all zero in a single episode). HireBot weighs these at PLAY.MEMORY_WEIGHT and Episode 4's own at full weight.
+   */
+  earlier?: Record<PlayerId, { made: number; kept: number }>;
   current?: Partial<P4Round>;
   rounds: P4Round[];
 }
@@ -165,12 +170,20 @@ export function judgeRead(meter: number, claimed: boolean, k: number): number {
   return odds / (1 + odds);
 }
 
-/** k for a worker: CLAIM_WEIGHT_EP4 x (kept + 2 x the table's mean honesty) / (made + 2). */
+/**
+ * k for a worker: CLAIM_WEIGHT_EP4 x (kept + 2 x the table's mean honesty) / (made + 2). V16.1 (D-273): claims
+ * from earlier episodes of a life count at PLAY.MEMORY_WEIGHT (half), as bots weigh a remembered record from a
+ * previous game (D-254); Episode 4's own claims count in full.
+ */
 export function claimCred(s: GameState, pid: PlayerId): number {
   const ranges = s.players.map((p) => honestyRange(s, p.isHuman || !p.botProfile ? 'AUTO' : p.botProfile.key));
   const prior = mean(ranges.map(([lo, hi]) => (lo + hi) / 2));
-  const r = s.reliability[pid] ?? { made: 0, kept: 0 };
-  return PLAY.CLAIM_WEIGHT_EP4 * ((r.kept + 2 * prior) / (r.made + 2));
+  const all = s.reliability[pid] ?? { made: 0, kept: 0 };
+  const before = (s.levelState as P4State).earlier?.[pid] ?? { made: 0, kept: 0 };
+  const w = PLAY.MEMORY_WEIGHT;
+  const made = all.made - before.made + w * before.made;
+  const kept = all.kept - before.kept + w * before.kept;
+  return PLAY.CLAIM_WEIGHT_EP4 * ((kept + 2 * prior) / (made + 2));
 }
 
 /** The judge's pay given the hires and the workers' true skill. */
@@ -486,7 +499,9 @@ export const playLevel4: LevelDefinition = {
       pl.publicInfo.care = care[id];
     }
     const judgeStart = Math.floor(g.next() * n);
-    s.levelState = { groups, care, priors: { CIRCLE: L4.PRIOR_CIRCLE, SQUARE: L4.PRIOR_SQUARE, POOL: null }, policy: 'A', costs: {}, judge: judgeOf(s, 1, judgeStart), judgeStart, rounds: [] } satisfies P4State;
+    // V16.1 (D-273): the claim record from earlier episodes, kept apart so HireBot can weigh it at half.
+    const earlier = Object.fromEntries(pids.map((id) => [id, { made: s.reliability[id]?.made ?? 0, kept: s.reliability[id]?.kept ?? 0 }]));
+    s.levelState = { groups, care, priors: { CIRCLE: L4.PRIOR_CIRCLE, SQUARE: L4.PRIOR_SQUARE, POOL: null }, policy: 'A', costs: {}, judge: judgeOf(s, 1, judgeStart), judgeStart, earlier, rounds: [] } satisfies P4State;
     // Episode 4's hidden fact is training, read through the meter and the claim; Episode 3's tables are cleared.
     const pl = s.play!;
     pl.joint = {};
