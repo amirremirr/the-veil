@@ -279,7 +279,7 @@ The aim: the same quality of evidence in a fraction of the time. Section A still
 ### G.3 Tests
 - While working, run only the unit tests and e2e specs for what you touched. Run the full gate (A.4) once at the end of each stage.
 - **Run the multiplayer and versions specs locally**, as part of the final gate:
-  1. In `server/`: `npm ci`, then start `npx wrangler dev --var DEV:1 --port 8788 --ip 127.0.0.1` in the background (local simulation only; no login, no deploy).
+  1. In `server/`: run `npm ci` only if `server/node_modules` is missing (A.2: never delete an existing install), then start `npx wrangler dev --var DEV:1 --port 8788 --ip 127.0.0.1` in the background (local simulation only; no login, no deploy).
   2. From the repo root, with `NO_PROXY=127.0.0.1,localhost` set: `npx playwright test tests/e2e/multiplayer.spec.ts tests/e2e/versions.spec.ts --workers=1 --project=desktop`.
   3. Stop the local server afterwards.
   If the local server cannot start in your environment, say so in the final message; do not mark the specs as passed.
