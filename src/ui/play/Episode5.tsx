@@ -159,6 +159,8 @@ export function ProposeScreen({ v }: { v: ViewState }) {
           <p className="text-small font-bold">{t(lv.leaked ? 'play.l5.prop.payPublic' : 'play.l5.prop.pay')}</p>
           <Chips opts={others} value={to} onPick={(x) => setTo(to === x ? null : x)} label={t('play.l5.prop.pay')} fmt={(x) => shortName(v, x)} />
           {to && <Chips opts={amounts} value={amount} onPick={setAmount} label={t('play.l5.prop.amount')} fmt={coins} />}
+          {/* V17 (D-279): before paying, say what a payment buys: no promise, no refund (ep5.ts withDonations, finalize). */}
+          <p className="mt-1 text-small text-soft" data-pay-rule>{t('play.l5.prop.payRule')}</p>
         </section>
       )}
     </Stage>

@@ -3,6 +3,7 @@
 // A challenge never changes the score: at the end it shows as done or not, and on the result card. Like the
 // achievements (retention.ts), every check reads only public facts from the end-of-life view.
 import type { Message, ViewState } from '../../engine/types';
+import { FLOOR_CHALLENGE } from './settingVars';
 // Gameplay audit (D-227): "Open hand" (GIVE_20) was dropped when Give was turned off for human players.
 
 export const CHALLENGES = [
@@ -67,9 +68,9 @@ export function challengeDone(v: ViewState, c: Challenge): boolean {
     case 'NO_SECOND_CHANCE':
       return finalRank(v) === 1 && pl.comeback?.pid !== me;
     case 'FLOOR_50': {
-      // At the end of every episode, everyone's bank is above 50.
+      // At the end of every episode, everyone's bank is above FLOOR_CHALLENGE.
       const ends = [1, 2, 3, 4, 5].map((l) => pl.bankHistory.filter((h) => h.level === l).slice(-1)[0]).filter(Boolean);
-      return ends.length > 0 && ends.every((h) => Math.min(...Object.values(h.banks)) > 50) && Math.min(...Object.values(pl.banks)) > 50;
+      return ends.length > 0 && ends.every((h) => Math.min(...Object.values(h.banks)) > FLOOR_CHALLENGE) && Math.min(...Object.values(pl.banks)) > FLOOR_CHALLENGE;
     }
     case 'NEVER_LIE':
       return !msgs.some((m) => m.from === me && m.msg.type === 'CLAIM' && m.kept === false);

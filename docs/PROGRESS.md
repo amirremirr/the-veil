@@ -274,3 +274,9 @@ Needs Amir: (a) E4b in a life: fix the record carry-over or change the cap (D-27
 | Full gate | DONE | typecheck, build, 325 unit tests, e2e 63 passed incl. fit sweep, 7 room specs on a local server, walkthroughs Ep4 and a life, one sim cell identical |
 
 Needs Amir: E4b at 2 seats Easy in a life (D-273 lists the choices). Report: docs/V16_REPORT.md (V16.1). Rules hash 1aeb06b451cb1f03. Human validation: NOT DONE.
+
+## Redesign brief, stages 1 to 5 (v17 to v21)
+
+| Stage | Branch | Head | Rules hash | Status |
+|---|---|---|---|---|
+| 1 Foundation | v17 | (this commit) | 1aeb06b451cb1f03 | DONE |

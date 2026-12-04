@@ -904,7 +904,7 @@
       "bank": "Bank",
       "you": "You",
       "rank": "#{n}",
-      "rankLabel": "Rank {n}",
+      "rankLabel": "Place {n}",
       "chat": "Chat ({n})",
       "menu": "Menu",
       "ranking": "Ranking",
@@ -925,7 +925,7 @@
         "STORM": {
           "name": "Storm Season",
           "text": "The weather department has filed a complaint against the weather.",
-          "effect": "Every risk is 1.5 times higher this round (at most 90%)."
+          "effect": "Every risk is {stormMult} times higher this round (at most {stormCap})."
         },
         "GYM_SALE": {
           "name": "Gym Sale",
@@ -935,7 +935,7 @@
         "PRICE_WAR": {
           "name": "Price War",
           "text": "A rival insurer mocked SafeHands on the radio. SafeHands panicked.",
-          "effect": "Cover costs 20% less this round. Next round's price is still set from buyers."
+          "effect": "Cover costs {priceCut} less this round. Next round's price is still set from buyers."
         },
         "BREAKTHROUGH": {
           "name": "Medical Breakthrough",
@@ -962,12 +962,12 @@
         "BOOM": {
           "name": "Economic Boom",
           "text": "Everything is up. Nobody knows why. Everyone takes credit.",
-          "effect": "Every income is 1.2 times higher this round."
+          "effect": "Every income is {boom} times higher this round."
         },
         "CRASH": {
           "name": "Market Crash",
           "text": "Analysts say it's temporary. Analysts said that last time.",
-          "effect": "Every income is 0.8 times lower this round."
+          "effect": "Every income is {crash} times what it would be this round."
         },
         "STRIKE": {
           "name": "Tax Office on Strike",
@@ -977,12 +977,12 @@
         "INHERITANCE": {
           "name": "Surprise Inheritance",
           "text": "A distant relative you never met remembered you.",
-          "effect": "One random player gets 60 coins after taxes."
+          "effect": "One random player gets {inherit} coins after taxes."
         },
         "LOTTERY": {
           "name": "Lottery Fever",
           "text": "The top card got a glow-up.",
-          "effect": "The top income card is 400 this round."
+          "effect": "The top income card is {lottery} this round."
         }
       },
       "L2": {
@@ -994,22 +994,22 @@
         "LUCKY": {
           "name": "Lucky Week",
           "text": "Mercury is in retrograde, in a good way.",
-          "effect": "Every luck die face is 1.5 times bigger this round."
+          "effect": "Every luck die face is {lucky} times bigger this round."
         },
         "OVERTIME": {
           "name": "Overtime Bonanza",
           "text": "The boss found the overtime budget in a drawer.",
-          "effect": "Each hour earns 5 x talent this round."
+          "effect": "Each hour earns {overtime} x talent this round."
         },
         "BURNOUT": {
           "name": "Burnout Season",
           "text": "Everyone is tired. Even the coffee is tired.",
-          "effect": "Effort costs 0.6 x hours squared instead of 0.4 this round."
+          "effect": "Effort costs {burnout} x hours squared instead of {effortCost} this round."
         },
         "VIRAL": {
           "name": "Viral Video",
           "text": "Someone's cat did something. Money followed.",
-          "effect": "One random player's luck is 80 higher this round."
+          "effect": "One random player's luck is {viral} higher this round."
         },
         "WIFI": {
           "name": "Bad Wi-Fi Week",
@@ -1031,27 +1031,27 @@
         "SPREE": {
           "name": "Hiring Spree",
           "text": "The board wants growth. Any growth.",
-          "effect": "A bad hire costs the judge 20 instead of 30, so HireBot hires from 50%."
+          "effect": "A bad hire costs the judge {spreeLoss} instead of {judgeLoss}, so HireBot hires from {spreeLine}."
         },
         "RECESSION": {
           "name": "Recession",
           "text": "The economy has been placed on a performance plan.",
-          "effect": "Long-hours complex pay drops from 180 to 140 this round."
+          "effect": "Long-hours complex pay drops from {wageComplex} to {recession} this round."
         },
         "GRANT": {
           "name": "Training Grant",
           "text": "A foundation discovered workers. It's thrilled.",
-          "effect": "Training costs 15 less this round (never below 0)."
+          "effect": "Training costs {grant} less this round (never below 0)."
         },
         "UPDATE": {
           "name": "HireBot Update",
           "text": "Version 3000.1 learns faster. Nobody read the notes.",
-          "effect": "HireBot's beliefs move 0.3 toward this round's data instead of 0.2."
+          "effect": "HireBot's beliefs move {update} toward this round's data instead of {updateWeight}."
         },
         "PARTY": {
           "name": "Office Party",
           "text": "Mandatory fun, with snacks.",
-          "effect": "Flexible-hours complex pay is 20 higher this round."
+          "effect": "Flexible-hours complex pay is {party} higher this round."
         }
       },
       "L5": {
@@ -1063,7 +1063,7 @@
         "LOBBYIST": {
           "name": "Big Payments",
           "text": "People with money want to change the rules.",
-          "effect": "You can pay up to 60 for a yes vote, not 40."
+          "effect": "You can pay up to {lobbyMax} for a yes vote, not {donationMax}."
         },
         "LEAKED_RECEIPTS": {
           "name": "Open Payments",
@@ -1174,10 +1174,10 @@
       "readLabel": "Biggest wrong read",
       "read": "By the end, the audience was {p} sure {name} was {said}. {name} was {truth}.",
       "readYou": "By the end, the audience was {p} sure you were {said}. You were {truth}.",
-      "gapAbove": "About {n} points behind the player above you.",
-      "gapBelow": "About {n} points ahead of the player below you.",
-      "gapAboveClose": "Within a few points of the player above you.",
-      "gapBelowClose": "Within a few points of the player below you.",
+      "gapAbove": "About {n} coins behind the player above you.",
+      "gapBelow": "About {n} coins ahead of the player below you.",
+      "gapAboveClose": "Within a few coins of the player above you.",
+      "gapBelowClose": "Within a few coins of the player below you.",
       "noRead": "By the end, the audience had everyone on the right side of 50%.",
       "nearMiss": "Near miss",
       "nearMissNone": "No single change would have left you richer.",
@@ -1189,7 +1189,8 @@
       "helped": "{what} {n}.",
       "hurt": "{what} {n}.",
       "done": "Episode {n} done",
-      "place": "Place: {r} of {n}."
+      "place": "Place: {r} of {n}.",
+      "placeWas": "Place: {r} of {n} (was {w})."
     },
     "really": {
       "button": "What was really going on?",
@@ -1199,7 +1200,7 @@
         "Low-risk people stopped buying, so the pool got riskier and the price climbed. Economists call this adverse selection: only the risky stay.",
         "A rule that everyone must buy keeps everyone in the pool. So the price stops climbing.",
         "The Bar is underwriting: real insurers check who is risky. Here the only check was what people said.",
-        "People who buy insurance aren't only the risky ones. Careful people buy too. That's why insurers can't just read you from your order.",
+        "People who buy cover aren't only the risky ones. Careful people buy too. That's why insurers can't just read you from your order.",
         "Calling a risk claim is like a medical check. Insurers pay to check only people who look risky. A false claim loses the cover."
       ],
       "link": "See the exact model in the economics version",
@@ -1248,7 +1249,7 @@
       "note": "A game in progress keeps its own mode."
     },
     "a11y": {
-      "bankOf": "{name}: bank {bank}, rank {rank}",
+      "bankOf": "{name}: bank {bank}, place {rank}",
       "bankOnly": "{name}: bank {bank}"
     },
     "stage": {
@@ -1471,22 +1472,12 @@
         "headline": "A game show about fair play",
         "body": "Live a whole life in five episodes. Each one is a real economics problem. They are luck, work, insurance, hiring, and who writes the rules."
       },
-      "c2": {
-        "headline": "Everyone has secrets",
-        "intro": "Each round, you can:",
-        "claim": "Claim something. It can be a lie.",
-        "read": "Read the others. Who do you believe?",
-        "move": "Move: spend, vote, bar, hire.",
-        "reveal": "Reveal: every secret flips at the end. Liars get stamped."
-      },
       "c3": {
-        "headline": "How you win",
-        "body": "You get coins. Your score is your bank. Debt hurts. Everyone has secrets.",
         "small": "The numbers are exaggerated. The mechanisms are real."
       },
       "one": {
         "loop": "Each round: say something (lies allowed), read the others, make your move. At the end every secret flips.",
-        "win": "Score: your bank. The richest at the end wins."
+        "win": "Score: the coins you make. Highest score wins. In a whole life, birth money from Episode 1 does not count."
       }
     },
     "gift": {
@@ -1507,7 +1498,7 @@
       "rowShort": "Give coins"
     },
     "about": {
-      "deal": "Quick and fun, Episode 3: every risk card and worry card is dealt 50/50. Nobody is told the mix. One hidden rule applies at a table of 3 or 4. The risk cards are dealt again until both kinds are there. If everyone had the same risk, the episode would have nothing to show. A table of 2 is never dealt again.",
+      "deal": "Quick and fun, Episode 3: each risk card is high with a {riskShare} chance. Each worry card is Worrier with a {worryShare} chance. Nobody is told the mix. One hidden rule applies at a table of 3 or 4. The risk cards are dealt again until both kinds are there. If everyone had the same risk, the episode would have nothing to show. A table of 2 is never dealt again.",
       "call": "Call it (Play): you pay coins to check a claim. Checking costs something, so you check only when you doubt a claim. Economists call this costly checking (Townsend 1979, Journal of Economic Theory 21)."
     },
     "times": {
@@ -1533,7 +1524,7 @@
         "title": "Train this round?",
         "belief": "HireBot believes {p} of {group}s trained.",
         "beliefBlind": "Blind hiring: HireBot believes {p} of everyone trained.",
-        "how": "Trained workers pass the test 80% of the time; others 30%.",
+        "how": "Trained workers pass the test {passT} of the time; others {passU}.",
         "tile": "Train",
         "cost": "Pay {c}. Pass the test {p} of the time.",
         "costCut": "Pay {c}, not {was}. Pass the test {p} of the time.",
@@ -1552,7 +1543,7 @@
       },
       "judge": {
         "title": "You are HireBot",
-        "pay": "Tap each worker you want on the complex job. You get +{g} if they trained, -{l} if not. The rest get the simple job. Base pay 40.",
+        "pay": "Tap each worker you want on the complex job. You get +{g} if they trained, -{l} if not. The rest get the simple job. Base pay {judgeBase}.",
         "hidden": "Group hidden",
         "meterNote": "Hire past the line ({p}).",
         "submit": "Confirm hires",
@@ -1594,17 +1585,19 @@
         "struggles": "Untrained hires struggle in the job.",
         "mistakeCost": "Each such hire costs the table {n} coins, split equally.",
         "submit": "Cast my vote",
+        "explainTitle": "Four rules for HireBot",
+        "toVote": "To the vote",
         "short": {
           "A": "Judge by group.",
           "B": "Groups hidden.",
-          "C": "",
-          "D": "Long hours cost 20."
+          "C": "One per group, if one passed.",
+          "D": "Everyone pays for it."
         },
         "long": {
           "A": "HireBot keeps judging by group, as now.",
           "B": "HireBot can't see groups; it uses one belief for everyone.",
-          "C": "A group with no good job: its best person who passed the test gets one.",
-          "D": "Childcare long hours cost 20, not 80. The table pays the difference, split equally."
+          "C": "A group with no complex hire gets its best worker who passed the test.",
+          "D": "Childcare long hours cost {careCut}, not {careFull}. Everyone pays the difference, in equal shares."
         }
       },
       "res": {
@@ -1674,11 +1667,11 @@
         },
         "P2": {
           "name": "Safety Net",
-          "desc": "Everyone gets at least 40."
+          "desc": "Everyone gets at least {floor}."
         },
         "P3": {
           "name": "Middle Way",
-          "desc": "Gap at most 100."
+          "desc": "Gap at most {gapCap}."
         },
         "P4": {
           "name": "Help the Poorest",
@@ -1691,7 +1684,7 @@
         "deck": "Incomes this episode: {a}, {b}, {c} or {d}. You find out after the vote.",
         "rules": "The rule with the most votes sets the tax. Tax is shared equally, and some leaks.",
         "living": "Living costs {c} coins a round, taken from every bank.",
-        "list": "Rules: Free Market has no tax. Safety Net gives everyone at least 40. Middle Way keeps the gap at 100 or less. Help the Poorest lifts the poorest most."
+        "list": "Rules: Free Market has no tax. Safety Net gives everyone at least {floor}. Middle Way keeps the gap at {gapCap} or less. Help the Poorest lifts the poorest most."
       },
       "peek": {
         "title": "Peek at your income?",
@@ -1722,7 +1715,7 @@
         "label": "Incomes, poorest first",
         "you": "You got {y}. After the rule: {w}.",
         "row": "{y}, after the rule {w}",
-        "inherit": "{name} inherited 60 coins.",
+        "inherit": "{name} inherited {inherit} coins.",
         "peekCost": "Your peek: -{c} (in the bank line below).",
         "won": "{rule} won ({t} tax). Incomes, poorest first"
       },
@@ -1780,7 +1773,7 @@
         "hidden": "Hours and other dice stay secret until the end.",
         "cameras": "The cameras showed everyone's hours.",
         "next": "To the Hard Work Prize",
-        "how": "20 base + {h}h x {per} = {w} more, then your die {d}."
+        "how": "{baseIncome} base + {h}h x {per} = {w} more, then your die {d}."
       },
       "prize": {
         "title": "Who worked hardest?",
@@ -1850,6 +1843,7 @@
         "higher": "Higher {what}",
         "pay": "Pay for a yes vote:",
         "payPublic": "Pay for a yes vote. Everyone sees it:",
+        "payRule": "They can still vote no. They keep the coins even if your change fails.",
         "amount": "Amount",
         "submit": "Propose this change",
         "keep": "Keep the rules"
@@ -1907,7 +1901,7 @@
       "titleOther": "The show feels sorry for {name}.",
       "you": "You're last on score after Episode 3, so the show gives you {c} coins.",
       "other": "Last on score after Episode 3: {name}. The show gives them {c} coins.",
-      "why": "Score counts coins earned since Episode 1, not birth money. So the lowest bank is not always last on score."
+      "why": "Score counts coins made since Episode 1, not birth money. So the lowest bank is not always last on score."
     },
     "receipts": {
       "label": "The Receipts",
@@ -2004,14 +1998,14 @@
       "desc": "Today's life ({day}). Same seed for everyone, against the bots. No streaks, no timers.",
       "shareHead": "The Veil: Live, Daily Life {day}",
       "shareHeadSeed": "The Veil: Live",
-      "shareRank": "Rank {r} of {n}",
+      "shareRank": "Place {r} of {n}",
       "shareDaily": "Share today",
       "shareText": "Share text",
       "copied": "Copied"
     },
     "rival": {
-      "beat": "{name}, just above you, beat you by {n} points.",
-      "won": "You beat {name} by {n} points.",
+      "beat": "{name}, just above you, beat you by {n} coins.",
+      "won": "You beat {name} by {n} coins.",
       "ask": "Rematch with the same seed?",
       "rematch": "Rematch"
     },
@@ -2262,12 +2256,10 @@
       "wordsTitle": "Your score, in words",
       "piece": {
         "bank": "{n} bank",
-        "debt": "{n} debt",
-        "bonus": "{n} Second Chance"
+        "debt": "{n} debt"
       },
       "isBank": "Your score is your bank: {s}.",
-      "isBankSince": "Your score is {s}. It is the {b} you made since Episode 1. Birth income does not count.",
-      "bonusLine": "Plus {p} Second Chance points."
+      "isBankSince": "Your score is {s}. It is the {b} you made since Episode 1. Birth income does not count."
     },
     "coach": {
       "ok": "Got it",
@@ -2301,12 +2293,12 @@
       ],
       "L5": [
         "First, vote on a tax and a minimum everyone gets. Later you get {list} coins, by luck.",
-        "Then you see everyone's coins. Anyone can propose a change to the rules and pay for yes votes.",
+        "Then you see everyone's coins. Anyone can propose a change to the rules and pay others to vote yes.",
         "At the end, the final rules act on your coins. Tax is taken and the minimum is paid."
       ],
       "L5life": [
         "First, vote on a tax and a minimum everyone gets. Everyone can see every bank.",
-        "Then anyone can propose a change to the rules and pay for yes votes.",
+        "Then anyone can propose a change to the rules and pay others to vote yes.",
         "At the end, the final rules act on the coins you earned since Episode 1."
       ],
       "verbs": "Say things about yourself (lies allowed). Tap a bubble to call out a lie.",
@@ -2521,7 +2513,7 @@
         },
         "FLOOR_50": {
           "name": "Nobody goes under",
-          "desc": "Keep the poorest player above 50 at the end of every episode."
+          "desc": "Keep the poorest player above {floorChallenge} at the end of every episode."
         },
         "NEVER_LIE": {
           "name": "Honest all the way",
@@ -2700,6 +2692,42 @@
       "prevRoomA11y": "Last game at this table: kept {k} of {m} claims. The bots remember it.",
       "guess": "{r}/{g}",
       "guessA11y": "Guesses right this session: {r} of {g}."
+    },
+    "goal": {
+      "menu": "How you win",
+      "score": "Your score is the coins you make. Highest score wins.",
+      "episode": "In one episode, your score is your bank at the end.",
+      "life": "In a life, Episode 1 deals your birth money. It stays in your bank but not in your score. From Episode 2, your score counts what you make.",
+      "debt": "Debt is a bank below 0. It lowers your score coin for coin. In Episode 3, a Worrier in debt also pays {worrierRate} interest.",
+      "second": "Second Chance: before Episode 4, whoever is last on score gets {secondChance} coins. They count like any coins.",
+      "calls": "Calls cost or win coins, and those coins count.",
+      "record": "Your record (claims kept, calls right) is not in your score. Others see it when deciding whom to believe.",
+      "place": "Place is your position by score. Podiums show banks, which in a life can differ from scores.",
+      "extras": "Challenges and guesses never change your score.",
+      "birthLabel": "Birth money",
+      "birthPlace": "Birth money does not count. Everyone's score starts at 0 in Episode 2."
+    },
+    "bridge": {
+      "label": "Episode {n} of {episodes} · Your life so far",
+      "title": {
+        "2": "You grew up. Now you need a job.",
+        "3": "You have savings. Bad luck wants them.",
+        "4": "Time to get hired.",
+        "5": "Now you can rewrite the rules."
+      },
+      "why": {
+        "2": "Episode 1 dealt your start. Now what you earn depends on talent, hours and luck.",
+        "3": "What you earned can be lost: the wheel can hit anyone, and cover costs coins.",
+        "4": "The best jobs pay most. HireBot judges you by a test and last year's beliefs about your group.",
+        "5": "You've seen how this society works. The final rules act on everything you made since Episode 1."
+      },
+      "bank": "Bank: {b}.",
+      "score": "Score: {s}. Place {r} of {n}, by score, not bank.",
+      "scoreZero": "Score: 0 for everyone. Your birth money stays in your bank but does not count.",
+      "last": "Episode {k}: your bank went {a} to {b}.",
+      "record": "Your record: kept {k} of {m} claims. Bots believe a clean record more.",
+      "recordRoom": "Your record: kept {k} of {m} claims. Everyone sees it.",
+      "go": "Next"
     }
   }
 }
