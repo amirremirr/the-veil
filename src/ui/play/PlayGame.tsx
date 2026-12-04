@@ -24,8 +24,10 @@ import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScr
 import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
+import { AgainButtons } from './AgainButtons';
+import { useRoom } from '../room';
 import { PlaytestPanel } from './Playtest';
-import { onScreen, onTap, playtestOn } from '../playtest';
+import { onScreen, playtestOn } from '../playtest';
 import { ChallengePick, needsChallenge } from './Challenge';
 import { CardsReveal4, ClaimScreen4, HiresBeat, JudgeScreen, MyCards4, PolicyScreen, TrainScreen, summary4, type L4View } from './Episode4';
 import type { NearMiss } from '../../engine/play/types';
@@ -114,7 +116,8 @@ function AutoAct({ v, value }: { v: ViewState; value: unknown }) {
   useEffect(() => {
     // Once per engine screen: React's strict mode runs effects twice in development, and the second run
     // finds the game already moved on.
-    const g = useStore.getState().game;
+    // V14 (D-257): in a room the screen is the server's view of this seat.
+    const g = useStore.getState().online ? useRoom.getState().view : useStore.getState().game;
     if (!g || g.phaseIdx !== v.phaseIdx || g.levelIndex !== v.levelIndex) return;
     act(value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -447,7 +450,7 @@ function summaryLines(v: ViewState, fixedWords: number, withGrid = true): { show
 
 /** v2 Section 6.3: one screen, no tables. Biggest lie, biggest wrong read, your score, near miss. */
 function EpisodeSummary({ v }: { v: ViewState }) {
-  const { go, replay, sameTable, online, leaveOnline, act } = useStore();
+  const { go, online, leaveOnline, act } = useStore();
   const pl = v.play!;
   const lv = v.levelView as L3View;
   const types = lv.types ?? {};
@@ -499,21 +502,7 @@ function EpisodeSummary({ v }: { v: ViewState }) {
         v.mode === 'LIFE' && v.phase.kind === 'LEVEL_DEBRIEF' ? (
           <BigButton onClick={() => act()}>{v.levelIndex < 5 ? t('play.life.next', { n: v.levelIndex + 1 }) : t('play.life.receipts')}</BigButton>
         ) : (
-          <div className="flex gap-2">
-            {!online && (
-              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold" onClick={() => { onTap('again'); replay(false); }}>
-                {t('play.summary.again')}
-              </button>
-            )}
-            {!online && (
-              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold leading-tight" onClick={() => { onTap('again'); sameTable(); }} data-same-table>
-                {t('play.summary.sameTable')}
-              </button>
-            )}
-            <div className="flex-1">
-              <BigButton onClick={menu} small={!online}>{t('play.summary.menu')}</BigButton>
-            </div>
-          </div>
+          <AgainButtons onMenu={menu} />
         );
   // V11 (D-243): the summary is built around four questions: the grid (what each player knew, said and did) and
   // what happened, with one hidden reason. Best and worst, the biggest lie and the near miss sit under "More".

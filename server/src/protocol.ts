@@ -1,8 +1,10 @@
 // Room protocol, version 1 (JSON over a WebSocket). Every client message is checked here for shape
 // and size before the room looks at it; anything else is rejected. No DOM, no Worker APIs, so the
 // root test suite can import it.
-import type { Difficulty, LevelId, Mode, RulesVersion, StructuredMessage, ValuesCard, ViewState } from '../../src/engine/types';
+import type { Difficulty, LevelId, Mode, PlayerId, RulesVersion, StructuredMessage, ValuesCard, ViewState } from '../../src/engine/types';
 import { compareRules } from '../../src/engine/version';
+import { visibleState } from '../../src/engine/engine';
+import { lockedIn, type Table } from '../../src/shared/flow';
 
 export const PROTOCOL_VERSION = 1;
 
@@ -29,12 +31,20 @@ export interface RoomSettings {
   difficulty: Difficulty;
   /** Seats at the table, humans plus bots (2 to 4). Default 4. */
   nPlayers: 2 | 3 | 4;
+  /**
+   * V14 (D-257): 'PLAY' for a Play room (modes LIFE and EPISODE); absent for the economics mode (Study: FULL_RUN
+   * and SINGLE_LEVEL), as every room before V14.
+   */
+  ruleset?: 'PLAY';
 }
 
 export type ClientMessage =
   /** `rules`: the page's engine rules (D-83). The server refuses a JOIN whose rules differ from its own. */
-  | { v: 1; type: 'JOIN'; name: string; token?: string; rules?: RulesVersion }
-  | { v: 1; type: 'START'; mode: Mode; level?: LevelId; difficulty: Difficulty; nPlayers?: 2 | 3 | 4 }
+  /** `playRules` (V14, D-257): the page's Play rules, so a Play room also refuses a page with other Play numbers. */
+  | { v: 1; type: 'JOIN'; name: string; token?: string; rules?: RulesVersion; playRules?: RulesVersion }
+  | { v: 1; type: 'START'; mode: Mode; level?: LevelId; difficulty: Difficulty; nPlayers?: 2 | 3 | 4; ruleset?: 'PLAY' }
+  /** V14 (D-259): host only, once the game is over: a new game at the same table (same people and bots, new seed). */
+  | { v: 1; type: 'AGAIN' }
   | { v: 1; type: 'SEND_MESSAGE'; msg: StructuredMessage }
   | { v: 1; type: 'SUBMIT_DECISION'; decision: unknown }
   | { v: 1; type: 'SUBMIT_GUESSES'; guesses: Record<string, ValuesCard> }
@@ -49,7 +59,7 @@ export interface LobbySeat {
 
 export type ServerMessage =
   /** `rules`: the server's engine rules (D-75), so a client built from other rules can refuse to play. */
-  | { v: 1; type: 'WELCOME'; code: string; yourSeat: string; token: string; rules?: RulesVersion }
+  | { v: 1; type: 'WELCOME'; code: string; yourSeat: string; token: string; rules?: RulesVersion; playRules?: RulesVersion }
   | { v: 1; type: 'LOBBY'; code: string; seats: LobbySeat[]; host: string | null; settings: RoomSettings; started: boolean }
   | {
       v: 1;
@@ -85,6 +95,8 @@ export type ErrorCode =
   | 'CLOSED_BY_UPDATE';
 
 const MODES: Mode[] = ['FULL_RUN', 'SINGLE_LEVEL'];
+/** V14 (D-257): a Play room's modes: a whole life, or one episode. */
+const PLAY_MODES: Mode[] = ['LIFE', 'EPISODE'];
 const DIFFICULTIES: Difficulty[] = ['EASY', 'NORMAL', 'HARD'];
 const CARDS: ValuesCard[] = ['EGOIST', 'RAWLSIAN', 'UTILITARIAN', 'MERITOCRAT'];
 const SHORT = /^[A-Za-z0-9_]{1,20}$/;
@@ -170,27 +182,33 @@ export function parseClientMessage(raw: string | ArrayBuffer): ClientMessage | {
   const bad = { error: 'BAD_MESSAGE' as const };
   switch (m.type) {
     case 'JOIN': {
-      if (!onlyKeys(m, ['v', 'type', 'name', 'token', 'rules'])) return bad;
+      if (!onlyKeys(m, ['v', 'type', 'name', 'token', 'rules', 'playRules'])) return bad;
       const name = cleanName(m.name);
       if (!name) return bad;
       if (m.token !== undefined && (typeof m.token !== 'string' || !TOKEN_RE.test(m.token))) return bad;
       const rules = m.rules === undefined ? undefined : rulesVersion(m.rules);
       if (rules === null) return bad;
-      return { v: 1, type: 'JOIN', name, ...(m.token ? { token: m.token as string } : {}), ...(rules ? { rules } : {}) };
+      const playRules = m.playRules === undefined ? undefined : rulesVersion(m.playRules);
+      if (playRules === null) return bad;
+      return { v: 1, type: 'JOIN', name, ...(m.token ? { token: m.token as string } : {}), ...(rules ? { rules } : {}), ...(playRules ? { playRules } : {}) };
     }
     case 'START': {
-      if (!onlyKeys(m, ['v', 'type', 'mode', 'level', 'difficulty', 'nPlayers'])) return bad;
-      if (!MODES.includes(m.mode as Mode) || !DIFFICULTIES.includes(m.difficulty as Difficulty)) return bad;
-      if (m.mode === 'SINGLE_LEVEL' && ![1, 2, 3, 4, 5].includes(m.level as number)) return bad;
-      if (m.mode === 'FULL_RUN' && m.level !== undefined) return bad;
+      if (!onlyKeys(m, ['v', 'type', 'mode', 'level', 'difficulty', 'nPlayers', 'ruleset'])) return bad;
+      if (m.ruleset !== undefined && m.ruleset !== 'PLAY') return bad;
+      const play = m.ruleset === 'PLAY';
+      if (!(play ? PLAY_MODES : MODES).includes(m.mode as Mode) || !DIFFICULTIES.includes(m.difficulty as Difficulty)) return bad;
+      const one = m.mode === 'SINGLE_LEVEL' || m.mode === 'EPISODE';
+      if (one && ![1, 2, 3, 4, 5].includes(m.level as number)) return bad;
+      if (!one && m.level !== undefined) return bad;
       if (m.nPlayers !== undefined && ![2, 3, 4].includes(m.nPlayers as number)) return bad;
       return {
         v: 1,
         type: 'START',
         mode: m.mode as Mode,
         difficulty: m.difficulty as Difficulty,
-        ...(m.mode === 'SINGLE_LEVEL' ? { level: m.level as LevelId } : {}),
+        ...(one ? { level: m.level as LevelId } : {}),
         ...(m.nPlayers !== undefined ? { nPlayers: m.nPlayers as 2 | 3 | 4 } : {}),
+        ...(play ? { ruleset: 'PLAY' as const } : {}),
       };
     }
     case 'SEND_MESSAGE': {
@@ -210,6 +228,7 @@ export function parseClientMessage(raw: string | ArrayBuffer): ClientMessage | {
     }
     case 'READY':
     case 'LEAVE':
+    case 'AGAIN':
       return onlyKeys(m, ['v', 'type']) ? { v: 1, type: m.type } : bad;
     default:
       return bad;
@@ -234,4 +253,22 @@ export function makeCode(rand: (n: number) => number): string {
   let s = '';
   for (let i = 0; i < 4; i++) s += CODE_ALPHABET[rand(CODE_ALPHABET.length)];
   return s;
+}
+
+/**
+ * V14 (D-260): the STATE message one seat receives. The room sends exactly this, and the privacy test builds the
+ * same message for every seat to check that no seat receives another's private information. The view is the
+ * seat's own (visibleState): never another seat's pending choice, only who has locked in.
+ */
+export function stateMessage(t: Table, seat: PlayerId, deadline: number | null, now: number): Extract<ServerMessage, { type: 'STATE' }> {
+  return {
+    v: 1,
+    type: 'STATE',
+    view: visibleState(t.game, seat, { hideSeed: true }),
+    yourSeat: seat,
+    deadline,
+    lockedIn: lockedIn(t),
+    readyCount: t.ready.length,
+    serverNow: now,
+  };
 }

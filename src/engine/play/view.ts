@@ -65,7 +65,9 @@ export function playView(s: GameState, viewer: PlayerId, revealAll: boolean): Pl
     poll: audiencePoll(s),
     comeback: pl.comeback ?? null,
     calls: (pl.calls ?? []).map((c) => ({ ...c })),
-    predictions: (pl.predictions ?? []).filter((x) => x.pid === viewer).map((x) => ({ ...x })),
+    // V14 (D-258): your own predictions; everyone's once the episode has marked them (they were private until then).
+    predictions: (pl.predictions ?? []).filter((x) => x.pid === viewer || x.right !== undefined).map((x) => ({ ...x })),
+    ...(s.players.filter((p) => p.isHuman).length > 1 ? { guesses: sessionGuesses(s) } : {}),
     pollMode: PLAY.DIFFICULTY[s.difficulty].poll,
     record: structuredClone(s.reliability),
     ...rememberedView(s),
@@ -104,4 +106,22 @@ function rememberedView(s: GameState): { remembered?: Record<PlayerId, { made: n
     if (r) out[p.id] = r;
   }
   return Object.keys(out).length ? { remembered: out } : {};
+}
+
+/**
+ * V14 (D-258): with more than one human at the table (a room), each human's prediction record this room
+ * session: earlier games at this table (from the setup) plus this game's marked predictions.
+ */
+export function sessionGuesses(s: GameState): Record<PlayerId, { guessed: number; right: number }> {
+  const humans = s.players.filter((p) => p.isHuman);
+  const out: Record<PlayerId, { guessed: number; right: number }> = {};
+  for (const p of humans) {
+    const before = s.config.session?.[p.id];
+    const mine = (s.play!.predictions ?? []).filter((x) => x.pid === p.id && x.right !== undefined);
+    out[p.id] = {
+      guessed: Math.max(0, Math.floor(Number(before?.guessed) || 0)) + mine.length,
+      right: Math.max(0, Math.floor(Number(before?.right) || 0)) + mine.filter((x) => x.right).length,
+    };
+  }
+  return out;
 }

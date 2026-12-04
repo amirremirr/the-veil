@@ -10,6 +10,7 @@ import { coins, pct } from '../labels';
 import { shortName } from '../game';
 import { useMotionOff } from '../components/common';
 import { BigButton, Stage } from './OnAir';
+import { AgainButtons } from './AgainButtons';
 import type { CastCue, CastStamp } from './Cast';
 import { ShapePerson, type Expr } from './Characters';
 import { castKind } from './Cast';
@@ -17,7 +18,7 @@ import { sfx } from './sound';
 import { DURATION, revealPick } from './tokens';
 import { callLine } from './Call';
 import { PlaytestPanel } from './Playtest';
-import { onTap, playtestOn } from '../playtest';
+import { playtestOn } from '../playtest';
 import { timesWord } from './logic';
 import { earned, isDaily, rivalLine, saveAchievements, shareText, type Achievement } from './retention';
 
@@ -208,7 +209,7 @@ function drawCard(title: string, lines: string[]): HTMLCanvasElement {
 }
 
 export function ResultCard({ v }: { v: ViewState }) {
-  const { go, replay, sameTable } = useStore();
+  const { go, replay, online } = useStore();
   const me = v.players.find((p) => p.id === v.viewer)!;
   const sc = v.play!.finalScores ?? {};
   const rank = 1 + v.players.filter((p) => (sc[p.id] ?? 0) > (sc[v.viewer] ?? 0) + 1e-9).length;
@@ -273,17 +274,7 @@ export function ResultCard({ v }: { v: ViewState }) {
       v={v}
       bar={false}
       footer={
-        <div className="flex gap-2">
-          <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold" onClick={() => { onTap('again'); replay(false); }}>
-            {t('play.summary.again')}
-          </button>
-          <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold leading-tight" onClick={() => { onTap('again'); sameTable(); }} data-same-table>
-            {t('play.summary.sameTable')}
-          </button>
-          <div className="flex-1">
-            <BigButton onClick={() => go('title')} small>{t('play.summary.menu')}</BigButton>
-          </div>
-        </div>
+        <AgainButtons onMenu={() => go('title')} />
       }
     >
       {/* Review cycle 2: a win is a gold card with the winner's grin; a bottom-half finish is a dark card with a slump. */}
@@ -309,16 +300,19 @@ export function ResultCard({ v }: { v: ViewState }) {
       <p className="mt-2 text-small font-semibold" data-rival>
         {rivalLine(v)} {t('play.rival.ask')}
       </p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div className={`mt-2 grid gap-2 ${online ? 'grid-cols-2' : 'grid-cols-3'}`}>
         <button type="button" className="min-h-[48px] rounded-full bg-card text-small font-bold" onClick={share} data-share>
           {t('play.card.share')}
         </button>
         <button type="button" className="min-h-[48px] rounded-full bg-card text-small font-bold" onClick={shareTextNow} data-share-text>
           {copied ? t('play.daily.copied') : t(isDaily(v) ? 'play.daily.shareDaily' : 'play.daily.shareText')}
         </button>
-        <button type="button" className="min-h-[48px] rounded-full bg-card text-small font-bold" onClick={() => replay(true)} data-rematch>
-          {t('play.rival.rematch')}
-        </button>
+        {/* A rematch replays the same seed; a room's seed stays on the server, so rooms have "Same table again". */}
+        {!online && (
+          <button type="button" className="min-h-[48px] rounded-full bg-card text-small font-bold" onClick={() => replay(true)} data-rematch>
+            {t('play.rival.rematch')}
+          </button>
+        )}
       </div>
     </Stage>
   );

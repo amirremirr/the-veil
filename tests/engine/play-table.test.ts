@@ -53,9 +53,21 @@ describe('V11 predictions (D-242)', () => {
     const g = play('pred-x', 3, (s) => (s.round === 1 ? 'NOT_A_PLAYER' : predictionOptions(3, ids(s), HUMAN_ID)[0]));
     expect(g.play!.predictions ?? []).toEqual([]);
   });
-  it('another viewer never sees your prediction', () => {
+  it('another viewer never sees your prediction before the episode marks it (then everyone does, D-258)', () => {
     const g = play('pred-y', 2, (s) => ids(s)[1]);
-    expect(visibleState(g, g.players[1].id).play!.predictions).toEqual([]);
+    // Marked at the end: shown to everyone, with the outcome (V14, D-258: rooms show every player's guess).
+    const seen = visibleState(g, g.players[1].id).play!.predictions!;
+    expect(seen.map((x) => x.pid)).toEqual([HUMAN_ID]);
+    expect(seen[0].right).not.toBeUndefined();
+    expect(typeof seen[0].truth).toBe('string');
+    // Before it is marked: only your own.
+    const open = structuredClone(g);
+    for (const x of open.play!.predictions!) {
+      delete x.right;
+      delete x.truth;
+    }
+    expect(visibleState(open, g.players[1].id).play!.predictions).toEqual([]);
+    expect(visibleState(open, HUMAN_ID).play!.predictions).toHaveLength(1);
   });
 });
 

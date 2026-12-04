@@ -1,8 +1,12 @@
 // Dev and e2e helpers. Loaded only when import.meta.env.DEV is true.
-import type { GameState } from '../engine/types';
+import type { GameState, PlayerId, SetupConfig } from '../engine/types';
+import { reduce, visibleState } from '../engine/engine';
+import { autoDecision } from '../engine/auto';
+import { PREDICTION, predictionOptions } from '../engine/play/table';
+import { newTable, pendingHumans, screenKind, tableStep, type Table } from '../shared/flow';
 import { useStore } from './store';
 import { screenDecisionPhase } from '../shared/flow';
-import { devDelayMessages, devDropConnection, devSetRules } from './room';
+import { devDelayMessages, devDropConnection, devSetRules, screenKeyOf, useRoom } from './room';
 import { membersOf } from '../engine/levels/level3';
 import { audienceBelief } from '../engine/play/claims';
 
@@ -70,6 +74,72 @@ export function autoplay(stopAt: (g: GameState) => boolean): string {
     st.getState().act(decision);
   }
   return 'limit';
+}
+
+/**
+ * V14 (D-257): one step of this seat in a room, for the multiplayer e2e test. On a screen where this seat
+ * decides, it sends `script[level:step]` (or `script[step]`) through the store's act, the same path as the
+ * screen's buttons; on an information screen it presses Ready; on the guess screen it sends no guesses.
+ * Returns what it did, or why it did nothing.
+ */
+export function roomNext(script: Record<string, unknown>): string {
+  const r = useRoom.getState();
+  const v = r.view;
+  if (!v) return 'no view';
+  if (r.pendingSince !== null) return 'pending';
+  if (v.phase.kind === 'END') return 'END';
+  if (v.phase.kind === 'GUESS') {
+    if (!v.waitingOn.includes(v.viewer)) return 'waiting';
+    useStore.getState().act(undefined, {});
+    return 'guess';
+  }
+  const dp = screenDecisionPhase(v, v.queue);
+  const deciding = v.phase.kind === 'DECIDE' ? v.waitingOn.includes(v.viewer) : !!dp && !r.lockedIn.includes(v.viewer);
+  if (v.phase.kind === 'DECIDE' && !deciding) return 'waiting';
+  if (deciding && dp?.step) {
+    const d = script[`${v.levelIndex}:${dp.step}`] ?? script[dp.step];
+    if (d === undefined) return `no script ${v.levelIndex}:${dp.step}`;
+    useStore.getState().act(d);
+    return `decide ${v.levelIndex}:${dp.step}`;
+  }
+  if (dp) return 'waiting';
+  if (r.readyOn === screenKeyOf(v)) return 'ready';
+  useStore.getState().act();
+  return `ready ${v.phase.kind}`;
+}
+
+/**
+ * V14 (D-257): dev and e2e only, no server. Plays a room game in the page (every person decides by the timeout
+ * rule and guesses on the guess screen) until `until` (a phase kind, or 'DECIDE:STEP'), then shows `seat`'s view
+ * as a room would, with p1 as the host. Nothing is sent anywhere: this only checks how room screens look.
+ */
+export function roomPreview(config: SetupConfig, seat: PlayerId, until: string): string {
+  let t: Table = newTable(reduce(null as unknown as GameState, { type: 'START_RUN', config }));
+  const humans = (config.humans ?? []).map((h) => h.id);
+  const at = (g: GameState) => g.phase.kind === until || `${g.phase.kind}:${g.phase.step ?? ''}` === until;
+  for (let i = 0; i < 6000 && !at(t.game) && t.game.phase.kind !== 'END'; i++) {
+    const g = t.game;
+    const k = screenKind(g);
+    const who = pendingHumans(t)[0];
+    let next: Table | null = null;
+    if (who && k === 'decision') {
+      const pr = PREDICTION[g.levelIndex];
+      let d = autoDecision(g, who);
+      if (pr && (g.phase.step === pr.step || g.phase.step === pr.alt)) {
+        const opts = predictionOptions(g.levelIndex, g.players.map((p) => p.id), who);
+        d = { __guess: opts[humans.indexOf(who) % opts.length], d };
+      }
+      next = tableStep(t, { type: 'DECIDE', from: who, decision: d }, humans);
+    } else if (who && k === 'predecision') next = tableStep(t, { type: 'AUTO', from: who }, humans);
+    else if (who && k === 'guess') next = tableStep(t, { type: 'GUESSES', from: who, guesses: {} }, humans);
+    next ??= tableStep(t, { type: 'TIMEOUT' }, humans);
+    if (!next) return `stuck ${g.phase.kind}:${g.phase.step ?? ''}`;
+    t = next;
+  }
+  const seats = t.game.players.filter((p) => p.isHuman).map((p) => ({ seat: p.id, name: p.name, connected: true }));
+  useRoom.setState({ code: 'TEST', status: 'open', wasOpen: true, yourSeat: seat, seats, host: humans[0], started: true, view: visibleState(t.game, seat, { hideSeed: true }), deadline: null, lockedIn: [], readyCount: 0, pendingSince: null });
+  useStore.setState({ online: true, screen: 'game' });
+  return `${t.game.phase.kind}:${t.game.phase.step ?? ''}`;
 }
 
 /**
@@ -143,5 +213,5 @@ export function personaStep(persona: string): void {
 }
 
 export function installDevtools(): void {
-  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __roomDelay: devDelayMessages, __roomRules: devSetRules });
+  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __room: useRoom, __roomNext: roomNext, __roomPreview: roomPreview, __roomDelay: devDelayMessages, __roomRules: devSetRules });
 }

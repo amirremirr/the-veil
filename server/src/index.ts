@@ -29,7 +29,7 @@ async function settingsFrom(req: Request): Promise<RoomSettings | null> {
   }
   const m = parseClientMessage(JSON.stringify({ mode: 'FULL_RUN', difficulty: 'NORMAL', ...body, v: 1, type: 'START' }));
   if ('error' in m || m.type !== 'START') return null;
-  return { mode: m.mode, level: m.level, difficulty: m.difficulty, nPlayers: m.nPlayers ?? 4 };
+  return { mode: m.mode, level: m.level, difficulty: m.difficulty, nPlayers: m.nPlayers ?? 4, ...(m.ruleset ? { ruleset: m.ruleset } : {}) };
 }
 
 export default {
