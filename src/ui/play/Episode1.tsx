@@ -1,5 +1,6 @@
 // Play Episode 1, "Born" (v2 Section 4, D-152): claim your vote, vote before you know your income, and in
 // round 2 the Peek. One beat per screen, as Episode 3. Every string comes from play.l1.*.
+import { GuessRow, guessOpen } from './Table';
 import { useState } from 'react';
 import type { ViewState } from '../../engine/types';
 import type { PrincipleId } from '../../engine/tax';
@@ -62,14 +63,16 @@ export function ClaimScreen1({ v }: { v: ViewState }) {
   const [x, setX] = useState<string | null>(null);
   return (
     <Stage v={v} footer={<BigButton disabled={!x} onClick={() => act(x)}>{t('play.claim.submit')}</BigButton>}>
-      <h1 className="h-show text-hero leading-tight">{t('play.claim.title')}</h1>
+      {/* V11: the title and income card are a size smaller when the free guess shares the screen (360 x 760 fit). */}
+      <h1 className={`h-show ${guessOpen(v) ? 'text-title' : 'text-hero'} leading-tight`}>{t('play.claim.title')}</h1>
       <Coach id="claim" />
-      <div className="mt-3 rounded-2xl bg-card p-3">
-        <p className="h-show text-title leading-tight">{knowLine(v)}</p>
+      <div className={`${guessOpen(v) ? 'mt-2 p-2' : 'mt-3 p-3'} rounded-2xl bg-card`}>
+        <p className={`h-show ${guessOpen(v) ? 'text-lead' : 'text-title'} leading-tight`}>{knowLine(v)}</p>
       </div>
+      <GuessRow v={v} />
       <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.claim.title')}>
         {[...CLAIMABLE, 'SILENT'].map((o) => (
-          <button key={o} type="button" aria-pressed={x === o} onClick={() => setX(o)} className={`block w-full rounded-2xl p-3 text-start ${x === o ? 'bg-spot text-onspot' : 'bg-card'}`}>
+          <button key={o} type="button" aria-pressed={x === o} onClick={() => setX(o)} className={`block min-h-[44px] w-full rounded-2xl px-3 py-2 text-start ${x === o ? 'bg-spot text-onspot' : 'bg-card'}`}>
             <span className="h-show block text-lead leading-tight">{o === 'SILENT' ? t('play.claim.opts.SILENT.title') : t('play.l1.claimOpt', { rule: ruleName(o) })}</span>
           </button>
         ))}

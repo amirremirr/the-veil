@@ -9,7 +9,12 @@ import { createInitialState, humanIds, step, waitingOn } from '../engine';
 import type { L3State } from '../levels/level3';
 import type { GameState, PlayerId } from '../types';
 import { SILENT } from './claims';
-import type { NearMiss } from './types';
+import type { NearMiss, TurningPoint } from './types';
+import { playScore } from './rules';
+import type { P1State } from './ep1';
+import type { P2State } from './ep2';
+import type { P4State } from './ep4';
+import type { P5State } from './ep5';
 import { p4Plans, p4Tries } from './ep4';
 import { p1Plans, p1Tries } from './ep1';
 import { p2Plans, p2Tries } from './ep2';
@@ -45,8 +50,27 @@ function plans(s: GameState): Record<PlayerId, Plan> {
   return out;
 }
 
-/** Run the episode again with every human's plan, one decision replaced; return the final banks. */
-function run(s: GameState, all: Record<PlayerId, Plan>, change: { pid: PlayerId; k: string; value: unknown } | null): Record<PlayerId, number> {
+/** V11 (D-245): the episode's winning policy, as a comparable key (the last rule, tax, pool rule, HireBot rule or final rules). */
+export function policyKey(g: GameState): string {
+  const ls = g.levelState as unknown;
+  if (g.levelIndex === 1) return String((ls as P1State).rounds.slice(-1)[0]?.winner ?? '');
+  if (g.levelIndex === 2) return String((ls as P2State).t ?? '');
+  if (g.levelIndex === 3) return String((ls as L3State).regime);
+  if (g.levelIndex === 4) return String((ls as P4State).policy);
+  return JSON.stringify((ls as P5State).current ?? null);
+}
+
+/** V11: who finished first (every player tied for the top score). */
+function firstOf(g: GameState): PlayerId[] {
+  const sc = g.players.map((p) => playScore(g, p.id));
+  const m = Math.max(...sc);
+  return g.players.filter((_, i) => sc[i] >= m - 1e-9).map((p) => p.id);
+}
+
+type RunOut = { banks: Record<PlayerId, number>; first: PlayerId[]; policy: string };
+
+/** Run the episode again with every human's plan, one decision replaced; return the final banks, who was first and the policy. */
+function run(s: GameState, all: Record<PlayerId, Plan>, change: { pid: PlayerId; k: string; value: unknown } | null): RunOut {
   // D-155: in a life, replay from this episode's start, not the life's.
   const g: GameState = s.play?.episodeSnap ? (JSON.parse(s.play.episodeSnap) as GameState) : createInitialState({ ...s.config, skipCounterfactual: true });
   if (s.play?.episodeSnap) g.config = { ...g.config, skipCounterfactual: true };
@@ -65,18 +89,20 @@ function run(s: GameState, all: Record<PlayerId, Plan>, change: { pid: PlayerId;
       }
     } else if (!step(g, { type: 'ADVANCE' })) break;
   }
-  return { ...g.play!.banks };
+  return { banks: { ...g.play!.banks }, first: firstOf(g), policy: policyKey(g) };
 }
 
 /** The final banks of the sandbox run with nobody's decision changed (tests: it must match the real game). */
 export function baselineBanks(s: GameState): Record<PlayerId, number> {
-  return run(s, plans(s), null);
+  return run(s, plans(s), null).banks;
 }
 
 /** Every human's near miss for the episode just played (null when no single change would have paid). */
-export function nearMisses(s: GameState): Record<PlayerId, NearMiss | null> {
+export function nearMisses(s: GameState, turning?: Record<PlayerId, TurningPoint | null>): Record<PlayerId, NearMiss | null> {
   const all = plans(s);
-  const base = run(s, all, null);
+  const base0 = run(s, all, null);
+  const base = base0.banks;
+  const same = (a: PlayerId[], b: PlayerId[]) => a.length === b.length && a.every((x) => b.includes(x));
   const l = s.levelState as L3State;
   const out: Record<PlayerId, NearMiss | null> = {};
   const hooks = EPISODE_HOOKS[s.levelIndex];
@@ -107,11 +133,17 @@ export function nearMisses(s: GameState): Record<PlayerId, NearMiss | null> {
       }
     }
     let best: NearMiss | null = null;
+    let tp: TurningPoint | null = null;
     for (const t of tries) {
-      const gain = run(s, all, { pid: h, k: t.k, value: t.value })[h] - base[h];
+      const r = run(s, all, { pid: h, k: t.k, value: t.value });
+      const gain = r.banks[h] - base[h];
       if (gain >= 1 && (!best || gain > best.gain + 1e-9)) best = { ...t.nm, gain: Math.round(gain) };
+      // V11 (D-245): the first single change (in round order) that changes who finished first or the policy that won.
+      if (!tp && (!same(r.first, base0.first) || r.policy !== base0.policy))
+        tp = { ...t.nm, gain: Math.round(gain), first: r.first, firstBefore: base0.first, policy: r.policy !== base0.policy ? r.policy : null, policyBefore: base0.policy };
     }
     out[h] = best;
+    if (turning) turning[h] = tp;
   }
   return out;
 }

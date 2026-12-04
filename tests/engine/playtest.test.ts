@@ -13,6 +13,7 @@ const sample: PlaytestLog = {
   replayFast: true,
   summaryAt: 9,
   acts: { lied: 1, barred: 2, gave: 1, peeked: 0 },
+  preds: [[3, 'LIAR', 's2', 1]],
   survey: { oneSentence: 'You buy insurance and lie about how risky you are, then everyone finds out.', why: 'Mostly risky people stayed in, so SafeHands charged more for everyone left.', cared: 'read', surprised: 'lie', changed: 'little', again: 'yes', withWhom: 'friend', unclear: 'no', missionChanged: 'bit' },
 };
 
@@ -26,7 +27,9 @@ describe('playtest kit', () => {
   });
   it('holds no other player private information (only own timings, own choices, the survey)', () => {
     const rec = compact(sample) as Record<string, unknown>;
-    expect(Object.keys(rec).sort()).toEqual(['a', 'b', 'c', 'f', 'm', 'q', 'r', 's', 't', 'v']);
+    // V11 (D-242): 'p' holds the player's own free guesses, picks as seats.
+    expect(Object.keys(rec).sort()).toEqual(['a', 'b', 'c', 'f', 'm', 'p', 'q', 'r', 's', 't', 'v']);
+    expect(rec.p).toEqual([[3, 'LIAR', 's2', 1]]);
     const text = JSON.stringify(rec);
     for (const w of ['riskType', 'worry', 'values', 'types', 'talent', 'income', 'trained', 'EGOIST', 'RAWLSIAN', 'chet', 'marigold', 'ugo', 'dot']) expect(text).not.toContain(w);
   });

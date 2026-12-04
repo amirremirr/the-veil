@@ -176,3 +176,50 @@ Needs Amir: (a) the vote target cannot be met with payoff-true bots at 2 and 4 s
 | 4 Task 1 targets, final bots | DONE | gap 41 to 65 coins everywhere; C not highest beyond noise; E4a, E4b pass |
 
 Needs Amir: (a) B and C are nearly the same at 2 and 3 seats, so the worse-off check fails there (D-241); (b) the C description was reworded to fit 15 words. Report: docs/V9_REPORT.md, section V9.1. Human validation: NOT DONE.
+
+## V11 (branch v11 from origin/v9 at f0f0d5e)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Claim records under avatars | DONE | icon line, hidden at fit level 3 (D-246) |
+| 2 One free guess per episode | DONE | five guesses, stored, shown in summary and playtest codes (D-242) |
+| 3 Summary: knew, said, did, happened | DONE | grid plus "More" panel; 50-word limit kept (D-243) |
+| 4 Hidden reason | DONE | checked findings only (D-244) |
+| 5 Turning point | DONE | from the near-miss replay (D-245) |
+| 6 "You played like..." claims and calls | DONE | D-246 |
+
+Needs Amir: (a) Episode 1's guess moved from "Which rule wins?" to "Will anyone else peek?" for fit (D-242); (b) biggest lie and near miss are now one tap deeper under "More" (D-243); (c) one Life screen (Episode 3 round 2, 3 seats, Easy) is 762 px at 360, also on v9. Report: docs/V11_REPORT.md. Human validation: NOT DONE.
+
+## V12 (branch v12 from v11 at d94a2e4)
+
+| Item | Status | Notes |
+|---|---|---|
+| 0 Why bot calls were off | DONE | D-194, D-228: callers kept calling true claims once bots stopped lying (D-247) |
+| 1 Bots call by personality | DONE | Chet by expected coins, Dot suspicious of effort and training, Marigold trusting, Ugo between (D-247) |
+| 2 Simulator targets | PARTIAL | honest never worse off; lying human 30% to 60% in some cells; bot lies 69% to 91%, target not met (D-249) |
+| 3 Confidence stakes | DONE | 5, 10 or 20 in the bubble; no target worse; on by default (D-248) |
+| 4 No human call in Episode 5 | KEPT | D-233 |
+
+Stop rule: a target is not met, so V13 was not started. Needs Amir: (a) the bot lie-success target (D-249); (b) bots call the human from Episode 3 of a life; (c) stakes on by default; (d) the tuned CALL_LIE_SHARE values; (e) Episode 2's E2 gate fails before and after on the v12m seeds. Report: docs/V12_REPORT.md. Human validation: NOT DONE.
+
+## V12.1 (branch v12, follow-up)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Screen fit, 30-seed sweep in e2e | DONE | 8 over-tall screens found (762 to 812 px), fixed by layout and wording; 30 of 30 seeds pass (D-250) |
+| 2 Evidence-based bot lie target | NOT MET | bot lies on Episode 2 and 4 claims get through 62.5% to 87.8% (9 of 9 cells above 60%); lying human in range in 7 of 9, pooled 9 of 9 (D-252) |
+| 3 "Why no call" line under More | DONE | shown only when an unchecked lie got through uncalled (D-251) |
+
+Stop rule: the evidence-based bot target is not met, so V13 was not started. Needs Amir: (a) accept the bot figure, move the target to the human or pooled figure, or change how bots choose to lie (D-252); (b) the fit sweep adds about 3 minutes to e2e; (c) the one-line "Last round" note on the fullest screens. Report: docs/V12_REPORT.md (V12.1). Rules hash 86e702db2c0dc4b6. Human validation: NOT DONE.
+
+## V13 (branch v13 from v12 at edf7217)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Same table again | DONE | episode and life end screens; same bots, new seed (D-253) |
+| 2 Solo bots remember your record | DONE | half weight, your own record only, "last k/m" on your podium; not in the Daily Life (D-254) |
+| 3 Rooms store nothing across sessions | DONE | by construction; rooms play Study rules today (D-255) |
+| 4 Simulator | DONE | liar remembered: calls on an honest player 2.1% to 3.9%, on a repeat liar 21.1% to 23.4% (D-256) |
+| 5 Full gate | PARTIAL | unit, build, e2e with fit sweep, walkthroughs pass; multiplayer and versions specs NOT RUN (local room server start denied) |
+
+Needs Amir: (a) run the multiplayer and versions specs locally; (b) the Daily Life ignores the remembered record (D-254); (c) rooms play Study rules, so Play records are not in rooms yet (D-255); (d) three buttons on the end screens. Report: docs/V13_REPORT.md. Rules hash 204feb8addcf0579. Human validation: NOT DONE.

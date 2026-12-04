@@ -4,6 +4,7 @@
 // bots form from public actions and messages only.
 import type { GameState, PlayerId } from '../types';
 import { audienceBelief } from './claims';
+import { rememberedOf } from './calls';
 import { PLAY } from './params';
 import { playRanks, playScore, livingCost, bankBase } from './rules';
 import type { PlayView } from './types';
@@ -64,8 +65,10 @@ export function playView(s: GameState, viewer: PlayerId, revealAll: boolean): Pl
     poll: audiencePoll(s),
     comeback: pl.comeback ?? null,
     calls: (pl.calls ?? []).map((c) => ({ ...c })),
+    predictions: (pl.predictions ?? []).filter((x) => x.pid === viewer).map((x) => ({ ...x })),
     pollMode: PLAY.DIFFICULTY[s.difficulty].poll,
     record: structuredClone(s.reliability),
+    ...rememberedView(s),
     finalScores: revealAll ? Object.fromEntries(s.players.map((p) => [p.id, playScore(s, p.id)])) : null,
     livingCost: livingCost(s),
     startingBank: s.mode === 'EPISODE' ? PLAY.EPISODE_STARTING_BANK : PLAY.LIFE_STARTING_BANK,
@@ -91,4 +94,14 @@ function l3Numbers(s: GameState): NonNullable<PlayView['l3']> {
     baseIncome: p.BASE_INCOME,
     livingCost: livingCost(s),
   };
+}
+
+/** V13 (D-254): the remembered records of human seats (solo play), when there are any. */
+function rememberedView(s: GameState): { remembered?: Record<PlayerId, { made: number; kept: number }> } {
+  const out: Record<PlayerId, { made: number; kept: number }> = {};
+  for (const p of s.players) {
+    const r = rememberedOf(s, p.id);
+    if (r) out[p.id] = r;
+  }
+  return Object.keys(out).length ? { remembered: out } : {};
 }

@@ -2,6 +2,7 @@
 import type { CallRecord } from '../../engine/play/types';
 import type { Message, ViewState } from '../../engine/types';
 import { PLAY } from '../../engine/play/params';
+import { parseCall, stakeOf as stakeSize } from '../../engine/play/calls';
 import { t } from '../i18n';
 import { shortName } from '../game';
 import { verbOn } from './logic';
@@ -25,7 +26,7 @@ export function claimantsNow(v: ViewState, filter?: (value: string) => boolean):
 }
 
 /**
- * Gameplay audit (D-228): bots never call (PLAY.CALL_BOTS off), so against bots only the human can call. Said
+ * Gameplay audit (D-228): while bots never call (PLAY.CALL_BOTS off), only the human can call. Said
  * plainly wherever calling is explained, so the one-sided rule is not hidden.
  */
 export function soloCalls(v: ViewState): boolean {
@@ -45,7 +46,7 @@ export function CallChips({ v, claimants, value, onPick, short = false }: { v: V
     if (!value) return null;
     return (
       <p className="mt-1 text-small font-bold text-stamp" data-call aria-live="polite">
-        {t('play.cast.callingShort', { name: shortName(v, value), n: PLAY.CALL_STAKE })}
+        {t('play.cast.callingShort', { name: shortName(v, parseCall(value).target), n: stakeSize(parseCall(value).size).stake })}
       </p>
     );
   }
@@ -53,18 +54,27 @@ export function CallChips({ v, claimants, value, onPick, short = false }: { v: V
   if (!claimants.length || (!value && !first)) return null;
   return (
     <p className={`mt-1 text-small ${value ? 'font-bold text-stamp' : first ? 'font-semibold text-spot' : 'text-soft'}`} data-call data-coach={first && !value ? 'call' : undefined} aria-live="polite">
-      {value ? t('play.cast.callingLine', { name: shortName(v, value), n: PLAY.CALL_STAKE }) : first ? t(soloCalls(v) ? 'play.coach.callSolo' : 'play.coach.call', { win: PLAY.CALL_PAYOUT, n: PLAY.CALL_STAKE }) : t('play.cast.callHint', { n: PLAY.CALL_STAKE })}
+      {value ? t('play.cast.callingLine', { name: shortName(v, parseCall(value).target), n: stakeSize(parseCall(value).size).stake }) : first ? t(soloCalls(v) ? 'play.coach.callSolo' : 'play.coach.call', { win: PLAY.CALL_PAYOUT, n: PLAY.CALL_STAKE }) : t('play.cast.callHint', { n: PLAY.CALL_STAKE })}
     </p>
   );
+}
+
+/** A call record's stake and payout (records carry a stake only when confidence stakes are on). */
+function stakeOf(stake?: number): { stake: number; payout: number } {
+  if (stake === undefined) return stakeSize('N');
+  return { stake, payout: (stake * PLAY.CALL_PAYOUT) / PLAY.CALL_STAKE };
 }
 
 /** One call as a line: "Ugo called Chet. Chet was lying. +20." */
 export function callLine(v: ViewState, c: CallRecord): string {
   const you = c.caller === v.viewer;
-  return t(c.lie ? (you ? 'play.call.caughtYou' : 'play.call.caught') : you ? 'play.call.wrongYou' : 'play.call.wrong', {
+  // V12 (D-247): bots call too, so the viewer can be the one called.
+  const onYou = c.target === v.viewer;
+  const { stake, payout } = stakeOf(c.stake);
+  return t(c.lie ? (you ? 'play.call.caughtYou' : onYou ? 'play.call.caughtOnYou' : 'play.call.caught') : you ? 'play.call.wrongYou' : onYou ? 'play.call.wrongOnYou' : 'play.call.wrong', {
     caller: shortName(v, c.caller),
     target: shortName(v, c.target),
-    n: c.lie ? PLAY.CALL_PAYOUT : PLAY.CALL_STAKE,
+    n: c.lie ? payout : stake,
   });
 }
 

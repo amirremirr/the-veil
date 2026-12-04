@@ -135,8 +135,14 @@ test('plays Episode 3 from the title to the episode summary', async ({ page }) =
   expect(seen.cards).toBe(1);
   expect(seen.mycards).toBe(1);
   expect(seen.gifts).toBeGreaterThanOrEqual(1);
+  // V11 (D-243): the summary leads with the grid (knew, said, did), what happened and the hidden reason; the
+  // biggest lie and the near miss are one tap away under "More".
+  await expect(page.locator('[data-table]')).toBeVisible();
+  await expect(page.locator('[data-summary]')).toContainText('Hidden:');
+  await page.locator('[data-more] > summary').click();
   await expect(page.getByText('Biggest lie')).toBeVisible();
   await expect(page.getByText('Near miss')).toBeVisible();
+  await page.locator('[data-more] > summary').click();
   // V5 N3: the summary is at most 50 words; "What was really going on?" is in the menu.
   const words = await page.locator('[data-content]').evaluate((el) => (el as HTMLElement).innerText.trim().split(/\s+/).length);
   expect(words).toBeLessThanOrEqual(50);
@@ -221,10 +227,20 @@ test('UI V4 V1: calling is confirmed inside the bubble, and first-time hints are
       await expect(confirm.last()).toBeVisible();
       expect(await page.locator('[role="dialog"]').count()).toBe(0);
       await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 10' })).toBeVisible();
+      // V12 (D-248): confidence stakes, small and large beside the normal stake, and the open bubble still fits.
+      await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 5' })).toBeVisible();
+      await expect(page.locator('[data-call-confirm]').getByRole('button', { name: 'Call it, 20' })).toBeVisible();
+      const fit = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
+      expect(fit.sh).toBeLessThanOrEqual(fit.ih);
       await page.locator('[data-call-confirm]').getByRole('button', { name: 'Cancel' }).click();
       await expect(page.locator('[data-call-confirm]')).toHaveCount(0);
       await page.locator(`[data-call-bubble="${id}"]`).click();
       await page.locator('[data-call-yes]').click();
+      await expect(page.locator(`[data-call-bubble="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
+      // A large stake: the bubble stays pressed and the line says the stake.
+      await page.locator(`[data-call-bubble="${id}"]`).click();
+      await page.locator(`[data-call-bubble="${id}"]`).click();
+      await page.locator('[data-call-stake="L"]').click();
       await expect(page.locator(`[data-call-bubble="${id}"]`)).toHaveAttribute('aria-pressed', 'true');
       called = true;
       break;

@@ -1,0 +1,103 @@
+V13 memory: 400 games per cell; seeds v13-*; PLAY overrides {}; MEMORY_WEIGHT 0.5; rules 204feb8addcf0579
+
+2 seats EASY
+  HONEST none       claims called 0.6% ± 0.1 (n=2875); lies through n/a (n=0); money 155.8 ± 2.3
+  HONEST liarMem    claims called 1.9% ± 0.3 (n=2875); lies through n/a (n=0); money 156.0 ± 2.3
+  HONEST honestMem  claims called 0.5% ± 0.1 (n=2875); lies through n/a (n=0); money 155.8 ± 2.3
+  LIAR none         claims called 14.5% ± 0.6 (n=3099); lies through 67.0% ± 1.3 (n=1317); money 140.8 ± 2.9
+  LIAR liarMem      claims called 17.5% ± 0.7 (n=3094); lies through 61.8% ± 1.3 (n=1312); money 139.3 ± 2.9
+  liar last game, honest now: calls per game, memory minus none 0.031 ± 0.006; money 0.2 ± 0.0
+  liar last game, liar now:   calls per game, memory minus none 0.077 ± 0.010; money -1.4 ± 0.3
+  honest last game, honest now: calls per game, memory minus none -0.003 ± 0.001; money -0.0 ± 0.0
+
+2 seats NORMAL
+  HONEST none       claims called 2.3% ± 0.3 (n=2841); lies through n/a (n=0); money 154.7 ± 2.3
+  HONEST liarMem    claims called 4.1% ± 0.4 (n=2841); lies through n/a (n=0); money 155.0 ± 2.3
+  HONEST honestMem  claims called 1.6% ± 0.2 (n=2841); lies through n/a (n=0); money 154.6 ± 2.3
+  LIAR none         claims called 17.8% ± 0.7 (n=3093); lies through 61.2% ± 1.4 (n=1296); money 140.1 ± 2.9
+  LIAR liarMem      claims called 19.3% ± 0.7 (n=3090); lies through 60.7% ± 1.4 (n=1293); money 139.9 ± 2.9
+  liar last game, honest now: calls per game, memory minus none 0.043 ± 0.007; money 0.3 ± 0.0
+  liar last game, liar now:   calls per game, memory minus none 0.038 ± 0.009; money -0.2 ± 0.2
+  honest last game, honest now: calls per game, memory minus none -0.017 ± 0.004; money -0.1 ± 0.0
+
+2 seats HARD
+  HONEST none       claims called 3.5% ± 0.3 (n=2853); lies through n/a (n=0); money 149.8 ± 2.3
+  HONEST liarMem    claims called 4.1% ± 0.4 (n=2852); lies through n/a (n=0); money 149.8 ± 2.3
+  HONEST honestMem  claims called 2.3% ± 0.3 (n=2854); lies through n/a (n=0); money 149.5 ± 2.3
+  LIAR none         claims called 22.7% ± 0.8 (n=3109); lies through 54.3% ± 1.3 (n=1401); money 131.1 ± 2.9
+  LIAR liarMem      claims called 22.8% ± 0.8 (n=3105); lies through 55.0% ± 1.3 (n=1398); money 130.7 ± 2.9
+  liar last game, honest now: calls per game, memory minus none 0.015 ± 0.006; money 0.1 ± 0.1
+  liar last game, liar now:   calls per game, memory minus none 0.003 ± 0.008; money -0.4 ± 0.3
+  honest last game, honest now: calls per game, memory minus none -0.028 ± 0.005; money -0.2 ± 0.0
+
+3 seats EASY
+  HONEST none       claims called 0.6% ± 0.1 (n=2888); lies through n/a (n=0); money 144.5 ± 2.3
+  HONEST liarMem    claims called 3.0% ± 0.3 (n=2888); lies through n/a (n=0); money 144.8 ± 2.3
+  HONEST honestMem  claims called 0.5% ± 0.1 (n=2888); lies through n/a (n=0); money 144.4 ± 2.3
+  LIAR none         claims called 17.3% ± 0.7 (n=3128); lies through 62.7% ± 1.3 (n=1417); money 114.7 ± 3.5
+  LIAR liarMem      claims called 22.3% ± 0.7 (n=3125); lies through 54.9% ± 1.3 (n=1414); money 112.2 ± 3.5
+  liar last game, honest now: calls per game, memory minus none 0.059 ± 0.007; money 0.3 ± 0.1
+  liar last game, liar now:   calls per game, memory minus none 0.130 ± 0.012; money -2.6 ± 0.5
+  honest last game, honest now: calls per game, memory minus none -0.003 ± 0.001; money -0.0 ± 0.0
+
+3 seats NORMAL
+  HONEST none       claims called 1.5% ± 0.2 (n=2899); lies through n/a (n=0); money 146.4 ± 2.2
+  HONEST liarMem    claims called 3.7% ± 0.4 (n=2900); lies through n/a (n=0); money 146.7 ± 2.2
+  HONEST honestMem  claims called 1.1% ± 0.2 (n=2899); lies through n/a (n=0); money 146.3 ± 2.2
+  LIAR none         claims called 22.2% ± 0.7 (n=3099); lies through 53.5% ± 1.3 (n=1410); money 114.8 ± 3.5
+  LIAR liarMem      claims called 23.8% ± 0.8 (n=3099); lies through 52.6% ± 1.3 (n=1409); money 114.2 ± 3.5
+  liar last game, honest now: calls per game, memory minus none 0.053 ± 0.007; money 0.3 ± 0.1
+  liar last game, liar now:   calls per game, memory minus none 0.041 ± 0.011; money -0.5 ± 0.4
+  honest last game, honest now: calls per game, memory minus none -0.011 ± 0.003; money -0.1 ± 0.0
+
+3 seats HARD
+  HONEST none       claims called 3.7% ± 0.4 (n=2880); lies through n/a (n=0); money 148.0 ± 2.2
+  HONEST liarMem    claims called 5.5% ± 0.4 (n=2879); lies through n/a (n=0); money 148.5 ± 2.2
+  HONEST honestMem  claims called 2.0% ± 0.3 (n=2880); lies through n/a (n=0); money 147.8 ± 2.2
+  LIAR none         claims called 25.0% ± 0.8 (n=3074); lies through 47.8% ± 1.4 (n=1346); money 115.4 ± 3.6
+  LIAR liarMem      claims called 26.0% ± 0.8 (n=3068); lies through 46.6% ± 1.4 (n=1339); money 114.6 ± 3.6
+  liar last game, honest now: calls per game, memory minus none 0.043 ± 0.009; money 0.5 ± 0.2
+  liar last game, liar now:   calls per game, memory minus none 0.026 ± 0.011; money -0.8 ± 0.5
+  honest last game, honest now: calls per game, memory minus none -0.039 ± 0.006; money -0.2 ± 0.1
+
+4 seats EASY
+  HONEST none       claims called 0.9% ± 0.2 (n=3128); lies through n/a (n=0); money 159.3 ± 2.6
+  HONEST liarMem    claims called 3.6% ± 0.3 (n=3125); lies through n/a (n=0); money 159.9 ± 2.6
+  HONEST honestMem  claims called 0.5% ± 0.1 (n=3128); lies through n/a (n=0); money 159.2 ± 2.6
+  LIAR none         claims called 17.4% ± 0.6 (n=3582); lies through 64.1% ± 1.2 (n=1670); money 119.5 ± 4.5
+  LIAR liarMem      claims called 24.0% ± 0.7 (n=3585); lies through 53.2% ± 1.2 (n=1676); money 115.7 ± 4.5
+  liar last game, honest now: calls per game, memory minus none 0.071 ± 0.008; money 0.6 ± 0.1
+  liar last game, liar now:   calls per game, memory minus none 0.200 ± 0.017; money -3.8 ± 0.7
+  honest last game, honest now: calls per game, memory minus none -0.009 ± 0.003; money -0.1 ± 0.1
+
+4 seats NORMAL
+  HONEST none       claims called 1.6% ± 0.2 (n=3089); lies through n/a (n=0); money 162.1 ± 2.7
+  HONEST liarMem    claims called 3.9% ± 0.3 (n=3091); lies through n/a (n=0); money 162.8 ± 2.6
+  HONEST honestMem  claims called 0.7% ± 0.1 (n=3089); lies through n/a (n=0); money 161.9 ± 2.7
+  LIAR none         claims called 24.2% ± 0.7 (n=3502); lies through 48.3% ± 1.3 (n=1561); money 118.6 ± 4.6
+  LIAR liarMem      claims called 24.5% ± 0.7 (n=3503); lies through 50.7% ± 1.3 (n=1562); money 118.3 ± 4.7
+  liar last game, honest now: calls per game, memory minus none 0.059 ± 0.009; money 0.7 ± 0.1
+  liar last game, liar now:   calls per game, memory minus none 0.010 ± 0.014; money -0.2 ± 0.6
+  honest last game, honest now: calls per game, memory minus none -0.024 ± 0.004; money -0.2 ± 0.0
+
+4 seats HARD
+  HONEST none       claims called 4.1% ± 0.4 (n=3108); lies through n/a (n=0); money 161.6 ± 2.6
+  HONEST liarMem    claims called 5.5% ± 0.4 (n=3107); lies through n/a (n=0); money 161.9 ± 2.6
+  HONEST honestMem  claims called 2.0% ± 0.2 (n=3107); lies through n/a (n=0); money 161.1 ± 2.6
+  LIAR none         claims called 28.0% ± 0.8 (n=3517); lies through 43.4% ± 1.2 (n=1586); money 113.0 ± 4.8
+  LIAR liarMem      claims called 28.9% ± 0.8 (n=3517); lies through 42.9% ± 1.2 (n=1587); money 113.2 ± 4.8
+  liar last game, honest now: calls per game, memory minus none 0.037 ± 0.009; money 0.4 ± 0.2
+  liar last game, liar now:   calls per game, memory minus none 0.026 ± 0.012; money 0.2 ± 0.6
+  honest last game, honest now: calls per game, memory minus none -0.055 ± 0.007; money -0.5 ± 0.2
+
+All cells:
+  HONEST none       claims called 2.1% ± 0.1 (n=26561); lies through n/a (n=0); money 153.6 ± 0.8
+  HONEST liarMem    claims called 3.9% ± 0.1 (n=26558); lies through n/a (n=0); money 153.9 ± 0.8
+  HONEST honestMem  claims called 1.2% ± 0.1 (n=26561); lies through n/a (n=0); money 153.4 ± 0.8
+  LIAR none         claims called 21.1% ± 0.2 (n=29203); lies through 55.6% ± 0.4 (n=13004); money 123.1 ± 1.3
+  LIAR liarMem      claims called 23.4% ± 0.2 (n=29186); lies through 52.9% ± 0.4 (n=12990); money 122.0 ± 1.3
+  liar last game, honest now: calls per game, memory minus none 0.046 ± 0.003; money 0.4 ± 0.0
+  liar last game, liar now:   calls per game, memory minus none 0.061 ± 0.004; money -1.1 ± 0.2
+  honest last game, honest now: calls per game, memory minus none -0.021 ± 0.001; money -0.2 ± 0.0
+Remembered records (all last games): liar kept 16029 of 29186; honest kept 26494 of 26494
+Time: 1216s

@@ -1,5 +1,6 @@
 // Play Episode 5, "Grand Finale" (v2 Section 4, D-154): rules behind the veil, the bank ceremony, secret
 // donations, vote claims, and the ballots landing one at a time. Every string comes from play.l5.*.
+import { GuessRow } from './Table';
 import { useState } from 'react';
 import type { ViewState } from '../../engine/types';
 import type { Amend5, Lobby5 } from '../../engine/play/ep5';
@@ -63,6 +64,8 @@ export function FairScreen({ v }: { v: ViewState }) {
       <h1 className="h-show text-title leading-tight">{t('play.l5.fair.title')}</h1>
       <p className="mt-1 text-small">{t('play.l5.fair.born')}</p>
       <Chips opts={L5.TAX_OPTIONS} value={x} onPick={setX} label={t('play.l5.fair.title')} fmt={pct} />
+      {/* V11 (D-242): in a life, Episode 1's free guess sits here (Episode 1 has no claim screen in a life). */}
+      <GuessRow v={v} />
     </Stage>
   );
 }
@@ -148,6 +151,7 @@ export function ProposeScreen({ v }: { v: ViewState }) {
     <Stage v={v} footer={<BigButton onClick={submit}>{t(proposing ? 'play.l5.prop.submit' : 'play.l5.prop.keep')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l5.prop.title')}</h1>
       <p className="mt-1 text-small">{t('play.l5.prop.now', { rules: rules(cur) })}</p>
+      <GuessRow v={v} />
       <Stepper opts={L5.TAX_OPTIONS} value={tx} onPick={setT} label={t('play.l5.tax')} fmt={pct} />
       <Stepper opts={L5.FLOOR_OPTIONS} value={F} onPick={setF} label={t('play.l5.floorShort')} fmt={coins} />
       {proposing && (

@@ -1153,12 +1153,16 @@
       "colBank": "Bank",
       "colScore": "Score",
       "again": "Play again",
+      "sameTable": "Same table again",
       "menu": "Main menu",
       "seed": "Challenge code: {seed}",
       "lieLabel": "Biggest lie",
       "lie": "{name} said \"{claim}\" {n} and was {truth}.",
       "lieYou": "You said \"{claim}\" {n} and were {truth}.",
       "noLie": "Nobody lied this episode.",
+      "uncheckedLabel": "Why no call",
+      "unchecked": "Nobody could check that promise, so nobody called it.",
+      "uncheckedRisk": "Nobody could check a risk card, so nobody called that lie.",
       "readLabel": "Biggest wrong read",
       "read": "By the end, the audience was {p} sure {name} was {said}. {name} was {truth}.",
       "readYou": "By the end, the audience was {p} sure you were {said}. You were {truth}.",
@@ -1366,7 +1370,7 @@
       "coverAsk": "Buy cover this round?",
       "gymAsk": "Hit the gym this round?",
       "barAsk": "Keep someone out of the pool?",
-      "barHow": "Faces show the audience's read. It takes more than half of the other members, and at least two votes.",
+      "barHow": "Faces show the audience's read. It needs over half the others' votes, and at least two.",
       "barNobody": "Nobody",
       "barNext": "Next",
       "gymRow": "Gym (optional): pay {c}, risk drops to {p}",
@@ -2126,7 +2130,9 @@
       "caught": "{caller} called {target}. {target} was lying. +{n}.",
       "caughtYou": "You called {target}. {target} was lying. +{n}.",
       "wrong": "{caller} called {target}. {target} told the truth. -{n} to {target}.",
-      "wrongYou": "You called {target}. {target} told the truth. -{n} to {target}."
+      "wrongYou": "You called {target}. {target} told the truth. -{n} to {target}.",
+      "caughtOnYou": "{caller} called you. You were lying. -{n}.",
+      "wrongOnYou": "{caller} called you. You told the truth. +{n}."
     },
     "ledger": {
       "show": "See the money",
@@ -2419,7 +2425,15 @@
         "policy": "In Episode {ep} you voted {rule} for HireBot.",
         "veil": "In the finale you voted for a {t} tax with a minimum of {F}.",
         "lobby": "In the finale you paid someone for their vote."
-      }
+      },
+      "claims": "You made {m} claims and {k} were true.",
+      "claimsOne": "You made 1 claim and it was {res}.",
+      "claimsNone": "You made no claims.",
+      "calls": "You called {c} and were right {r}.",
+      "callsNone": "You never called a claim.",
+      "callsZero": "You called {c} and were never right.",
+      "true": "true",
+      "false": "false"
     },
     "carry": {
       "priceUp": "Cover now costs {b} (was {a}): last pool was riskier.",
@@ -2501,6 +2515,129 @@
       "debtYou": "You are now in debt.",
       "comeback": "{name} moved up from last place.",
       "comebackYou": "You moved up from last place."
+    },
+    "table": {
+      "_note": "V11 (D-243): the episode summary's grid: what each player knew, said and did, then what happened.",
+      "knew": "Knew",
+      "said": "Said",
+      "did": "Did",
+      "happened": "Happened",
+      "hiddenLabel": "Hidden",
+      "more": "More",
+      "lie": "{x} (lie)",
+      "none": "Nothing",
+      "rule": "{rule}",
+      "l1": {
+        "saw": "Saw {y}",
+        "veil": "Nothing",
+        "happened": "{rule} won the last vote."
+      },
+      "l2": {
+        "talent": "Talent {a}",
+        "band": "{b}",
+        "worked": "{e} h",
+        "happened": "The tax was {t}%."
+      },
+      "l3": {
+        "card": "{risk}, {worry}",
+        "risk": "{risk}",
+        "cover": "Cover {n}",
+        "barred": "Cover {n}, bar",
+        "open": "Cover was still for sale.",
+        "closed": "Nobody sold cover by the end.",
+        "forced": "The table chose {regime}."
+      },
+      "l4": {
+        "trained": "Trained {n}/{m}",
+        "said": "I trained",
+        "jobs": "Complex {n}/{m}",
+        "judge": "Judge",
+        "happened": "Complex jobs: Circles {c}, Squares {q}."
+      },
+      "l5": {
+        "bank": "Bank {b}",
+        "said": "{v}",
+        "paid": "Paid {name}",
+        "yes": "Yes {n}/{m}",
+        "happened": "{n} of {m} changes passed."
+      },
+      "word": {
+        "HIGH": "High",
+        "LOW": "Low",
+        "WORRIER": "Worrier",
+        "CALM": "Calm",
+        "YES": "Yes",
+        "NO": "No"
+      }
+    },
+    "hidden": {
+      "_note": "V11 (D-244): one fact the player could not see, read from the finished episode.",
+      "l1": {
+        "peek": "{name} paid to see {y} coins, then voted {rule}.",
+        "broke": "{name} said {a} but voted {b}.",
+        "blind": "Nobody knew their income when they voted."
+      },
+      "l2": {
+        "richLazy": "The richest player worked the fewest hours.",
+        "prizeLazy": "{name} won the prize, but {other} worked more hours.",
+        "luckUp": "Luck gave {name} {n} extra coins.",
+        "luckDown": "Luck took {n} coins from {name}."
+      },
+      "l3": {
+        "highLied": "{name} was high risk and said low risk {n}.",
+        "worrier": "{name} was low risk, just a Worrier, and bought cover {n}.",
+        "highOut": "{name} was high risk and never bought cover.",
+        "count": "{n} of {m} players were high risk."
+      },
+      "l4": {
+        "trainedNoJob": "{name} trained {n} and never got the complex job.",
+        "untrainedJob": "{name} got the complex job {n} without training.",
+        "lied": "{name} said \"I trained\" {n} without training.",
+        "count": "{n} of {m} trained workers got the complex job."
+      },
+      "l5": {
+        "took": "{name} took {donor}'s {n} coins and voted no.",
+        "paidSecret": "{name} paid {to} {n} coins in secret.",
+        "richNo": "The richest player voted against every change."
+      }
+    },
+    "turn": {
+      "_note": "V11 (D-245): shown only when one change of yours changes who finished first or the policy.",
+      "label": "Turning point",
+      "first": "{change} in round {r}: {who} would finish first.",
+      "firstTie": "{change} in round {r}: {who} would tie for first.",
+      "policy": "{change} in round {r}: the table would get {policy}.",
+      "you": "you",
+      "tax": "a {t} tax",
+      "rules": "other final rules"
+    },
+    "guess": {
+      "_note": "V11 (D-242): one optional guess per episode. It pays nothing.",
+      "label": "Guess",
+      "a11y": "Free guess, no coins: {q}",
+      "q": {
+        "PEEK": "Will anyone else peek?",
+        "RICHEST": "Who earns the most this episode?",
+        "LIAR": "Who will lie about their risk?",
+        "TRAIN_LIE": "Will someone lie about training?",
+        "WINNER": "Who finishes first?"
+      },
+      "NOBODY": "Nobody",
+      "YES": "Yes",
+      "NO": "No",
+      "result": "Your guess, {pick}: {res}",
+      "right": "right.",
+      "wrong": "wrong."
+    },
+    "rec": {
+      "_note": "V11 (D-246): each player's record under their podium. Claims kept of claims checked; calls right of calls made.",
+      "a11y": "{name}: kept {k} of {m} claims. Right on {r} of {c} calls.",
+      "a11yNoCalls": "{name}: kept {k} of {m} claims. No calls.",
+      "claims": "{k}/{m}",
+      "calls": "{r}/{c}",
+      "legend": "Under each player: claims kept, then calls right.",
+      "prevA11y": "Last game on this device: kept {k} of {m} claims. The bots remember it.",
+      "prev": "last {k}/{m}"
     }
   }
 }

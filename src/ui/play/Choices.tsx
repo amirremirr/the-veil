@@ -3,6 +3,7 @@
 // round's ledger (G1), split where a line mixes your choice with others' (gifts, calls), so they add up to
 // the bank change shown, to the coin. Presentation only: it reads the viewer's own view.
 import type { ViewState } from '../../engine/types';
+import { FIT_MAX, FitContext } from './fit';
 import { PLAY } from '../../engine/play/params';
 import { t } from '../i18n';
 import { coins, pct } from '../labels';
@@ -10,7 +11,7 @@ import { shortName } from '../game';
 import { ledgerRows } from './logic';
 import { MoneyLedger } from './Ledger';
 import { bandOf } from '../../engine/play/ep2';
-import { useEffect, type ReactNode } from 'react';
+import { useContext, useEffect, type ReactNode } from 'react';
 import { sfxMoney } from './sound';
 import type { L1View } from './Episode1';
 import type { L2View } from './Episode2';
@@ -18,7 +19,7 @@ import type { L3View } from './Episode3';
 import type { L4View } from './Episode4';
 import type { L5View } from './Episode5';
 
-export type ChoiceRow = { kind: 'choice' | 'luck' | 'others' | 'usual'; text: string; n: number };
+export type ChoiceRow = { kind: 'choice' | 'luck' | 'others' | 'usual'; text: string; n: number; claim?: boolean };
 type Gift = { to: string; amount: number };
 
 const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -38,14 +39,18 @@ function giftRows(v: ViewState, net: number, gifts: Record<string, Gift | null |
 }
 
 /** Split a net call line into your own call (your choice) and calls on you (others). */
-function callRows(v: ViewState, net: number): ChoiceRow[] {
+function callRows(v: ViewState, net: number, claim?: ChoiceRow): ChoiceRow[] {
   const calls = (v.play?.calls ?? []).filter((c) => c.level === v.levelIndex && c.round === v.round);
   const mine = calls.find((c) => c.caller === v.viewer);
-  const mineN = mine ? (mine.lie ? PLAY.CALL_PAYOUT : -PLAY.CALL_STAKE) : 0;
+  // V12 (D-248): a call's own stake (confidence stakes), paid at the CALL_PAYOUT / CALL_STAKE ratio.
+  const stake = mine?.stake ?? PLAY.CALL_STAKE;
+  const mineN = mine ? (mine.lie ? (stake * PLAY.CALL_PAYOUT) / PLAY.CALL_STAKE : -stake) : 0;
   const out: ChoiceRow[] = [];
   if (mine) out.push({ kind: 'choice', text: t(mine.lie ? 'play.did.callRight' : 'play.did.callWrong', { name: shortName(v, mine.target) }), n: mineN });
   const rest = net - mineN;
-  if (rest) {
+  // V12 (D-247): bots call too. Calls on your claim go on your claim's row, which already says what came of it.
+  if (rest && claim) claim.n += rest;
+  else if (rest) {
     const by = calls.filter((c) => c.target === v.viewer).map((c) => shortName(v, c.caller));
     out.push({ kind: 'others', text: t(rest < 0 ? 'play.did.calledCaught' : 'play.did.calledWrong', { names: by.join(t('play.barBeat.and')) || t('play.did.someone') }), n: rest });
   }
@@ -57,7 +62,7 @@ function claimRow(v: ViewState, words: string, lie: boolean | null, extra = ''):
   const calls = (v.play?.calls ?? []).filter((c) => c.level === v.levelIndex && c.round === v.round && c.target === v.viewer);
   const how = lie === null ? '' : t(lie ? 'play.did.aLie' : 'play.did.true');
   const fate = calls.length ? (calls.some((c) => c.lie) ? t('play.did.caught') : t('play.did.calledButTrue')) : t('play.did.notCalled');
-  return { kind: 'choice', text: `${t('play.did.said', { words: words.replace(/[.!]$/, ''), how })} ${fate}${extra}`, n: 0 };
+  return { kind: 'choice', text: `${t('play.did.said', { words: words.replace(/[.!]$/, ''), how })} ${fate}${extra}`, n: 0, claim: true };
 }
 
 function myClaim(v: ViewState): string | null {
@@ -129,7 +134,9 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     }
     if (ch.bar) rows.push({ kind: 'choice', text: t(r.bar?.barred.includes(ch.bar) ? 'play.did.barWorked' : 'play.did.barFailed', { name: shortName(v, ch.bar) }), n: 0 });
     const lossN = take('loss');
-    rows.push({ kind: 'luck', text: t(hit ? (lossN ? 'play.did.wheelHit' : 'play.did.wheelHitCovered') : 'play.did.wheelMiss'), n: lossN });
+    // V12.1 (D-250): with cover bought, the cover row already says what the wheel did; a second line saying
+    // so again, for 0, only made the screen taller than a phone.
+    if (!(bought && !lossN)) rows.push({ kind: 'luck', text: t(hit ? (lossN ? 'play.did.wheelHit' : 'play.did.wheelHitCovered') : 'play.did.wheelMiss'), n: lossN });
     const plan = take('plan');
     if (plan) rows.push({ kind: 'others', text: t('play.did.plan'), n: plan });
     const interest = take('interest');
@@ -166,7 +173,7 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     if (v.mode === 'LIFE') rows.push({ kind: 'usual', text: t('play.did.finaleUsual'), n: inc });
     else rows.push({ kind: 'luck', text: t('play.did.dealt', { y: coins(inc) }), n: inc });
   }
-  rows.push(...callRows(vr, take('call')));
+  rows.push(...callRows(vr, take('call'), rows.find((r) => r.claim)));
   const usual = take('pay') + take('living') + take('income') + take('incomeFinale');
   const rest = Object.values(m).reduce((a, x) => a + x, 0);
   // One row for luck, one for everyone else: the biggest item names the row, the rest add to it.
@@ -200,6 +207,7 @@ const sounded = new Set<string>();
  */
 export function ChoicesDid({ v, carry = false, extra }: { v: ViewState; carry?: boolean; extra?: ReactNode }) {
   const x = choiceRows(v);
+  const tight = useContext(FitContext) >= FIT_MAX;
   const total = x ? x.to - x.from : 0;
   // UI V4 (V4): one money sound per round result: a rising jingle for a gain, a "wah-wah" for a loss, longer
   // the bigger it is, and a tick for no change.
@@ -213,11 +221,11 @@ export function ChoicesDid({ v, carry = false, extra }: { v: ViewState; carry?: 
   }, [key]);
   if (!x) return null;
   return (
-    <section className={`rounded-2xl bg-card px-3 ${carry ? 'mb-2 py-1' : 'mt-2 py-2'}`} aria-labelledby="did-title" data-choices-did data-carry={carry || undefined}>
+    <section className={`rounded-2xl bg-card px-3 ${carry ? (tight ? 'mb-1 py-0.5' : 'mb-2 py-1') : 'mt-2 py-2'}`} aria-labelledby="did-title" data-choices-did data-carry={carry || undefined}>
       <h2 id="did-title" className="text-small font-bold uppercase tracking-wider text-soft">
         {t(carry ? 'play.did.lastTitle' : 'play.did.title')}
       </h2>
-      {extra}
+      {extra && <div className={tight ? 'line-clamp-1' : undefined} data-carry-note>{extra}</div>}
       <ul className="mt-1 space-y-0.5 text-small">
         {x.rows.map((r, i) => (
           <li key={i} className="flex items-start gap-2" data-did={r.kind}>

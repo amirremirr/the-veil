@@ -29,6 +29,7 @@ import { onScreen, onTap, playtestOn } from '../playtest';
 import { ChallengePick, needsChallenge } from './Challenge';
 import { CardsReveal4, ClaimScreen4, HiresBeat, JudgeScreen, MyCards4, PolicyScreen, TrainScreen, summary4, type L4View } from './Episode4';
 import type { NearMiss } from '../../engine/play/types';
+import { SummaryTable, guessResult, gridWords, happenedText, hiddenText, turnText, uncheckedText } from './Table';
 
 
 /** E5 fix: the viewer's bank when this episode started (a life carries banks over; the summary used the life's start). */
@@ -384,6 +385,11 @@ export function ScoreBar({ v, words, pieces = [] }: { v: ViewState; words: React
 
 /** The near miss as one sentence (v2 Section 6.1): your own change only. */
 function nearMissText(v: ViewState, nm: NearMiss): string {
+  return t('play.nm.line', { change: nearMissChange(v, nm), r: nm.round, n: nm.gain });
+}
+
+/** The change a near miss (or a turning point, V11) names, as words ("Voting Free Market"). */
+function nearMissChange(v: ViewState, nm: NearMiss): string {
   let change = '';
   if (nm.kind === 'CHOICE') {
     const from = nm.from as { buy: boolean; gym: boolean };
@@ -408,12 +414,40 @@ function nearMissText(v: ViewState, nm: NearMiss): string {
   else if (nm.kind === 'CLAIM' && v.levelIndex === 2) change = nm.to === 'SILENT' ? t('play.nm.silent') : t('play.nm.claim', { claim: t(`play.l2.band.${nm.to as string}`) });
   else if (nm.kind === 'CLAIM' && v.levelIndex === 4) change = t(nm.to === 'SILENT' ? 'play.nm.silent' : 'play.nm.claimT');
   else change = t('play.nm.regime', { name: regimeName(nm.to as 'VOL' | 'M50' | 'M100') });
-  return t('play.nm.line', { change, r: nm.round, n: nm.gain });
+  return change;
+}
+
+const wc = (x: string | null) => (x ? x.trim().split(/\s+/).filter(Boolean).length : 0);
+
+/**
+ * V11 (D-243): the summary's lines beside the grid. The visible part keeps to the summary's 50 words: the grid,
+ * what happened and the hidden reason first, then your guess and the turning point while they fit; the rest
+ * (best and worst, the biggest lie, the near miss) sits under "More", one tap away.
+ */
+function summaryLines(v: ViewState, fixedWords: number, withGrid = true): { shown: Array<[string, string]>; folded: Array<[string, string]> } {
+  const shown: Array<[string, string]> = [];
+  const folded: Array<[string, string]> = [];
+  let used = fixedWords + (withGrid ? gridWords(v) : 0);
+  const add = (label: string, text: string | null) => {
+    if (!text) return;
+    const n = wc(label) + wc(text);
+    if (used + n <= 50) {
+      shown.push([label, text]);
+      used += n;
+    } else folded.push([label, text]);
+  };
+  // The grid always shows; the hidden reason, what happened, your guess and the turning point show in that order
+  // while the screen stays within 50 words, else they move under "More" (D-243).
+  add(t('play.table.hiddenLabel'), hiddenText(v));
+  add(t('play.table.happened'), happenedText(v));
+  add(t('play.guess.label'), guessResult(v));
+  add(t('play.turn.label'), turnText(v, (nm) => nearMissChange(v, nm)));
+  return { shown, folded };
 }
 
 /** v2 Section 6.3: one screen, no tables. Biggest lie, biggest wrong read, your score, near miss. */
 function EpisodeSummary({ v }: { v: ViewState }) {
-  const { go, replay, online, leaveOnline, act } = useStore();
+  const { go, replay, sameTable, online, leaveOnline, act } = useStore();
   const pl = v.play!;
   const lv = v.levelView as L3View;
   const types = lv.types ?? {};
@@ -467,15 +501,53 @@ function EpisodeSummary({ v }: { v: ViewState }) {
         ) : (
           <div className="flex gap-2">
             {!online && (
-              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card font-bold" onClick={() => { onTap('again'); replay(false); }}>
+              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold" onClick={() => { onTap('again'); replay(false); }}>
                 {t('play.summary.again')}
               </button>
             )}
+            {!online && (
+              <button type="button" className="min-h-[52px] flex-1 rounded-full bg-card text-small font-bold leading-tight" onClick={() => { onTap('again'); sameTable(); }} data-same-table>
+                {t('play.summary.sameTable')}
+              </button>
+            )}
             <div className="flex-1">
-              <BigButton onClick={menu}>{t('play.summary.menu')}</BigButton>
+              <BigButton onClick={menu} small={!online}>{t('play.summary.menu')}</BigButton>
             </div>
           </div>
         );
+  // V11 (D-243): the summary is built around four questions: the grid (what each player knew, said and did) and
+  // what happened, with one hidden reason. Best and worst, the biggest lie and the near miss sit under "More".
+  // "Your score", the number, each piece ("+12 bank"), "See the money", the place line and "More".
+  const scoreWords = 2 + 1 + 2 * scorePieces(v).length + 3 + wc(t('play.summary.place', { r: rk, n: v.players.length })) + 1;
+  // Episode 5's result screen already says the final rules and the ballots (about 31 words), so its grid sits
+  // under Details with the ballots and its lines count from there.
+  const lines = summaryLines(v, v.levelIndex === 5 ? 31 : scoreWords, v.levelIndex !== 5);
+  const unchecked = uncheckedText(v);
+  const more = (
+    <dl className="mt-2 space-y-2" data-summary-more>
+      {lines.folded.map(([l, x]) => row(l, x))}
+      {hh && row(t('play.summary.helpedLabel'), hh)}
+      {row(t('play.summary.lieLabel'), lieText)}
+      {unchecked && <div data-unchecked>{row(t('play.summary.uncheckedLabel'), unchecked)}</div>}
+      {row(t('play.summary.nearMiss'), nm ? nearMissText(v, nm) : t('play.summary.nearMissNone'))}
+    </dl>
+  );
+  const fold = (
+    <details className="mt-2 rounded-2xl bg-card px-3" data-details data-more>
+      <summary className="flex min-h-[44px] cursor-pointer items-center text-small font-bold underline">{t('play.table.more')}</summary>
+      <div className="pb-2">{more}</div>
+    </details>
+  );
+  const inline = ([l, x]: [string, string], i: number) => (
+    <p key={i} className="text-small font-semibold leading-snug" data-line={i}>
+      <span className="font-bold text-soft">{l}:</span> {x}
+    </p>
+  );
+  const shownRows = (
+    <div className="mt-2 space-y-1" data-summary>
+      {lines.shown.map(inline)}
+    </div>
+  );
   // V10 (D-233): the finale's one result screen: the ballots land, then the final rules, your score and your place.
   if (v.levelIndex === 5) {
     const b = ballots5(v);
@@ -488,13 +560,13 @@ function EpisodeSummary({ v }: { v: ViewState }) {
           <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
         </div>
         <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
+        <div className="mt-1 space-y-1" data-summary>
+          {lines.shown.map(inline)}
+        </div>
         <Details>
           <BallotDetails v={v} stamps={b.stamps} />
-          <dl className="mt-2 space-y-2" data-summary>
-            {hh && row(t('play.summary.helpedLabel'), hh)}
-            {row(t('play.summary.lieLabel'), lieText)}
-            {row(t('play.summary.nearMiss'), nm ? nearMissText(v, nm) : t('play.summary.nearMissNone'))}
-          </dl>
+          <SummaryTable v={v} />
+          {more}
         </Details>
         {playtestOn() && <PlaytestPanel v={v} />}
       </div>
@@ -506,11 +578,9 @@ function EpisodeSummary({ v }: { v: ViewState }) {
       <div className="my-auto" data-ranking>
         <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
         <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
-        <dl className="mt-3 space-y-2" data-summary>
-          {hh && row(t('play.summary.helpedLabel'), hh)}
-          {row(t('play.summary.lieLabel'), lieText)}
-          {row(t('play.summary.nearMiss'), nm ? nearMissText(v, nm) : t('play.summary.nearMissNone'))}
-        </dl>
+        <SummaryTable v={v} />
+        {shownRows}
+        {fold}
         {playtestOn() && <PlaytestPanel v={v} />}
       </div>
     </Stage>

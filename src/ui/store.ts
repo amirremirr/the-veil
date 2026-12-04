@@ -1,9 +1,11 @@
 import { onDecision, startLog } from './playtest';
 import { create } from 'zustand';
 import { reduce, HUMAN_ID } from '../engine/engine';
+import { justFinished, loadRecord, saveRecord } from './play/memory';
 import { canResume } from '../engine/version';
 import type { Action, Difficulty, GameState, LevelId, Ruleset, SetupConfig, ValuesCard } from '../engine/types';
 import { act as flowAct, settle } from '../shared/flow';
+import { withGuess } from './play/Table';
 import { leaveRoom, roomAct, sendRoomMessage } from './room';
 import { clearPick } from './play/challenges';
 
@@ -137,6 +139,8 @@ interface Store {
   start(config: Omit<SetupConfig, 'seed'> & { seed?: string }): void;
   dispatch(action: Action): void;
   replay(sameSeed: boolean): void;
+  /** V13 (D-253): "Same table again": same bots, new seed (solo play). */
+  sameTable(): void;
   nextSingleLevel(): void;
   quitGame(): void;
   updateSettings(patch: Partial<Settings>): void;
@@ -169,6 +173,8 @@ export const useStore = create<Store>((set, get) => {
     const enteredTalk = next.phase.kind === 'TALK' && (next.phaseIdx !== prev.phaseIdx || next.levelIndex !== prev.levelIndex);
     set({ game: next, ...(enteredTalk ? { talkFrom: prev.nextMessageId } : {}) });
     recordProgress(next);
+    // V13 (D-254): solo play keeps the human's own claim record for the next game on this device.
+    if (!get().online && justFinished(prev, next)) saveRecord(next);
     persist();
   };
   return {
@@ -207,7 +213,12 @@ export const useStore = create<Store>((set, get) => {
       const seed = config.seed?.trim() || randomSeed();
       // Solo play: one human seat with HUMAN_ID (multiplayer rooms pass several, see server/).
       const humans = [{ id: HUMAN_ID, name: config.humanName || 'You' }];
-      const g = settle(reduce(null as unknown as GameState, { type: 'START_RUN', config: { ...config, humans, seed } }));
+      // V13 (D-254): bots remember the human's record from the previous solo game on this device.
+      const { remembered: _old, ...base } = config;
+      void _old;
+      // Not in the Daily Life: everyone plays the same daily game, so it does not depend on this device (D-254).
+      const rec = config.ruleset === 'PLAY' && !seed.startsWith('daily-') ? loadRecord() : null;
+      const g = settle(reduce(null as unknown as GameState, { type: 'START_RUN', config: { ...base, ...(rec ? { remembered: { [HUMAN_ID]: rec } } : {}), humans, seed } }));
       // V6 (D-220): a new game offers its challenges again.
       clearPick();
       // F1 (D-166): the playtest log, only in playtest mode.
@@ -233,9 +244,11 @@ export const useStore = create<Store>((set, get) => {
       commit(g, settle(next));
     },
     act(decision, guesses) {
-      if (get().online) return roomAct(decision, guesses);
+      // V11 (D-242): the free guess picked on this screen rides on its decision.
+      if (get().online) return roomAct(withGuess(null, decision), guesses);
       const g = get().game;
       if (!g) return;
+      decision = withGuess(g, decision);
       if (decision !== undefined || guesses) onDecision();
       commit(g, flowAct(g, HUMAN_ID, decision, guesses));
     },
@@ -251,7 +264,15 @@ export const useStore = create<Store>((set, get) => {
     replay(sameSeed) {
       const g = get().game;
       if (!g) return;
-      get().start({ ...g.config, seed: sameSeed ? g.config.seed : undefined });
+      const { botKeys: _keys, ...config } = g.config;
+      void _keys;
+      get().start({ ...config, seed: sameSeed ? g.config.seed : undefined });
+    },
+    sameTable() {
+      // V13 (D-253): a new game with the same bots and a new seed.
+      const g = get().game;
+      if (!g) return;
+      get().start({ ...g.config, botKeys: g.players.filter((p) => !p.isHuman).map((p) => p.id), seed: undefined });
     },
     nextSingleLevel() {
       const g = get().game;

@@ -1,5 +1,6 @@
 // Play Episode 2, "First Hustle" (v2 Section 4, D-153): the tax vote, the hustle meter with a claim, the
 // incomes, and the Hustle Prize. One beat per screen, as Episode 3. Every string comes from play.l2.*.
+import { GuessRow } from './Table';
 import { useState } from 'react';
 import type { ViewState } from '../../engine/types';
 import type { P2Round } from '../../engine/play/ep2';
@@ -109,6 +110,7 @@ export function EffortScreen({ v }: { v: ViewState }) {
       <p className="text-small">
         {t('play.l2.effort.money', { w: coins(lv.myMoney?.[e] ?? 0) })}
       </p>
+      <GuessRow v={v} />
       <div className="mt-auto pt-2">
         <GiftBar v={v} gift={gift} onPick={setGift} />
       </div>
@@ -188,7 +190,8 @@ export function PrizeBeat({ v, next }: { v: ViewState; next: () => void }) {
     <Stage v={v} onTap={next} footer={<AutoButton onClick={next}>{last ? t('play.l1.toReveal') : t('play.stage.nextRound', { r: v.round + 1 })}</AutoButton>}>
       <div className="my-auto" data-outcome>
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l2.won.label')}</p>
-        <h1 className="h-show mt-1 text-hero leading-tight text-spot">{head}</h1>
+        {/* V11: a long result (a tie the audience broke) takes the title size, so the screen fits 360 x 760. */}
+        <h1 className={`h-show mt-1 ${head.length > 30 ? 'text-title' : 'text-hero'} leading-tight text-spot`}>{head}</h1>
         <p className="mt-3 text-small"><span className="font-bold">{t('play.cast.prizeVotes')}</span> {v.players.map((p) => t('play.cast.votedFor', { a: shortName(v, p.id), b: r.votes?.[p.id] ? shortName(v, r.votes[p.id]!) : t('play.barBeat.noOne') })).join(', ')}</p>
         {/* UI V4 (V3): what your choices did; it adds up to the bank change. */}
         <ChoicesDid v={v} />

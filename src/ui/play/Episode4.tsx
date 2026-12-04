@@ -1,5 +1,6 @@
 // Play Episode 4, "The Hiring Round" (v2 Section 4, D-151): train, claim, and once per episode you are HireBot.
 // One beat per screen, as Episode 3. Every number and string comes from the engine view and play.l4.*.
+import { GuessRow } from './Table';
 import { useRef, useState, type ReactNode } from 'react';
 import type { ViewState } from '../../engine/types';
 import type { P4Round } from '../../engine/play/ep4';
@@ -142,6 +143,7 @@ export function ClaimScreen4({ v }: { v: ViewState }) {
         <p className="h-show text-title leading-tight">{t(trained ? 'play.l4.claim.youT' : 'play.l4.claim.youU')}</p>
       </div>
       <p className="mt-2 text-small">{t('play.l4.claim.how', { name: shortName(v, lv.judge) })}</p>
+      <GuessRow v={v} />
       <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.l4.claim.title')}>
         {['TRAINED', 'SILENT'].map((o) => (
           <button key={o} type="button" aria-pressed={x === o} onClick={() => setX(o)} className={`block w-full rounded-2xl p-3 text-start ${x === o ? 'bg-spot text-onspot' : 'bg-card'}`}>

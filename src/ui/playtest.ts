@@ -26,6 +26,8 @@ export interface PlaytestLog {
   summaryAt: number | null;
   /** The player's own choices, counted at the end. */
   acts: { lied: number; barred: number; gave: number; peeked: number };
+  /** V11 (D-242): the player's own free guesses: [episode, question, pick, right (1, 0, or null before the end)]. */
+  preds?: Array<[number, string, string, number | null]>;
   survey?: Survey;
 }
 
@@ -128,6 +130,12 @@ export function setActs(acts: PlaytestLog['acts']): void {
   save();
 }
 
+export function setPreds(p: NonNullable<PlaytestLog['preds']>): void {
+  if (!log) return;
+  log.preds = p;
+  save();
+}
+
 export function setSurvey(s: Survey): void {
   if (!log) return;
   log.survey = s;
@@ -158,6 +166,7 @@ export function compact(l: PlaytestLog): unknown {
     b: l.backTaps,
     r: l.replayFast ? 1 : 0,
     a: l.acts,
+    p: l.preds ?? [],
     q: { ...sv, oneSentence: cap(sv.oneSentence, 120), why: cap(sv.why, 120) },
   };
 }

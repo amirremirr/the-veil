@@ -117,8 +117,42 @@ export const PLAY = {
   CALL_ENABLED: true,
   CALL_STAKE: 10,
   CALL_PAYOUT: 20,
-  /** H3 (D-194): bots call too. Off: in 4 sweeps bot calls were right 0% to 15% of the time (target 40% to 70%). */
-  CALL_BOTS: false,
+  /** H3 (D-194) bots call too: off from D-194 to V11. V12 (D-247): on, each bot by its own rule (CALL_RULE). */
+  CALL_BOTS: true,
+  /** V12 (D-247): in a life, bots call from this episode on (when calling is first shown to a player, UI V4). */
+  CALL_BOTS_LIFE_FROM: 3,
+  /**
+   * V12 (D-247): each personality's call rule. `line`: it calls the claim it most doubts when its belief that
+   * the claim is false is above this; 'EV': when the call's expected coins are positive (belief above
+   * stake / (stake + payout)). `suspect`: in these episodes it multiplies the odds that a claim is false by this
+   * (Dot: effort in Episode 2, training in Episode 4). `soft`: instead of a hard line, it calls with chance
+   * 1 / (1 + exp(-(belief - line) / soft)) (a hunch, not a sure thing). A human seat's predicted calls use AUTO.
+   */
+  CALL_RULE: {
+    chet: { line: 'EV' },
+    dot: { line: 0.5, soft: 0.1, suspect: { 2: 3, 4: 3 } },
+    ugo: { line: 0.5, soft: 0.1 },
+    marigold: { line: 0.8, soft: 0.05 },
+    AUTO: { line: 'EV' },
+  } as Record<string, { line: number | 'EV'; soft?: number; suspect?: Record<number, number> }>,
+  /**
+   * V12 (D-247): when bots call, how often a seat reads a less-than-honest speaker as still lying (calls deter
+   * lies, D-194), by episode. A caller's honesty prior h becomes 1 - (1 - h) x this. 1 = the D-194 reading.
+   */
+  CALL_LIE_SHARE: { 1: 0.02, 2: 0.3, 3: 1, 4: 0.5, 5: 0.03 } as Record<number, number>,
+  /**
+   * V12 (D-248): confidence stakes. Off: every call stakes CALL_STAKE. On: a caller picks a small, normal or
+   * large stake; a caught lie pays the caller its stake times CALL_PAYOUT / CALL_STAKE. Bots stake by belief:
+   * large at or above CALL_SIZE_AT.LARGE, normal at or above CALL_SIZE_AT.NORMAL, small below.
+   */
+  CALL_STAKES_ON: true,
+  CALL_STAKES: { S: 5, N: 10, L: 20 } as Record<'S' | 'N' | 'L', number>,
+  CALL_SIZE_AT: { NORMAL: 0.6, LARGE: 0.8 },
+  /**
+   * V13 (D-254): solo play. The human's claim record from the previous game on this device counts this much
+   * (claims checked and claims true) when bots judge that player's claims; this game's record counts 1.
+   */
+  MEMORY_WEIGHT: 0.5,
   /** Gameplay audit (D-227): humans may give. Off: a human's score is their bank, so a gift can only lower it. */
   HUMAN_GIVE: false,
   /** G3 (D-189): an Episode 3 bot gives only when its best gift raises its own expected Play score. */
