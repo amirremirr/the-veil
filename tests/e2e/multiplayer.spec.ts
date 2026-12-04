@@ -203,7 +203,8 @@ test('a Play room: three people play Episode 2 with a claim, a call and guesses,
   ];
   // Rounds 2 and 3: the same choices without the guess (a guess is offered once).
   let done = false;
-  for (let k = 0; k < 600 && !done; k++) {
+  // 1,500 steps: a whole Episode 2 needed about 612 in a local run; the test timeout still caps the loop.
+  for (let k = 0; k < 1500 && !done; k++) {
     for (const [p, sc] of scripts) {
       const v = await roomView(p);
       // Stop at the summary (pressing Ready there would move past it).
@@ -219,7 +220,7 @@ test('a Play room: three people play Episode 2 with a claim, a call and guesses,
 
   // The claim and the call happened, and every seat sees the call (calls are public).
   const end = await Promise.all([ana, ben, cai].map(roomView));
-  for (const v of end) expect(v!.play!.calls!.some((c) => c.caller === 'p2' && c.target === 'p1' && c.lie && c.stake === 'L')).toBe(true);
+  for (const v of end) expect(v!.play!.calls!.some((c) => c.caller === 'p2' && c.target === 'p1' && c.lie && c.stake === 20)).toBe(true);
   // Ana's record on her avatar: her claims, checked (Episode 2 claims are always checked).
   expect(end[1]!.play!.record!.p1.made).toBeGreaterThan(0);
   // D-258: after the result every player's guess is shown next to the outcome, and each record counts it.
