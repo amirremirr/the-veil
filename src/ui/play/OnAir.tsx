@@ -1,12 +1,11 @@
 // Play's stage (Play spec 7.1, redesign D-108): one beat per screen, nothing to scroll at 375 x 760.
 // The top bar holds only the round, your bank and four small avatars with banks. The mission bar (removed in V5),
-// the chat log and leaving the show live in the menu.
+// the chat log (rooms only, V15 D-265) and leaving the show live in the menu.
 import { onTap as ptTap } from '../playtest';
 import { FIT_MAX, FitContext } from './fit';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import type { ViewState } from '../../engine/types';
-import { TALK } from '../../engine/params';
 import { useStore } from '../store';
 import { t } from '../i18n';
 import { coins } from '../labels';
@@ -15,7 +14,8 @@ import { CallContext, CastStage, CueContext, castKind, mergeCues, screenFlash, t
 import { ShapePerson } from './Characters';
 import { isMuted, onMuted, setMuted, sfx } from './sound';
 import { DURATION } from './tokens';
-import { ChatFeed, MessageComposer, Sheet } from '../components/TableParts';
+import { Sheet } from '../components/TableParts';
+import { ChatButton, ChatLog, hasChat } from './Chat';
 import { useOnline } from '../components/Online';
 import { PlayOpening } from './Opening';
 import { HowItWorks } from './HowItWorks';
@@ -24,26 +24,15 @@ import { ReallyInMenu } from './Really';
 const rounds = (v: ViewState) => Math.max(1, ...v.queue.map((p) => p.round));
 const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
 
-/** The menu: the full chat log (and replies while talk is open), the episode's rules card, leaving the show. */
+/**
+ * The menu: the room's chat log (V15 D-265: rooms with two or more humans only; solo Play has no chat), the
+ * episode's rules card, leaving the show.
+ */
 export function PlayMenu({ v, onClose }: { v: ViewState; onClose: () => void; chatFirst?: boolean }) {
   const go = useStore((s) => s.go);
   const leaveOnline = useStore((s) => s.leaveOnline);
   const online = useOnline();
   const [opening, setOpening] = useState(false);
-  const canTalk = v.phase.kind === 'TALK' && v.talkSent < TALK.MAX_MESSAGES;
-  const chat = (
-    <section aria-labelledby="menu-chat">
-      <h2 id="menu-chat" className="label mb-2">
-        {t('play.stage.menuChat')}
-      </h2>
-      <ChatFeed v={v} />
-      {canTalk && (
-        <div className="mt-3">
-          <MessageComposer v={v} />
-        </div>
-      )}
-    </section>
-  );
   // UI V4 (V1): "What is this game?" shows its card inside the menu, not on top of it.
   if (opening)
     return (
@@ -53,7 +42,7 @@ export function PlayMenu({ v, onClose }: { v: ViewState; onClose: () => void; ch
     );
   return (
     <Sheet title={t('play.stage.menuTitle')} closeLabel={t('play.stage.menuClose')} onClose={onClose}>
-      {chat}
+      {hasChat(v) && <ChatLog v={v} />}
       <ReallyInMenu v={v} />
       {/* UI V4 (V2): the episode's rules card, again, inside the menu. */}
       {v.levelIndex >= 1 && v.levelIndex <= 5 && (
@@ -105,13 +94,14 @@ export function TopBar({ v, onMenu }: { v: ViewState; onMenu: () => void }) {
   const pl = v.play!;
   const mine = pl.banks[v.viewer];
   return (
-    <header className="mx-auto w-full max-w-md px-4 pt-3" onClick={stop}>
+    <header className="mx-auto w-full max-w-md px-4 pt-3 lg:max-w-page" onClick={stop}>
       <div className="flex items-center gap-2">
         <span className="text-small text-soft">{t('play.bar.round', { r: Math.max(1, v.round), n: rounds(v) })}</span>
         <span className="ms-auto text-end leading-none">
           <span className="block text-small uppercase tracking-wider text-soft">{t('play.bar.bank')}</span>
           <span className={`h-show text-title ${mine < 0 ? 'text-stamp' : ''}`} data-bank-top>{coins(mine)}</span>
         </span>
+        <ChatButton v={v} />
         <MuteButton />
         <button type="button" className="grid h-11 w-11 place-items-center rounded-full bg-card text-lead" aria-label={t('play.bar.menu')} onClick={onMenu}>
           <span aria-hidden>≡</span>
@@ -213,9 +203,22 @@ export function Stage({
           />
         )}
         {bar && <TopBar v={v} onMenu={() => { ptTap('menu'); setMenu(true); }} />}
-        <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-2">
-          {showCast && <CastStage v={v} cue={mergeCues(cast || {}, ...Object.values(extras))} fit={fit} call={call} />}
-          <div className="flex flex-1 flex-col pt-2" data-content>
+        {/* V15 (D-263): from 1024 px wide, two columns: the stage on the left, the screen's content and its
+            action on the right (the economics mode's breakpoint and page width). Below 1024 px nothing changes:
+            every desktop class is lg: only, and the right column's wrapper is display: contents. */}
+        <main
+          className={`relative mx-auto flex w-full max-w-md flex-1 flex-col px-4 pt-2 ${
+            showCast ? 'lg:grid lg:max-w-page lg:grid-cols-[minmax(0,40rem)_minmax(0,28rem)] lg:content-center lg:justify-center lg:gap-x-12 lg:py-4' : 'lg:max-w-xl'
+          }`}
+          data-layout={showCast ? 'stage' : 'single'}
+        >
+          {showCast && (
+            <div className="contents lg:block lg:self-center" data-stage-col>
+              <CastStage v={v} cue={mergeCues(cast || {}, ...Object.values(extras))} fit={fit} call={call} />
+            </div>
+          )}
+          <div className={showCast ? 'contents lg:flex lg:min-w-0 lg:flex-col lg:justify-center' : 'contents'} data-action-col>
+          <div className={`flex flex-1 flex-col pt-2 ${showCast ? 'lg:flex-none' : ''}`} data-content>
             {/* The content stays mounted (its choices are kept) while a panel shows in its place. */}
             <div className={panel ? 'hidden' : 'contents'}>
               {banner}
@@ -232,10 +235,11 @@ export function Stage({
             )}
           </div>
           {footer && !panel && (
-            <div className="pt-3" onClick={stop}>
+            <div className="pt-3" onClick={stop} data-footer>
               {footer}
             </div>
           )}
+          </div>
         </main>
         {/* The menu's taps stay in the menu: on a tap-to-advance beat they must not move the show on. */}
         {menu && (

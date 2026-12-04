@@ -237,3 +237,15 @@ Needs Amir: (a) run the multiplayer and versions specs locally; (b) the Daily Li
 | 6 Full gate | PARTIAL | typecheck, build, 307 unit tests, e2e 56 passed incl. 30-seed fit sweep, 375 px room screens, sim identical to v13; multiplayer and versions specs NOT RUN |
 
 Needs Amir: (a) run `tests/e2e/multiplayer.spec.ts` and `tests/e2e/versions.spec.ts` with the local room server (G.3); the Play room test has never run; (b) bots in a room remember each person's last-game record at half weight after "Same table again" (D-259); (c) marked guesses are visible to every seat, also in solo views (D-258); (d) a room's guess line may fold under "More" on full summaries. Report: docs/V14_REPORT.md. Rules hash bfa17ccbccf4f9f1. Human validation: NOT DONE.
+
+## V15 (branch v15 from origin/main at d52aa12)
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Desktop layout | DONE | two columns from 1024 px, phone unchanged (byte-identical shots); `tests/e2e/desktop.spec.ts` at 1280 x 800 and 1920 x 1080 (D-263) |
+| 2 Claims and calls from Episode 1 | DONE | life, episode and room alike; claim screens per life about +2, call chances about +5 (D-264); bots in a life still call from Episode 3 |
+| 3 Chat in Play rooms | DONE | engine-enforced limits, bubble above the sender, log in the menu, none in solo; unit tests and room e2e (D-265) |
+| 4 Finale paid-votes line | DONE | takes the ballot line's slot when you paid someone (D-266) |
+| 5 Full gate | DONE | typecheck, build, 317 unit tests, e2e 60 passed incl. fit sweep and desktop checks, 6 room specs on a local server, walkthroughs Ep1 to Ep5, confirming life grid |
+
+Needs Amir: (a) bots calling from Episode 3 while people call from Episode 1 in a life; moving bots breaks E2 at 4 seats (D-264); (b) E4b fails on main's code in 4 of 9 life cells; (c) chat limits and no text filter (D-265); (d) the desktop layout on a real monitor. Report: docs/V15_REPORT.md. Rules hash 32827025ab3c6750. Human validation: NOT DONE.

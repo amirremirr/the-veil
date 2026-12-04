@@ -225,3 +225,11 @@ body {
     box-shadow: 0 0 0 1px rgb(var(--line)), 0 30px 80px rgb(0 0 0 / 0.6);
   }
 }
+
+/* V15 (D-263): from 1024 px, Play is two columns (the stage, then the screen's content and action), so the studio
+   panel widens to the page width the economics mode uses (72rem of content, plus its side padding). */
+@media (min-width: 1024px) {
+  html[data-ruleset='play'] [data-stage] {
+    max-width: 76rem;
+  }
+}

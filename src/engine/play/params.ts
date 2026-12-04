@@ -113,13 +113,23 @@ export const PLAY = {
   BAR_GAIN_SCALE: 2,
   /** G2 (D-188): bots value a bar with their own mission (the barred target's lost cover counts), not only their own price saving. */
   BAR_MISSION: true,
+  /**
+   * V15 (D-265): chat in Play rooms. Only with at least MIN_HUMANS humans (solo has none), during decision screens,
+   * at most PER_ROUND lines per player per round, each at most MAX_CHARS characters. Bots never chat.
+   * BUBBLE_MS: how long a new line shows as a speech bubble above its sender (presentation only).
+   */
+  CHAT: { MIN_HUMANS: 2, PER_ROUND: 3, MAX_CHARS: 80, BUBBLE_MS: 5000 },
   /** H1 (D-194): Call it. A call stakes CALL_STAKE on another contestant's claim; a caught lie pays the caller CALL_PAYOUT. */
   CALL_ENABLED: true,
   CALL_STAKE: 10,
   CALL_PAYOUT: 20,
   /** H3 (D-194) bots call too: off from D-194 to V11. V12 (D-247): on, each bot by its own rule (CALL_RULE). */
   CALL_BOTS: true,
-  /** V12 (D-247): in a life, bots call from this episode on (when calling is first shown to a player, UI V4). */
+  /**
+   * V12 (D-247): in a life, bots call from this episode on (when calling was first shown to a player, UI V4).
+   * V15 (D-264): kept at 3. Players can call from Episode 1 now; moving bots to 1 as well was simulated and broke
+   * the E2 gate at 4 seats (bots stop overclaiming effort once they can be called in Episode 2). Amir to decide.
+   */
   CALL_BOTS_LIFE_FROM: 3,
   /**
    * V12 (D-247): each personality's call rule. `line`: it calls the claim it most doubts when its belief that

@@ -1886,6 +1886,12 @@
         "betrayYours": "{name} took your {n} and voted no.",
         "boughtYours": "{name} took your {n} and voted yes."
       },
+      "paid": {
+        "yes": "You paid {name} {n} for a yes. They voted yes.",
+        "no": "You paid {name} {n} for a yes. They voted no.",
+        "many": "You paid {n} players; {k} voted yes.",
+        "noVote": "You paid {name} {n}. Your change was already the rule: no vote."
+      },
       "sum": {
         "lie": "{name} broke a vote promise {n}.",
         "lieYou": "You broke a vote promise {n}."
@@ -2303,13 +2309,26 @@
         "Then anyone can propose a change to the rules and pay for yes votes.",
         "At the end, the final rules act on the coins you earned since Episode 1."
       ],
+      "verbs": "Say things about yourself (lies allowed). Tap a bubble to call out a lie.",
+      "verbsSolo": "Say things about yourself (lies allowed). Tap a bubble to call out a lie. Only you can call; bots never do.",
       "new": {
-        "claim": "New: say things about yourself. Lies allowed.",
-        "call": "New: call out a lie by tapping its bubble.",
-        "callSolo": "New: call out a lie by tapping its bubble. Only you can call; bots never do.",
         "give": "New: give coins to someone."
       },
       "menu": "How this episode works"
+    },
+    "chat": {
+      "title": "Table chat",
+      "open": "Chat",
+      "openA11y": "Open the table chat. {n} left this round.",
+      "placeholder": "Say something to the table",
+      "send": "Send",
+      "counter": "{n}/{max}",
+      "left": "{n} left this round. Everyone at the table sees it.",
+      "none": "No more messages this round. You get {max} more next round.",
+      "closed": "The chat opens on the next choice screen.",
+      "empty": "No messages yet.",
+      "where": "Episode {e}, round {r}",
+      "you": "You"
     },
     "did": {
       "title": "What your choices did",

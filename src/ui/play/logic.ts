@@ -235,18 +235,18 @@ export function ledgerRows(v: ViewState): { from: number; to: number; money: Led
 }
 
 /**
- * UI V4 (V2): in a life, the player's verbs unlock one at a time. Episode 1 is vote and peek only; claims
- * come in Episode 2, "Call it" in Episode 3, Give in Episode 4. A single episode has everything. Presentation
- * only: where a verb is hidden the human simply doesn't use it (no claim, no call, no gift); bots still do.
+ * UI V4 (V2): in a life, the player's verbs unlocked one at a time. V15 (D-264): claims and "Call it" are on from
+ * Episode 1 everywhere (a life, a single episode and a room all play the same); only Give still waits for Episode 4,
+ * and Give is off for human players anyway (D-227). Where a verb is hidden the human simply doesn't use it.
  */
 export type Verb = 'claim' | 'call' | 'give';
-export const VERB_FROM: Record<Verb, number> = { claim: 2, call: 3, give: 4 };
+export const VERB_FROM: Record<Verb, number> = { claim: 1, call: 1, give: 4 };
 export function verbOn(v: Pick<ViewState, 'mode' | 'levelIndex'>, verb: Verb): boolean {
   return v.mode !== 'LIFE' || v.levelIndex >= VERB_FROM[verb];
 }
-/** The verb a life's episode unlocks, if any. */
+/** The verb a life's episode unlocks, if any (V15: none from Episode 2 on is new; a verb on from Episode 1 is not announced). */
 export function newVerb(v: Pick<ViewState, 'mode' | 'levelIndex'>): Verb | null {
-  if (v.mode !== 'LIFE') return null;
+  if (v.mode !== 'LIFE' || v.levelIndex <= 1) return null;
   // D-227: Give is off for human players, so it is never announced.
   return (Object.keys(VERB_FROM) as Verb[]).find((k) => VERB_FROM[k] === v.levelIndex && (k !== 'give' || PLAY.HUMAN_GIVE)) ?? null;
 }

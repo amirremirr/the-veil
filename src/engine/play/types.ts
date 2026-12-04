@@ -24,6 +24,15 @@ export interface ScoreParts {
   bonus: number;
 }
 
+/** V15 (D-265): one chat line in a Play room: who, what, and the episode and round it was sent in. */
+export interface ChatLine {
+  id: number;
+  from: PlayerId;
+  text: string;
+  level: LevelId;
+  round: number;
+}
+
 /** H1 (D-194): one call. `lie`: the called claim was false (CAUGHT); otherwise CALLED WRONG. */
 export interface CallRecord {
   level: LevelId;
@@ -78,6 +87,8 @@ export interface PlayState {
   comeback?: { pid: PlayerId };
   /** H1 (D-194): every call so far (public). */
   calls?: CallRecord[];
+  /** V15 (D-265): every chat line of a Play room (public to the whole table). */
+  chat?: ChatLine[];
   /** V11 (D-242): every human's prediction, one per episode (private to its maker until the summary; pays nothing). */
   predictions?: PredictionRecord[];
   /** G1: the current round's money lines, set by the episode just before the round finishes. */
@@ -162,6 +173,9 @@ export interface PlayView {
   comeback?: { pid: PlayerId } | null;
   /** H1 (D-194): every call so far, public (it is TV). */
   calls?: CallRecord[];
+  /** V15 (D-265): a room's chat (public to the table), and how many lines the viewer may still send now. Rooms only. */
+  chat?: ChatLine[];
+  chatLeft?: number;
   /** V11 (D-242): the viewer's own predictions. */
   predictions?: PredictionRecord[];
   /** Public (it is TV): every bank, debt stress, the bank history and every event. */

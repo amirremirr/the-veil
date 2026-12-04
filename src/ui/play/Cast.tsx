@@ -14,6 +14,7 @@ import { DURATION } from './tokens';
 import { RecordLine, recordLabel } from './Table';
 import { parseCall, stakeOf } from '../../engine/play/calls';
 import { buzz, sfx } from './sound';
+import { useChatBubbles } from './Chat';
 
 export type StampTone = 'stamp' | 'good' | 'ink';
 export type CastStamp = { text: string; tone?: StampTone };
@@ -281,6 +282,8 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
     const id = setTimeout(() => setFly(null), DURATION.coinFly + 600);
     return () => clearTimeout(id);
   }, [myBank, off]);
+  // V15 (D-265): a room's new chat lines, each a few seconds above its sender (over the claim row, not in the layout).
+  const chat = useChatBubbles(v);
   const isDecide = v.phase.kind === 'DECIDE' || v.phase.kind === 'TALK';
   const bubbles = cue.bubbles ?? (isDecide && v.phase.step !== 'CLAIM' ? claimBubbles(v) : {});
   const ids = Object.keys(bubbles);
@@ -370,7 +373,7 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
         </div>
       )}
       <ul className="mt-2 grid items-end gap-1.5" style={{ gridTemplateColumns: `repeat(${order.length}, minmax(0, 1fr))` }} aria-label={t('play.bar.ranking')}>
-        {v.players.map((p) => {
+        {v.players.map((p, col) => {
           const bank = cue.banks?.[p.id] ?? pl.banks[p.id] ?? 0;
           const debt = bank < 0;
           const me = p.id === v.viewer;
@@ -398,6 +401,21 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
                 {/* Fix 2: the stamp sits on the character's body, above the podium, never over the name. */}
                 <AnimatePresence>{stamp && <CastStampMark key={stamp.text} s={stamp} delay={0} />}</AnimatePresence>
               </motion.span>
+              {chat[p.id] && (
+                // Anchored to its column's side at the table's edges, so a bubble never runs off the screen.
+                <span
+                  className={`pointer-events-none absolute bottom-full z-20 mb-1 w-36 max-w-[calc(100vw-2rem)] rounded-2xl bg-onspot px-2 py-1 text-small font-semibold leading-snug text-white shadow-podium ${
+                    col === 0 ? 'left-0' : col === v.players.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
+                  }`}
+                  role="status"
+                  data-chat-bubble={p.id}
+                >
+                  <span className="line-clamp-4 break-words">
+                    <span className="sr-only">{shortName(v, p.id)}: </span>
+                    {chat[p.id]}
+                  </span>
+                </span>
+              )}
               {mark && (
                 <span className="absolute right-0 top-0 z-10 rounded-full border-2 border-onspot bg-spot px-1.5 text-small font-bold leading-snug text-onspot" data-mark={p.id}>
                   {mark}

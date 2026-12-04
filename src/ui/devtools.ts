@@ -6,7 +6,7 @@ import { PREDICTION, predictionOptions } from '../engine/play/table';
 import { newTable, pendingHumans, screenKind, tableStep, type Table } from '../shared/flow';
 import { useStore } from './store';
 import { screenDecisionPhase } from '../shared/flow';
-import { devDelayMessages, devDropConnection, devSetRules, screenKeyOf, useRoom } from './room';
+import { devDelayMessages, devDropConnection, devSetRules, screenKeyOf, sendRoomChat, useRoom } from './room';
 import { membersOf } from '../engine/levels/level3';
 import { audienceBelief } from '../engine/play/claims';
 
@@ -213,5 +213,5 @@ export function personaStep(persona: string): void {
 }
 
 export function installDevtools(): void {
-  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __room: useRoom, __roomNext: roomNext, __roomPreview: roomPreview, __roomDelay: devDelayMessages, __roomRules: devSetRules });
+  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __room: useRoom, __roomNext: roomNext, __roomPreview: roomPreview, __roomDelay: devDelayMessages, __roomRules: devSetRules, __roomChat: sendRoomChat });
 }

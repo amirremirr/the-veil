@@ -18,10 +18,10 @@ import { ChoicesDid } from './Choices';
 import { HowItWorks } from './HowItWorks';
 import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
-import { eventText, timesWord, verbOn } from './logic';
+import { eventText, timesWord } from './logic';
 import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, VoteScreen1, summary1 } from './Episode1';
 import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
-import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, rules as rules5, summary5, type L5View } from './Episode5';
+import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
 import { AgainButtons } from './AgainButtons';
@@ -150,8 +150,8 @@ function DecisionFlow1({ v }: { v: ViewState }) {
     );
   if (stepId === 'PEEK') return wrap(<PeekScreen v={v} />);
   if (stepId === 'FAIR_1') return wrap(<FairScreen v={v} />);
-  // UI V4 (V2): in a life, claims unlock in Episode 2, so Episode 1's claim says nothing for you.
-  if (stepId === 'CLAIM') return verbOn(v, 'claim') || online ? wrap(<ClaimScreen1 v={v} />) : <AutoAct v={v} value="SILENT" />;
+  // V15 (D-264): claims are on from Episode 1 everywhere (UI V4 hid this screen in a life's Episode 1).
+  if (stepId === 'CLAIM') return wrap(<ClaimScreen1 v={v} />);
   return wrap(<VoteScreen1 v={v} />);
 }
 
@@ -540,11 +540,17 @@ function EpisodeSummary({ v }: { v: ViewState }) {
   // V10 (D-233): the finale's one result screen: the ballots land, then the final rules, your score and your place.
   if (v.levelIndex === 5) {
     const b = ballots5(v);
+    const paid5 = paidVotes5(v);
     const lv5v = v.levelView as L5View;
     const final = (
       <div data-ranking>
         <p className="h-show text-lead leading-tight" data-final-rules>{lv5v.current ? t('play.l5.peak.final', { rules: rules5(lv5v.current) }) : ''}</p>
-        {b.stamps[0] && <p className="mt-1 text-small font-semibold">{b.stamps[0]}</p>}
+        {/* V15 (D-266): if you paid someone, the line is yours (whom you paid, how they voted); else the table's first. */}
+        {(paid5 ?? b.stamps[0]) && (
+          <p className="mt-1 text-small font-semibold" data-paid-votes={paid5 ? '' : undefined}>
+            {paid5 ?? b.stamps[0]}
+          </p>
+        )}
         <div className="mt-2">
           <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
         </div>
