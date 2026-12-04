@@ -150,7 +150,7 @@ type RoomView = {
     predictions?: Array<{ pid: string; pick: string; right?: boolean; truth?: string }>;
     guesses?: Record<string, { guessed: number; right: number }>;
     remembered?: Record<string, { made: number; kept: number }>;
-    calls?: Array<{ caller: string; target: string; lie: boolean; stake?: string }>;
+    calls?: Array<{ caller: string; target: string; lie: boolean; stake?: number }>;
     record?: Record<string, { made: number; kept: number }>;
     trail?: unknown[];
   };
