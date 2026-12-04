@@ -58,6 +58,7 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
   let playedSeen = false;
   let e4Screens = 0;
   let challengeTaken = false;
+  let ep1Claim = false;
   for (let i = 0; i < 400; i++) {
     await page.waitForTimeout(30);
     const d = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
@@ -73,14 +74,13 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
       await expect(page.locator('[data-fair-line]')).toContainText('was fair');
       playedSeen = true;
     }
-    // UI V4 (V2): in a life the player's verbs unlock one at a time: claims from Episode 2, Call it from 3,
-    // Give from 4. Every episode opens with its "How this episode works" card.
+    // V15 (D-264): claims and Call it are on from Episode 1 in a life too (UI V4 unlocked them in Episodes 2
+    // and 3). Give stays off (D-227). Every episode opens with its "How this episode works" card.
     const st = await page.evaluate(() => {
       const x = (window as unknown as { __veil: { getState(): { game: { levelIndex: number; phase: { kind: string; step?: string } } } } }).__veil.getState().game;
       return { level: x.levelIndex, kind: x.phase.kind, step: x.phase.step ?? '' };
     });
-    if (st.level < 2) expect(await page.getByRole('button', { name: 'Say it' }).count()).toBe(0);
-    if (st.level < 3) expect(await page.locator('[data-call-bubble]').count()).toBe(0);
+    if (st.level === 1 && (await page.getByRole('button', { name: 'Say it' }).count())) ep1Claim = true;
     // D-227: Give is off for human players in every episode.
     expect(await page.locator('[data-gift-bar]').count()).toBe(0);
     // V5 N3: the episode summary is at most 50 words, Episode 4's pay screen at most 45.
@@ -164,6 +164,8 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
   expect([...seenHowto].sort()).toEqual([1, 2, 3, 4, 5]);
   expect(didSeen).toBeGreaterThanOrEqual(10);
   expect(playedSeen).toBe(true);
+  // V15 (D-264): Episode 1 of a life asks what you tell the table.
+  expect(ep1Claim).toBe(true);
   expect(e4Screens).toBeGreaterThan(0);
   expect(challengeTaken).toBe(true);
   await expect(page.locator('[data-result-card]')).toContainText(/Challenge: .+\. (Done|Not done)\./);
