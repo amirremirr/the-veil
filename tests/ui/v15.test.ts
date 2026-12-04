@@ -6,6 +6,7 @@ import { L5 } from '../../src/engine/params';
 import type { GameState } from '../../src/engine/types';
 import type { P5State } from '../../src/engine/play/ep5';
 import { paidVotes5 } from '../../src/ui/play/Episode5';
+import { shortName } from '../../src/ui/game';
 
 function finale(seed: string, pay: boolean): GameState {
   const s = createInitialState({ mode: 'EPISODE', level: 5, ruleset: 'PLAY', nPlayers: 4, difficulty: 'NORMAL', seed, botSamples: 30, skipCounterfactual: true } as Parameters<typeof createInitialState>[0]);
@@ -31,8 +32,9 @@ describe('V15 paid votes line in the finale (D-266)', () => {
       const l = s.levelState as P5State;
       const to = l.lobby![HUMAN_ID].donateTo!;
       const a = l.amendments.find((x) => x.proposer === HUMAN_ID)!;
-      const line = paidVotes5(visibleState(s, HUMAN_ID));
-      const name = s.players.find((p) => p.id === to)!.name;
+      const v = visibleState(s, HUMAN_ID);
+      const line = paidVotes5(v);
+      const name = shortName(v, to);
       expect(line).toContain(name);
       if (a.withdrawn) expect(line).toMatch(/no vote/);
       else expect(line).toMatch(a.votes[to] ? /They voted yes\.$/ : /They voted no\.$/);

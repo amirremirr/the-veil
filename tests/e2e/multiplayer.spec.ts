@@ -316,7 +316,10 @@ test('a Play room chat: two people talk on a decision screen; a fourth line in a
   await expect(ana.locator('[data-chat-none]')).toBeVisible();
   await expect(ana.locator('[data-chat-send]')).toHaveCount(0);
   await ana.keyboard.press('Escape');
-  // A fourth line sent anyway (past the page's own limit) is refused by the server.
+  // A fourth line sent anyway (past the page's own limit) is refused by the server's engine. Wait past the
+  // connection's rate limit (5 messages a second) first, so the refusal is the chat limit and not the rate limit.
+  await ana.waitForTimeout(1200);
+  await ana.evaluate(() => (window as unknown as { __room: { setState(x: object): void } }).__room.setState({ error: null }));
   await ana.evaluate(() => (window as unknown as { __roomChat(t: string): void }).__roomChat('Fourth line'));
   await expect.poll(() => ana.evaluate(() => (window as unknown as { __room: { getState(): { error: string | null } } }).__room.getState().error)).toBe('INVALID_ACTION');
   for (const p of [ana, ben]) {

@@ -1887,10 +1887,10 @@
         "boughtYours": "{name} took your {n} and voted yes."
       },
       "paid": {
-        "yes": "You paid {name} {n} for your change. They voted yes.",
-        "no": "You paid {name} {n} for your change. They voted no.",
+        "yes": "You paid {name} {n} for a yes. They voted yes.",
+        "no": "You paid {name} {n} for a yes. They voted no.",
         "many": "You paid {n} players; {k} voted yes.",
-        "noVote": "You paid {name} {n}. Your change was already the rule, so there was no vote."
+        "noVote": "You paid {name} {n}. Your change was already the rule: no vote."
       },
       "sum": {
         "lie": "{name} broke a vote promise {n}.",

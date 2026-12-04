@@ -545,9 +545,12 @@ function EpisodeSummary({ v }: { v: ViewState }) {
     const final = (
       <div data-ranking>
         <p className="h-show text-lead leading-tight" data-final-rules>{lv5v.current ? t('play.l5.peak.final', { rules: rules5(lv5v.current) }) : ''}</p>
-        {b.stamps[0] && <p className="mt-1 text-small font-semibold">{b.stamps[0]}</p>}
-        {/* V15 (D-266): whom you paid for your change, and how they voted on it. */}
-        {paid5 && <p className="mt-1 text-small font-semibold" data-paid-votes>{paid5}</p>}
+        {/* V15 (D-266): if you paid someone, the line is yours (whom you paid, how they voted); else the table's first. */}
+        {(paid5 ?? b.stamps[0]) && (
+          <p className="mt-1 text-small font-semibold" data-paid-votes={paid5 ? '' : undefined}>
+            {paid5 ?? b.stamps[0]}
+          </p>
+        )}
         <div className="mt-2">
           <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
         </div>

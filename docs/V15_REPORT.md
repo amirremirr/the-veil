@@ -18,7 +18,16 @@ Also: the life and episode simulator now skips the near-miss replays as G.2 requ
 
 Solo Play, Normal, 4 seats, reduced motion. Episode 1 vote: single Episode 1, seed `v15-shot-1`. Episode 3 decision: single Episode 3, seed `v15-shot-3`, the cover choice.
 
-SHOTS_TABLE
+| Screen | Before (main) | After (v15) |
+|---|---|---|
+| Episode 1 vote, 375 x 760 | ![](v15-shots/before-ep1-vote-375x760.png) | ![](v15-shots/after-ep1-vote-375x760.png) |
+| Episode 1 vote, 1280 x 800 | ![](v15-shots/before-ep1-vote-1280x800.png) | ![](v15-shots/after-ep1-vote-1280x800.png) |
+| Episode 3 decision, 375 x 760 | ![](v15-shots/before-ep3-decision-375x760.png) | ![](v15-shots/after-ep3-decision-375x760.png) |
+| Episode 3 decision, 1280 x 800 | ![](v15-shots/before-ep3-decision-1280x800.png) | ![](v15-shots/after-ep3-decision-1280x800.png) |
+
+At 375 x 760 the before and after files are byte-identical (`cmp`): the phone layout did not change. At 1280 x 800 the before is one 480 px column in the middle of the screen with the main button near the bottom; the after puts the stage on the left and the question, choices and button on the right, all above the fold.
+
+A room's chat line above its sender, from the room test (375 x 760, Ben's screen, Ana's line): ![](v15-shots/chat-bubble-375.png)
 
 ## Claims and calls from Episode 1 (item 2)
 

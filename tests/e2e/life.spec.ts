@@ -85,7 +85,7 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
     expect(await page.locator('[data-gift-bar]').count()).toBe(0);
     // V5 N3: the episode summary is at most 50 words, Episode 4's pay screen at most 45.
     const contentWords = () => page.locator('[data-content]').evaluate((el) => (el as HTMLElement).innerText.trim().split(/\s+/).filter(Boolean).length);
-    if (await page.locator('[data-summary]').count()) expect(await contentWords()).toBeLessThanOrEqual(50);
+    if (await page.locator('[data-summary]').count()) expect(await contentWords(), `summary Ep${st.level} ${st.kind}: ${await page.locator('[data-content]').innerText()}`).toBeLessThanOrEqual(50);
     if (st.level === 4 && st.kind === 'REVEAL' && (await page.locator('[data-outcome]').count())) expect(await contentWords()).toBeLessThanOrEqual(45);
     // V6 (D-218): an Episode 4 decision screen has at most 30 words of its own (the carried result counted apart).
     if (st.level === 4 && st.kind === 'DECIDE' && !(await page.locator('[data-beat-next]').count())) {
