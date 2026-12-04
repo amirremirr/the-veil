@@ -999,7 +999,7 @@
         "OVERTIME": {
           "name": "Overtime Bonanza",
           "text": "The boss found the overtime budget in a drawer.",
-          "effect": "Each hour earns 5 x talent instead of 4 this round."
+          "effect": "Each hour earns 5 x talent this round."
         },
         "BURNOUT": {
           "name": "Burnout Season",
@@ -1753,7 +1753,7 @@
       "cards": {
         "label": "Your card",
         "talent": "Talent {a}",
-        "how": "Each hour of work earns 4 x your talent = {per} coins. Then luck adds or takes some. The more hours you work, the more each hour costs you.",
+        "how": "Each hour of work earns {m} x your talent = {per} coins. Then luck adds or takes some. The more hours you work, the more each hour costs you.",
         "secret": "Your talent, hours and die are secret. Everyone sees your total income."
       },
       "tax": {

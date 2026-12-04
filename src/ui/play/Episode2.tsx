@@ -48,7 +48,7 @@ export function MyCards2({ v, next }: { v: ViewState; next: () => void }) {
       <div className="my-auto" data-mycards>
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l2.cards.label')}</p>
         <p className="h-show mt-2 text-hero leading-none text-spot">{t('play.l2.cards.talent', { a: lv.myTalent })}</p>
-        <p className="mt-3 text-body">{t('play.l2.cards.how', { per: fmt1(lv.talentMult * lv.myTalent) })}</p>
+        <p className="mt-3 text-body">{t('play.l2.cards.how', { m: fmt1(lv.talentMult), per: fmt1(lv.talentMult * lv.myTalent) })}</p>
         <p className="mt-3 text-body">{t('play.l2.cards.secret')}</p>
       </div>
     </Stage>
