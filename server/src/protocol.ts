@@ -5,6 +5,7 @@ import type { Difficulty, LevelId, Mode, PlayerId, RulesVersion, StructuredMessa
 import { compareRules } from '../../src/engine/version';
 import { visibleState } from '../../src/engine/engine';
 import { lockedIn, type Table } from '../../src/shared/flow';
+import type { ChatRefusal } from '../../src/engine/play/chat';
 
 export const PROTOCOL_VERSION = 1;
 
@@ -15,6 +16,8 @@ export const LIMITS = {
   MESSAGES_PER_SECOND: 5,
   /** V15 (D-265): the longest chat text the protocol passes on (the engine's own limit is shorter, PLAY.CHAT.MAX_CHARS). */
   CHAT_RAW_MAX: 400,
+  /** V16 (D-268): a chat line's client id (the page's own name for the line, so a retry is not sent twice). */
+  CHAT_CID_MAX: 24,
   NAME_MIN: 1,
   NAME_MAX: 20,
   MAX_HUMANS: 4,
@@ -26,6 +29,8 @@ export const LIMITS = {
 export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 export const CODE_RE = new RegExp(`^[${CODE_ALPHABET}]{4}$`);
 export const TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/;
+/** V16 (D-268): a chat line's client id. */
+export const CID_RE = new RegExp(`^[A-Za-z0-9_-]{1,${LIMITS.CHAT_CID_MAX}}$`);
 
 export interface RoomSettings {
   mode: Mode;
@@ -49,7 +54,10 @@ export type ClientMessage =
   | { v: 1; type: 'AGAIN' }
   | { v: 1; type: 'SEND_MESSAGE'; msg: StructuredMessage }
   /** V15 (D-265): a chat line in a Play room. Its limits (length, lines per round, who, when) are the engine's. */
-  | { v: 1; type: 'CHAT'; text: string }
+  /** V16 (D-268): `cid`, the page's own id for the line: the server answers CHAT_OK with it, and a resend is not counted twice. */
+  | { v: 1; type: 'CHAT'; text: string; cid?: string }
+  /** V16 (D-269): host only: turn the room's chat off (or back on) for everyone. */
+  | { v: 1; type: 'SET_CHAT'; on: boolean }
   | { v: 1; type: 'SUBMIT_DECISION'; decision: unknown }
   | { v: 1; type: 'SUBMIT_GUESSES'; guesses: Record<string, ValuesCard> }
   | { v: 1; type: 'READY' }
@@ -64,7 +72,10 @@ export interface LobbySeat {
 export type ServerMessage =
   /** `rules`: the server's engine rules (D-75), so a client built from other rules can refuse to play. */
   | { v: 1; type: 'WELCOME'; code: string; yourSeat: string; token: string; rules?: RulesVersion; playRules?: RulesVersion }
-  | { v: 1; type: 'LOBBY'; code: string; seats: LobbySeat[]; host: string | null; settings: RoomSettings; started: boolean }
+  /** V16 (D-269): `chatOff`, true when the host turned the room's chat off. */
+  | { v: 1; type: 'LOBBY'; code: string; seats: LobbySeat[]; host: string | null; settings: RoomSettings; started: boolean; chatOff?: boolean }
+  /** V16 (D-268): the chat line with this client id is in the game (sent now, or already there from an earlier try). */
+  | { v: 1; type: 'CHAT_OK'; cid: string }
   | {
       v: 1;
       type: 'STATE';
@@ -79,7 +90,11 @@ export type ServerMessage =
       /** The server's clock when this was sent, so clients can correct the countdown for clock skew. */
       serverNow: number;
     }
-  | { v: 1; type: 'ERROR'; code: ErrorCode; message: string };
+  /**
+   * V16 (D-268): for a refused chat line, `ref` is its client id and `reason` says why (the engine's reason, or
+   * OFF when the host turned chat off), so the chat sheet can show it.
+   */
+  | { v: 1; type: 'ERROR'; code: ErrorCode; message: string; ref?: string; reason?: ChatRefusal | 'OFF' | 'RATE' };
 
 export type ErrorCode =
   | 'BAD_MESSAGE'
@@ -222,8 +237,13 @@ export function parseClientMessage(raw: string | ArrayBuffer): ClientMessage | {
     }
     case 'CHAT': {
       // Shape only: a string of reasonable size. The engine trims it and refuses anything over PLAY.CHAT.MAX_CHARS.
-      if (!onlyKeys(m, ['v', 'type', 'text']) || typeof m.text !== 'string' || m.text.length > LIMITS.CHAT_RAW_MAX) return bad;
-      return { v: 1, type: 'CHAT', text: m.text };
+      if (!onlyKeys(m, ['v', 'type', 'text', 'cid']) || typeof m.text !== 'string' || m.text.length > LIMITS.CHAT_RAW_MAX) return bad;
+      if (m.cid !== undefined && (typeof m.cid !== 'string' || !CID_RE.test(m.cid))) return bad;
+      return { v: 1, type: 'CHAT', text: m.text, ...(m.cid ? { cid: m.cid as string } : {}) };
+    }
+    case 'SET_CHAT': {
+      if (!onlyKeys(m, ['v', 'type', 'on']) || typeof m.on !== 'boolean') return bad;
+      return { v: 1, type: 'SET_CHAT', on: m.on };
     }
     case 'SUBMIT_DECISION': {
       if (!onlyKeys(m, ['v', 'type', 'decision']) || !('decision' in m) || !plainData(m.decision)) return bad;

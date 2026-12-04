@@ -261,9 +261,8 @@ test('a Play room: three people play Episode 2 with a claim, a call and guesses,
   for (const p of [ana, ben, cai]) await expect(p.locator('body')).not.toContainText(`room-${code}`);
 });
 
-test('a Play room chat: two people talk on a decision screen; a fourth line in a round is refused', async ({ browser }, info) => {
-  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
-  test.setTimeout(180_000);
+/** Two people in a Play room (Episode 1, 3 seats), both on the first decision screen. */
+async function chatRoom(browser: Browser): Promise<[Page, Page]> {
   const [ana, ben] = await Promise.all([newPlayer(browser), newPlayer(browser)]);
   await ana.goto('/');
   await ana.getByRole('button', { name: 'Play with friends' }).click();
@@ -287,6 +286,13 @@ test('a Play room chat: two people talk on a decision screen; a fourth line in a
     await ana.waitForTimeout(80);
   }
   for (const p of [ana, ben]) expect((await roomView(p))!.phase.kind).toBe('DECIDE');
+  return [ana, ben];
+}
+
+test('a Play room chat: two people talk on a decision screen; a fourth line in a round is refused', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
+  test.setTimeout(180_000);
+  const [ana, ben] = await chatRoom(browser);
   const round = (await roomView(ana))!.round;
 
   const say = async (p: Page, text: string) => {
@@ -295,12 +301,12 @@ test('a Play room chat: two people talk on a decision screen; a fourth line in a
     await p.locator('[data-chat-send]').click();
     await expect(p.locator('[data-chat-form]')).toHaveCount(0);
   };
-  // Ana speaks: Ben sees it above Ana's avatar.
+  // Ana speaks: Ben sees it on the stage's chat strip.
   await expect(ana.locator('[data-chat-left]')).toHaveAttribute('data-chat-left', '3');
   await say(ana, 'Hello from Ana');
   await expect(ben.locator('[data-chat-bubble="p1"]')).toContainText('Hello from Ana');
   if (process.env.V15_SHOTS) await ben.screenshot({ path: `${process.env.V15_SHOTS}/chat-bubble-375.png` });
-  // Ben answers: Ana sees it above Ben's avatar.
+  // Ben answers: Ana sees it on the strip.
   await say(ben, 'Hi Ana, I vote fair');
   await expect(ana.locator('[data-chat-bubble="p2"]')).toContainText('Hi Ana, I vote fair');
   // At most 80 characters: the box takes no more.
@@ -322,6 +328,11 @@ test('a Play room chat: two people talk on a decision screen; a fourth line in a
   await ana.evaluate(() => (window as unknown as { __room: { setState(x: object): void } }).__room.setState({ error: null }));
   await ana.evaluate(() => (window as unknown as { __roomChat(t: string): void }).__roomChat('Fourth line'));
   await expect.poll(() => ana.evaluate(() => (window as unknown as { __room: { getState(): { error: string | null } } }).__room.getState().error)).toBe('INVALID_ACTION');
+  // V16 (D-268): the sheet says the line was not sent, and why.
+  await ana.locator('[data-chat-open]').click();
+  await expect(ana.locator('[data-chat-failed="NO_LINES"]')).toContainText('Not sent. Try again.');
+  await expect(ana.locator('[data-chat-failed="NO_LINES"]')).toContainText('You used your 3 messages this round.');
+  await ana.keyboard.press('Escape');
   for (const p of [ana, ben]) {
     const v = (await roomView(p))!;
     expect(v.round).toBe(round);
@@ -338,4 +349,96 @@ test('a Play room chat: two people talk on a decision screen; a fourth line in a
   // A bubble shows for a few seconds, then goes.
   await expect(ben.locator('[data-chat-bubble]')).toHaveCount(0, { timeout: 15_000 });
   await noHorizontalScroll(ana);
+});
+
+type RS = {
+  __room: { getState(): { status: string; chatSend: { cid: string; state: string } | null; chatDraft: string; view: RoomView | null }; setState(x: object): void };
+  __roomDrop(ms: number): void;
+  __roomChat(t: string): boolean;
+};
+const linesFrom = async (p: Page, seat: string, text: string) => ((await roomView(p))!.play!.chat ?? []).filter((c) => c.from === seat && c.text === text).length;
+
+test('V16 chat delivery: no connection keeps the draft; after reconnecting, a retry arrives exactly once', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
+  test.setTimeout(180_000);
+  const [ana, ben] = await chatRoom(browser);
+  const TEXT = 'Are you still there?';
+  await ana.locator('[data-chat-open]').click();
+  await ana.locator('[data-chat-input]').fill(TEXT);
+  // The connection drops (and stays away for 4 seconds) before Ana presses Send.
+  await ana.evaluate(() => (window as unknown as RS).__roomDrop(4000));
+  await expect.poll(() => ana.evaluate(() => (window as unknown as RS).__room.getState().status)).toBe('lost');
+  await ana.locator('[data-chat-send]').click();
+  // Not sent: the sheet stays open, the draft stays, a short plain message says so.
+  await expect(ana.locator('[data-chat-failed="OFFLINE"]')).toContainText('Not sent. Try again.');
+  await expect(ana.locator('[data-chat-input]')).toHaveValue(TEXT);
+  expect(await linesFrom(ben, 'p1', TEXT)).toBe(0);
+  // The connection comes back; Ana presses Send again.
+  await expect.poll(() => ana.evaluate(() => (window as unknown as RS).__room.getState().status), { timeout: 20_000 }).toBe('open');
+  await expect.poll(async () => (await roomView(ana))?.phase.kind, { timeout: 10_000 }).toBe('DECIDE');
+  await ana.locator('[data-chat-send]').click();
+  // Confirmed by the server: the sheet closes and the draft is cleared.
+  await expect(ana.locator('[data-chat-form]')).toHaveCount(0);
+  expect(await ana.evaluate(() => (window as unknown as RS).__room.getState().chatDraft)).toBe('');
+  await expect(ben.locator('[data-chat-bubble="p1"]')).toContainText(TEXT);
+  await expect.poll(() => linesFrom(ben, 'p1', TEXT)).toBe(1);
+  await ana.waitForTimeout(1500);
+  for (const p of [ana, ben]) expect(await linesFrom(p, 'p1', TEXT)).toBe(1);
+  expect((await roomView(ana))!.play!.chatLeft).toBe(2);
+
+  // The server's answer is lost (as if the connection dropped right after the line arrived): the page thinks the
+  // line was not sent and Ana retries. The retry carries the same id, so the line is still there once.
+  const cid = ((await roomView(ana))!.play!.chat ?? []).find((c) => c.from === 'p1' && c.text === TEXT) as { cid?: string } | undefined;
+  expect(cid?.cid).toBeTruthy();
+  await ana.evaluate(([c, x]) => (window as unknown as RS).__room.setState({ chatSend: { cid: c, text: x, state: 'failed', reason: 'NO_ANSWER' }, chatDraft: x, chatOpen: true }), [cid!.cid!, TEXT] as const);
+  await expect(ana.locator('[data-chat-failed="NO_ANSWER"]')).toBeVisible();
+  await ana.waitForTimeout(1100);
+  await ana.locator('[data-chat-send]').click();
+  await expect(ana.locator('[data-chat-form]')).toHaveCount(0);
+  await ana.waitForTimeout(1000);
+  for (const p of [ana, ben]) expect(await linesFrom(p, 'p1', TEXT)).toBe(1);
+  expect((await roomView(ana))!.play!.chatLeft).toBe(2);
+
+  // V16 (D-269): Ben mutes Ana on his device: her next line is hidden on his screen only.
+  await ben.locator('[data-chat-open]').click();
+  await ben.locator('[data-chat-mute="p1"]').click();
+  await expect(ben.locator('[data-chat-mute="p1"]')).toHaveAttribute('aria-pressed', 'true');
+  await ben.keyboard.press('Escape');
+  await ana.locator('[data-chat-open]').click();
+  await ana.locator('[data-chat-input]').fill('Muted line');
+  await ana.locator('[data-chat-send]').click();
+  await expect(ana.locator('[data-chat-form]')).toHaveCount(0);
+  await expect.poll(() => linesFrom(ben, 'p1', 'Muted line')).toBe(1);
+  await ben.waitForTimeout(300);
+  await expect(ben.locator('[data-chat-bubble="p1"]')).toHaveCount(0);
+  await ben.locator('[data-chat-open]').click();
+  await expect(ben.locator('[data-chat-hidden]')).toBeVisible();
+  await expect(ben.getByRole('dialog')).not.toContainText('Muted line');
+  await ben.keyboard.press('Escape');
+  // Ana's screen still shows her own line; nothing tells her she is muted.
+  await expect(ana.locator('[data-chat-bubble="p1"]')).toContainText('Muted line');
+
+  // The host turns chat off for the room: the chat button goes on both screens, and a line is refused. (Ana's
+  // dropped connection passed the host to Ben, as a drop always does, so the host is whoever the room says.)
+  const hostSeat = await ana.evaluate(() => (window as unknown as { __room: { getState(): { host: string | null } } }).__room.getState().host);
+  const [host, guest] = hostSeat === 'p1' ? [ana, ben] : [ben, ana];
+  const guestSeat = hostSeat === 'p1' ? 'p2' : 'p1';
+  await host.getByRole('button', { name: 'Menu', exact: true }).click();
+  await host.locator('[data-chat-host="on"]').click();
+  await expect(host.locator('[data-chat-off]')).toBeVisible();
+  await host.keyboard.press('Escape');
+  for (const p of [ana, ben]) await expect(p.locator('[data-chat-open]')).toHaveCount(0);
+  await guest.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(guest.locator('[data-chat-off]')).toContainText('The host turned it off.');
+  await expect(guest.locator('[data-chat-host]')).toHaveCount(0);
+  await guest.keyboard.press('Escape');
+  await guest.waitForTimeout(1100);
+  await guest.evaluate(() => (window as unknown as RS).__roomChat('Sneaky line'));
+  await expect.poll(() => guest.evaluate(() => (window as unknown as RS).__room.getState().chatSend?.state)).toBe('failed');
+  expect(await linesFrom(host, guestSeat, 'Sneaky line')).toBe(0);
+  // And back on.
+  await host.getByRole('button', { name: 'Menu', exact: true }).click();
+  await host.locator('[data-chat-host="off"]').click();
+  await host.keyboard.press('Escape');
+  for (const p of [ana, ben]) await expect(p.locator('[data-chat-open]')).toHaveCount(1);
 });

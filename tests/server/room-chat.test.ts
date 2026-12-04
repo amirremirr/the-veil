@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { reduce, HUMAN_ID } from '../../src/engine/engine';
 import { autoDecision } from '../../src/engine/auto';
 import { PLAY } from '../../src/engine/play/params';
-import { cleanChat } from '../../src/engine/play/chat';
+import { chatHas, chatRefusal, cleanChat } from '../../src/engine/play/chat';
 import { newTable, pendingHumans, screenKind, tableStep, type Table } from '../../src/shared/flow';
 import { parseClientMessage, stateMessage } from '../../server/src/protocol';
 import type { GameState, SetupConfig } from '../../src/engine/types';
@@ -130,5 +130,56 @@ describe('V15 chat in Play rooms (D-265)', () => {
     expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 5 }))).toHaveProperty('error');
     expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'hi', from: 'p2' }))).toHaveProperty('error');
     expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'x'.repeat(401) }))).toHaveProperty('error');
+  });
+});
+
+// V16 (D-268, D-269): a line carries the page's own id; the same id twice is one line; refusals say why.
+describe('V16 chat delivery (D-268)', () => {
+  const chatId = (t: Table, from: string, text: string, cid: string) => tableStep(t, { type: 'CHAT', from, text, cid }, HUMANS);
+
+  it('a line sent twice with the same id is kept once; another id is another line', () => {
+    let t = toDecision(start());
+    t = chatId(t, 'p1', 'hello', 'c1')!;
+    expect(chatHas(t.game, 'p1', 'c1')).toBe(true);
+    expect(chatId(t, 'p1', 'hello', 'c1')).toBeNull();
+    // The same id from someone else is their own line.
+    expect(chatHas(t.game, 'p2', 'c1')).toBe(false);
+    t = chatId(t, 'p2', 'hello', 'c1')!;
+    t = chatId(t, 'p1', 'hello', 'c2')!;
+    expect(t.game.play!.chat!.map((c) => [c.from, c.cid])).toEqual([
+      ['p1', 'c1'],
+      ['p2', 'c1'],
+      ['p1', 'c2'],
+    ]);
+  });
+
+  it('only the sender sees a line\'s id', () => {
+    let t = toDecision(start());
+    t = chatId(t, 'p1', 'mine', 'abc')!;
+    expect(stateMessage(t, 'p1', null, 0).view.play!.chat![0].cid).toBe('abc');
+    expect(stateMessage(t, 'p2', null, 0).view.play!.chat![0]).not.toHaveProperty('cid');
+  });
+
+  it('a refusal says why: no lines left, not now, empty, too long, no chat', () => {
+    let t = toDecision(start());
+    expect(chatRefusal(t.game, 'p1', 'fine')).toBeNull();
+    expect(chatRefusal(t.game, 'p1', '   ')).toBe('EMPTY');
+    expect(chatRefusal(t.game, 'p1', 'x'.repeat(PLAY.CHAT.MAX_CHARS + 1))).toBe('TOO_LONG');
+    expect(chatRefusal(t.game, bot(t), 'beep')).toBe('NO_CHAT');
+    for (let k = 1; k <= PLAY.CHAT.PER_ROUND; k++) t = chat(t, 'p1', `line ${k}`)!;
+    expect(chatRefusal(t.game, 'p1', 'fourth')).toBe('NO_LINES');
+    let u = t;
+    for (const id of pendingHumans(u)) u = tableStep(u, { type: 'DECIDE', from: id, decision: autoDecision(u.game, id) }, HUMANS) ?? u;
+    if (u.game.phase.kind !== 'DECIDE') expect(chatRefusal(u.game, 'p2', 'late')).toBe('NOT_NOW');
+  });
+
+  it('the protocol takes a line id and the host\'s chat switch, and refuses odd shapes', () => {
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'hi', cid: 'c1-x_2' }))).toEqual({ v: 1, type: 'CHAT', text: 'hi', cid: 'c1-x_2' });
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'hi', cid: 'has space' }))).toHaveProperty('error');
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'hi', cid: 'x'.repeat(25) }))).toHaveProperty('error');
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'CHAT', text: 'hi', cid: 7 }))).toHaveProperty('error');
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'SET_CHAT', on: false }))).toEqual({ v: 1, type: 'SET_CHAT', on: false });
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'SET_CHAT', on: 'no' }))).toHaveProperty('error');
+    expect(parseClientMessage(JSON.stringify({ v: 1, type: 'SET_CHAT', on: true, seat: 'p2' }))).toHaveProperty('error');
   });
 });

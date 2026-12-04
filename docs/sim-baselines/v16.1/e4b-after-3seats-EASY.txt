@@ -1,0 +1,31 @@
+E4b diagnosis: 400 games per mode, 3 seats, EASY, seeds v15-confirm-0..399
+
+LIFE
+  E4b (passing Squares hired complex, no spree): 5.9% ± 2.0 (n 119)
+  same reads with a fresh claim record:          0.0% ± 0.0 (n 119)
+  passing Squares who claimed TRAINED:           16.0% ± 3.7 (n 119)
+  hired, among those who claimed:                36.8% ± 9.3 (n 19)
+  hired, among those who stayed silent:          0.0% ± 0.0 (n 100)
+  passing Squares who trained:                   13.4% ± 3.3 (n 119)
+  hired and untrained:                           2.5% ± 1.6 (n 119)
+  claimants: mean k 0.231 (fresh 0.212), mean claims made before Ep4 7.37, kept 7.16
+  claimants: mean test meter 0.533, mean read 0.598
+  claimants with a clean record (every earlier claim kept, n 18): mean k 0.236, mean claims 7.39; hiring line needs k >= 0.238
+  clean record of 8 earlier claims, all kept, at this cell's table honesty: k full weight 0.241, half weight 0.235, no record 0.205
+  hires: 7; with a record better than fresh (k > fresh k): 7; would not be hired with a fresh record: 7
+  policy in round 1 (per passing Square): {"A":119}
+
+EPISODE
+  E4b (passing Squares hired complex, no spree): 0.0% ± 0.0 (n 116)
+  same reads with a fresh claim record:          0.0% ± 0.0 (n 116)
+  passing Squares who claimed TRAINED:           7.8% ± 2.8 (n 116)
+  hired, among those who claimed:                0.0% ± 0.0 (n 9)
+  hired, among those who stayed silent:          0.0% ± 0.0 (n 107)
+  passing Squares who trained:                   7.8% ± 2.8 (n 116)
+  hired and untrained:                           0.0% ± 0.0 (n 116)
+  claimants: mean k 0.196 (fresh 0.196), mean claims made before Ep4 0.00, kept 0.00
+  claimants: mean test meter 0.533, mean read 0.587
+  claimants with a clean record (every earlier claim kept, n 0): mean k NaN, mean claims NaN; hiring line needs k >= 0.238
+  clean record of 8 earlier claims, all kept, at this cell's table honesty: k full weight 0.241, half weight 0.235, no record 0.204
+  hires: 0; with a record better than fresh (k > fresh k): 0; would not be hired with a fresh record: 0
+  policy in round 1 (per passing Square): {"A":116}

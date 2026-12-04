@@ -141,7 +141,7 @@ export type Action =
   | { type: 'ADVANCE' }
   | { type: 'SEND_MESSAGE'; from: PlayerId; msg: StructuredMessage }
   /** V15 (D-265): a free-text chat line in a Play room (limits in PLAY.CHAT, enforced in play/chat.ts). */
-  | { type: 'CHAT'; from: PlayerId; text: string }
+  | { type: 'CHAT'; from: PlayerId; text: string; cid?: string }
   /** `auto`: chosen by the timeout rule for a human who did not decide in time (logged like any decision). */
   | { type: 'SUBMIT_DECISION'; from: PlayerId; decision: unknown; auto?: true }
   /** `from` may be omitted only when the table has exactly one human (solo saves). */

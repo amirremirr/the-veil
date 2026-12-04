@@ -121,7 +121,7 @@ export interface Table {
 export type TableAction =
   | { type: 'SEND_MESSAGE'; from: PlayerId; msg: StructuredMessage }
   /** V15 (D-265): a chat line (Play rooms). It changes no screen, so held decisions and Ready marks stay. */
-  | { type: 'CHAT'; from: PlayerId; text: string }
+  | { type: 'CHAT'; from: PlayerId; text: string; cid?: string }
   | { type: 'DECIDE'; from: PlayerId; decision: unknown }
   | { type: 'GUESSES'; from: PlayerId; guesses: Record<PlayerId, ValuesCard> }
   | { type: 'READY'; from: PlayerId }
@@ -230,7 +230,7 @@ export function tableStep(t: Table, a: TableAction, connected: readonly PlayerId
       return n === g ? null : withGame(t, n);
     }
     case 'CHAT': {
-      const n = apply(g, { type: 'CHAT', from: a.from, text: a.text });
+      const n = apply(g, { type: 'CHAT', from: a.from, text: a.text, ...(a.cid ? { cid: a.cid } : {}) });
       return n === g ? null : withGame(t, n);
     }
     case 'DECIDE': {

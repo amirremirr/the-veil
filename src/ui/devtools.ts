@@ -116,6 +116,7 @@ export function roomNext(script: Record<string, unknown>): string {
 export function roomPreview(config: SetupConfig, seat: PlayerId, until: string): string {
   let t: Table = newTable(reduce(null as unknown as GameState, { type: 'START_RUN', config }));
   const humans = (config.humans ?? []).map((h) => h.id);
+  preview = null;
   const at = (g: GameState) => g.phase.kind === until || `${g.phase.kind}:${g.phase.step ?? ''}` === until;
   for (let i = 0; i < 6000 && !at(t.game) && t.game.phase.kind !== 'END'; i++) {
     const g = t.game;
@@ -139,7 +140,29 @@ export function roomPreview(config: SetupConfig, seat: PlayerId, until: string):
   const seats = t.game.players.filter((p) => p.isHuman).map((p) => ({ seat: p.id, name: p.name, connected: true }));
   useRoom.setState({ code: 'TEST', status: 'open', wasOpen: true, yourSeat: seat, seats, host: humans[0], started: true, view: visibleState(t.game, seat, { hideSeed: true }), deadline: null, lockedIn: [], readyCount: 0, pendingSince: null });
   useStore.setState({ online: true, screen: 'game' });
+  preview = { t, seat, humans };
   return `${t.game.phase.kind}:${t.game.phase.step ?? ''}`;
+}
+
+let preview: { t: Table; seat: PlayerId; humans: PlayerId[] } | null = null;
+
+/**
+ * V16 (D-270): dev and e2e only, no server. After roomPreview, these people send these chat lines at once (as the
+ * room's engine would take them), and the previewed seat's view updates, so the stage shows them as new lines.
+ * Returns how many lines the engine took.
+ */
+export function roomPreviewChat(lines: Array<{ from: PlayerId; text: string }>): number {
+  if (!preview) return 0;
+  let n = 0;
+  for (const l of lines) {
+    const next = tableStep(preview.t, { type: 'CHAT', from: l.from, text: l.text }, preview.humans);
+    if (next) {
+      preview.t = next;
+      n++;
+    }
+  }
+  useRoom.setState({ view: visibleState(preview.t.game, preview.seat, { hideSeed: true }) });
+  return n;
 }
 
 /**
@@ -213,5 +236,5 @@ export function personaStep(persona: string): void {
 }
 
 export function installDevtools(): void {
-  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __room: useRoom, __roomNext: roomNext, __roomPreview: roomPreview, __roomDelay: devDelayMessages, __roomRules: devSetRules, __roomChat: sendRoomChat });
+  Object.assign(window, { __veil: useStore, __autoplay: autoplay, __personaStep: personaStep, __roomDrop: devDropConnection, __room: useRoom, __roomNext: roomNext, __roomPreview: roomPreview, __roomPreviewChat: roomPreviewChat, __roomDelay: devDelayMessages, __roomRules: devSetRules, __roomChat: sendRoomChat });
 }

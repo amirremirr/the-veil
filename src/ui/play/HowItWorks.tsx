@@ -117,6 +117,17 @@ export function howLines(v: ViewState): string[] {
   return [0, 1, 2].map((i) => t(`${key}.${i}`, vars));
 }
 
+/** V16 (D-272): true on the episode of a life where bots start to call out lies (when there are bots to call). */
+export function botsStartCalling(v: Pick<ViewState, 'mode' | 'levelIndex' | 'players' | 'viewer'>): boolean {
+  return (
+    v.mode === 'LIFE' &&
+    PLAY.CALL_BOTS &&
+    PLAY.CALL_BOTS_LIFE_FROM > 1 &&
+    v.levelIndex === PLAY.CALL_BOTS_LIFE_FROM &&
+    v.players.some((p) => p.id !== v.viewer && !p.isHuman)
+  );
+}
+
 /** The card itself: label, title, picture, three lines, and in a life the episode's new verb. */
 export function HowItWorks({ v, compact = false }: { v: ViewState; compact?: boolean }) {
   const n = v.levelIndex;
@@ -147,6 +158,13 @@ export function HowItWorks({ v, compact = false }: { v: ViewState; compact?: boo
         // V15 (D-264): claims and calls are on from Episode 1 everywhere, so the first episode's card says so.
         <p className="mt-2 text-small font-semibold leading-snug" data-howto-verbs>
           {t(soloCalls(v) ? 'play.howto.verbsSolo' : 'play.howto.verbs')}
+        </p>
+      )}
+      {!compact && botsStartCalling(v) && (
+        // V16 (D-272): in a life, people call from Episode 1 but bots only from CALL_BOTS_LIFE_FROM (D-264). Said
+        // once, on the card that opens that episode (not on the menu's copy of the card).
+        <p className="mt-2 text-small font-semibold leading-snug" data-bots-call>
+          {t('play.howto.botsCall')}
         </p>
       )}
       {nv && (

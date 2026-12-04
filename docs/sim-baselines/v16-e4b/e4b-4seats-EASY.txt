@@ -1,0 +1,27 @@
+E4b diagnosis: 400 games per mode, 4 seats, EASY, seeds v15-confirm-0..399
+
+LIFE
+  E4b (passing Squares hired complex, no spree): 23.8% ± 3.0 (n 189)
+  same reads with a fresh claim record:          0.0% ± 0.0 (n 189)
+  passing Squares who claimed TRAINED:           28.6% ± 3.1 (n 189)
+  hired, among those who claimed:                83.3% ± 4.9 (n 54)
+  hired, among those who stayed silent:          0.0% ± 0.0 (n 135)
+  passing Squares who trained:                   14.3% ± 2.3 (n 189)
+  hired and untrained:                           14.3% ± 2.5 (n 189)
+  claimants: mean k 0.237 (fresh 0.206), mean claims made before Ep4 6.69, kept 6.59
+  claimants: mean test meter 0.533, mean read 0.600
+  hires: 45; with a record better than fresh (k > fresh k): 45; would not be hired with a fresh record: 45
+  policy in round 1 (per passing Square): {"A":189}
+
+EPISODE
+  E4b (passing Squares hired complex, no spree): 0.0% ± 0.0 (n 200)
+  same reads with a fresh claim record:          0.0% ± 0.0 (n 200)
+  passing Squares who claimed TRAINED:           7.5% ± 2.2 (n 200)
+  hired, among those who claimed:                0.0% ± 0.0 (n 15)
+  hired, among those who stayed silent:          0.0% ± 0.0 (n 185)
+  passing Squares who trained:                   7.5% ± 2.2 (n 200)
+  hired and untrained:                           0.0% ± 0.0 (n 200)
+  claimants: mean k 0.206 (fresh 0.206), mean claims made before Ep4 0.00, kept 0.00
+  claimants: mean test meter 0.533, mean read 0.590
+  hires: 0; with a record better than fresh (k > fresh k): 0; would not be hired with a fresh record: 0
+  policy in round 1 (per passing Square): {"A":200}

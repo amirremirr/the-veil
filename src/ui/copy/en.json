@@ -2314,7 +2314,8 @@
       "new": {
         "give": "New: give coins to someone."
       },
-      "menu": "How this episode works"
+      "menu": "How this episode works",
+      "botsCall": "From now on, bots call out lies too."
     },
     "chat": {
       "title": "Table chat",
@@ -2328,7 +2329,29 @@
       "closed": "The chat opens on the next choice screen.",
       "empty": "No messages yet.",
       "where": "Episode {e}, round {r}",
-      "you": "You"
+      "you": "You",
+      "openFailedA11y": "Open the table chat. Your message was not sent.",
+      "sending": "Sending",
+      "notSent": "Not sent. Try again.",
+      "why": {
+        "OFFLINE": "No connection right now.",
+        "NO_ANSWER": "The table did not answer.",
+        "RATE": "Too many messages at once.",
+        "OFF": "The host turned chat off.",
+        "NO_CHAT": "This game has no chat.",
+        "NOT_NOW": "Chat is open only while players choose.",
+        "NO_LINES": "You used your {max} messages this round.",
+        "EMPTY": "The message is empty.",
+        "TOO_LONG": "Use {max} characters or fewer."
+      },
+      "mute": "Mute {name}",
+      "unmute": "Unmute {name}",
+      "muteNote": "Mute hides that player's messages on your screen only.",
+      "hidden": "{n} hidden (muted).",
+      "hostOff": "Turn chat off for everyone",
+      "hostOn": "Turn chat on for everyone",
+      "off": "Chat is off. The host turned it off.",
+      "stripHide": "Hide these messages"
     },
     "did": {
       "title": "What your choices did",

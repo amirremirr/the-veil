@@ -31,6 +31,8 @@ export interface ChatLine {
   text: string;
   level: LevelId;
   round: number;
+  /** V16 (D-268): the sender's own id for the line, so a retry is not counted twice. Only the sender's view has it. */
+  cid?: string;
 }
 
 /** H1 (D-194): one call. `lie`: the called claim was false (CAUGHT); otherwise CALLED WRONG. */

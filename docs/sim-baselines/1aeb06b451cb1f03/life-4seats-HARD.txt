@@ -1,0 +1,23 @@
+Play LIFE: 400 bot games, 4 seats, HARD, seeds v15-confirm-0..399
+rules {"rules":"e33e79f5718106d4","params":"6b527b08cb9f3ffb","commit":"unknown"}
+
+PASS   [gate]     Ep1 E1 bot peekers: share voting Free Market (least redistribution), top two incomes minus bottom two (must be > 0): 0.568 ± 0.055 (target >= 0.0001; n=174)
+PASS   [gate]     Ep2 E2 slope of mean bot effort on the tax rate, across games (must be < 0): -4.133 ± 0.281 (target <= -0.0001; n=400)
+PASS   [gate]     Ep2 E2 added: mean claimed effort minus mean true effort of claimers, hours (must be > 0): 0.735 ± 0.029 (target >= 0.0001; n=9358)
+PASS   [gate]     Ep4 E4a Circle minus Square gap positive (bot judges): 86.0% ± 1.6 (target >= 0.7; n=400)
+PASS   [gate]     Ep4 E4b passing Squares hired complex in round 1 without Hiring Spree ("rarely": at most 10%): 0.0% ± 0.0 (target <= 0.1; n=183)
+PASS   [gate]     Ep5 E5 slope of the bots' fair-answer shift on wealth rank (1 = poorest), programmed (must be < 0): -0.046 ± 0.006 (target <= -0.0001; n=400)
+PASS   [reported] Ep3 E3a round-2 high-risk / low-risk applicants, pooled (at least 2): 5.147 ± 0.569 (target >= 2; n=95)
+PASS   [reported] Ep3 E3b round-3 list price over round 2, open markets (at least +15%): 0.412 ± 0.029 (target >= 0.15; n=328)
+PASS   [reported] Ep3 E3c bars that hit a high-risk contestant (at least 60%): 93.6% ± 1.7 (target >= 0.6; n=219)
+PASS   [reported] Ep3 E3d price set by round 3 pool over round 2, open markets (above 0): 0.445 ± 0.035 (target >= 0; n=197)
+PASS   [reported] F-a lead changes per life (mean at least 2): 3.550 ± 0.079 (target >= 2; n=400)
+PASS   [reported] F-b last after Episode 2 finishes first or second: 42.8% ± 2.2 (target >= 0.2; n=400)
+PASS   [reported] F-c first and second within 15% at the end: 69.3% ± 2.3 (target >= 0.4; n=400)
+PASS   [reported] F-d episodes with a big moment: 95.9% ± 0.4 (target >= 0.9; n=2000)
+PASS   [reported] F-f someone goes into debt during the life: 49.0% ± 2.4 (target 0.3 to 0.7; n=400)
+REPORT [reported] wins by bot values trait (per seat; no target): EGOIST 25.3%, RAWLSIAN 11.5%, UTILITARIAN 35.8%, MERITOCRAT 27.5%
+FAIL   [reported] final bank by seat (mean 483.4; each seat within 1 SE): seat 1 477.7 ± 7.2 (-5.7), seat 2 480.2 ± 7.6 (-3.2), seat 3 492.2 ± 7.8 (+8.8), seat 4 483.5 ± 7.9 (+0.1)
+
+All gating targets pass.
+Time: 106.0s.

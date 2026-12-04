@@ -14,7 +14,7 @@ import { DURATION } from './tokens';
 import { RecordLine, recordLabel } from './Table';
 import { parseCall, stakeOf } from '../../engine/play/calls';
 import { buzz, sfx } from './sound';
-import { useChatBubbles } from './Chat';
+import { useChatBubbles, type StripLine } from './Chat';
 
 export type StampTone = 'stamp' | 'good' | 'ink';
 export type CastStamp = { text: string; tone?: StampTone };
@@ -282,7 +282,8 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
     const id = setTimeout(() => setFly(null), DURATION.coinFly + 600);
     return () => clearTimeout(id);
   }, [myBank, off]);
-  // V15 (D-265): a room's new chat lines, each a few seconds above its sender (over the claim row, not in the layout).
+  // V15 (D-265): a room's new chat lines for a few seconds. V16 (D-270): one shared strip just below the name
+  // plates (over the screen's text, not in the layout), so lines never cover each other, a name or an avatar.
   const chat = useChatBubbles(v);
   const isDecide = v.phase.kind === 'DECIDE' || v.phase.kind === 'TALK';
   const bubbles = cue.bubbles ?? (isDecide && v.phase.step !== 'CLAIM' ? claimBubbles(v) : {});
@@ -372,8 +373,10 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
           })}
         </div>
       )}
+      <div className="relative">
+      {chat.length > 0 && <ChatStrip v={v} lines={chat} />}
       <ul className="mt-2 grid items-end gap-1.5" style={{ gridTemplateColumns: `repeat(${order.length}, minmax(0, 1fr))` }} aria-label={t('play.bar.ranking')}>
-        {v.players.map((p, col) => {
+        {v.players.map((p) => {
           const bank = cue.banks?.[p.id] ?? pl.banks[p.id] ?? 0;
           const debt = bank < 0;
           const me = p.id === v.viewer;
@@ -392,6 +395,7 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
             >
               <motion.span
                 aria-hidden
+                data-avatar={p.id}
                 className={`relative block transition-opacity ${dim ? 'opacity-40' : ''}`}
                 style={flash ? { filter: `drop-shadow(0 0 8px ${flash === 'hit' ? 'rgb(255 62 127 / 0.9)' : 'rgb(255 210 63 / 0.9)'})` } : undefined}
                 animate={off || !flash ? {} : flash === 'hit' ? { x: [0, -6, 6, -4, 4, 0] } : { y: [0, -10, 0] }}
@@ -401,21 +405,6 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
                 {/* Fix 2: the stamp sits on the character's body, above the podium, never over the name. */}
                 <AnimatePresence>{stamp && <CastStampMark key={stamp.text} s={stamp} delay={0} />}</AnimatePresence>
               </motion.span>
-              {chat[p.id] && (
-                // Anchored to its column's side at the table's edges, so a bubble never runs off the screen.
-                <span
-                  className={`pointer-events-none absolute bottom-full z-20 mb-1 w-36 max-w-[calc(100vw-2rem)] rounded-2xl bg-onspot px-2 py-1 text-small font-semibold leading-snug text-white shadow-podium ${
-                    col === 0 ? 'left-0' : col === v.players.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'
-                  }`}
-                  role="status"
-                  data-chat-bubble={p.id}
-                >
-                  <span className="line-clamp-4 break-words">
-                    <span className="sr-only">{shortName(v, p.id)}: </span>
-                    {chat[p.id]}
-                  </span>
-                </span>
-              )}
               {mark && (
                 <span className="absolute right-0 top-0 z-10 rounded-full border-2 border-onspot bg-spot px-1.5 text-small font-bold leading-snug text-onspot" data-mark={p.id}>
                   {mark}
@@ -445,6 +434,7 @@ export function CastStage({ v, cue = {}, fit = 0, call }: { v: ViewState; cue?: 
           );
         })}
       </ul>
+      </div>
       {fly && <CoinFly key={fly.k} viewer={v.viewer} delta={fly.d} />}
     </section>
   );
@@ -466,4 +456,36 @@ export function useCallRegistration(reg: CallReg) {
 
 export function CastNote({ children }: { children: ReactNode }) {
   return <p className="mt-1 text-small text-soft">{children}</p>;
+}
+
+/**
+ * V16 (D-270): the chat strip. Each sender's newest line, one under another, as wide as the stage, just below the
+ * name plates and growing downward over the screen's text, so at any width and seat count no line covers another
+ * line, a name or an avatar, and the top bar and the claim bubbles above the avatars stay in view.
+ * A line is at most two text lines here (the full text is in the chat sheet). A tap hides the strip until the next
+ * line, so it never stays over the claims someone wants to read.
+ */
+function ChatStrip({ v, lines }: { v: ViewState; lines: StripLine[] }) {
+  const last = lines[lines.length - 1]?.id ?? 0;
+  const [hidden, setHidden] = useState(0);
+  if (hidden >= last) return null;
+  return (
+    <button
+      type="button"
+      className="absolute left-0 right-0 top-full z-20 mt-1.5 flex flex-col gap-1 text-left"
+      onClick={() => setHidden(last)}
+      aria-label={t('play.chat.stripHide')}
+      data-chat-strip
+    >
+      <span role="status" className="contents">
+        {lines.map((c) => (
+          <span key={c.id} className="block rounded-2xl bg-onspot px-2 py-1 text-small font-semibold leading-snug text-white shadow-podium" data-chat-bubble={c.from}>
+            <span className="line-clamp-2 break-words">
+              <span className="font-bold text-spot">{c.from === v.viewer ? t('play.chat.you') : shortName(v, c.from)}:</span> {c.text}
+            </span>
+          </span>
+        ))}
+      </span>
+    </button>
+  );
 }
