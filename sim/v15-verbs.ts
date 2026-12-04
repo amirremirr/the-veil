@@ -7,7 +7,8 @@
 // Arms, same seeds:
 //   before  the v14 life: claims from Episode 2 and calls from Episode 3 for the human (UI V4, D-206; a hidden claim
 //           is "Say nothing", a hidden call is no call), bots call from Episode 3 (CALL_BOTS_LIFE_FROM 3).
-//   after   v15: claims and calls from Episode 1 for the human, bots call from Episode 1 (CALL_BOTS_LIFE_FROM 1).
+//   after   v15: claims and calls from Episode 1 for the human; bots as in params (CALL_BOTS_LIFE_FROM 3).
+//   --bots-from 1 runs the after arm with bots calling from Episode 1 too (simulated in V15 and not kept, D-264).
 // A claim screen: a round where the human is asked what to tell the table (Episode 1 CLAIM, Episode 2's claim on the
 // EFFORT screen, Episode 3 CLAIM while the pool is open, Episode 4 CLAIM; Episode 5 has none, D-233).
 // A call chance: a move screen of the human's (Episode 1 VOTE, Episode 2 PRIZE, Episode 3 CHOICE, Episode 4 HIRE
@@ -29,6 +30,7 @@ const seats = arg('players', '2,3,4').split(',').map(Number) as Array<2 | 3 | 4>
 const diffs = arg('difficulty', 'NORMAL').split(',') as Difficulty[];
 const arms = arg('arms', 'before,after').split(',') as Arm[];
 type Arm = 'before' | 'after';
+const afterBotsFrom = Number(arg('bots-from', String(PLAY.CALL_BOTS_LIFE_FROM)));
 /** The v14 life's unlock episodes for the human (UI V4, D-206). */
 const BEFORE_FROM = { claim: 2, call: 3 };
 const CALL_STEP: Record<number, string> = { 1: 'VOTE', 2: 'PRIZE', 3: 'CHOICE', 4: 'HIRE' };
@@ -60,7 +62,7 @@ function decide(s: GameState, arm: Arm): unknown {
 type Life = { claimScreens: number[]; callChances: number[]; humanCalls: number; botCalls: number; callsOnHuman: number; money: number };
 
 function life(n: 2 | 3 | 4, difficulty: Difficulty, seed: string, arm: Arm): Life {
-  PLAY.CALL_BOTS_LIFE_FROM = arm === 'before' ? 3 : 1;
+  PLAY.CALL_BOTS_LIFE_FROM = arm === 'before' ? 3 : afterBotsFrom;
   const s = createInitialState({ mode: 'LIFE', ruleset: 'PLAY', nPlayers: n, difficulty, seed, botSamples: 30, skipCounterfactual: true } as Parameters<typeof createInitialState>[0]);
   const o: Life = { claimScreens: [0, 0, 0, 0, 0, 0], callChances: [0, 0, 0, 0, 0, 0], humanCalls: 0, botCalls: 0, callsOnHuman: 0, money: 0 };
   let guard = 0;
@@ -96,7 +98,7 @@ const pm = (xs: number[], d = 2) => {
 };
 
 const t0 = Date.now();
-console.log(`V15 verbs: ${games} lives per cell; seeds ${seedBase}-*; arms ${arms.join(', ')}; rules ${currentRules('PLAY').rules}`);
+console.log(`V15 verbs: ${games} lives per cell; seeds ${seedBase}-*; arms ${arms.join(', ')}; after arm: bots call from Episode ${afterBotsFrom}; rules ${currentRules('PLAY').rules}`);
 for (const n of seats) {
   for (const d of diffs) {
     console.log(`\n${n} seats ${d}`);
