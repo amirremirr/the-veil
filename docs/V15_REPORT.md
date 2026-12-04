@@ -59,11 +59,27 @@ Whole lives, 2, 3 and 4 seats x Easy, Normal, Hard, 400 lives per cell, seeds `v
 
 ## Gate
 
-GATE_TABLE
+| Check | Result |
+|---|---|
+| Typecheck (app and server) | pass |
+| Build with rules-version check | pass, rules hash `32827025ab3c6750` |
+| `npm test` | 35 files, 317 tests, all pass (golden included); new: `tests/server/room-chat.test.ts` (8), `tests/ui/v15.test.ts` (2) |
+| Privacy test (`tests/server/room-privacy.test.ts`) | 16 of 16 pass, unchanged |
+| e2e (`PW_NO_ROOM=1`), final code | 60 passed, 0 failed, 44 skipped by project rules; includes the 30-seed fit sweep at 360 x 760 and the new desktop checks |
+| Desktop checks (`tests/e2e/desktop.spec.ts`) | 4 of 4 pass: 1280 x 800 and 1920 x 1080, five episodes and a life (115 stage screens at 1280 x 800), and each episode's first room decision screen |
+| Room specs on a local server (`multiplayer.spec.ts`, `versions.spec.ts`) | 6 of 6 pass with `wrangler dev` on 127.0.0.1:8788 (economics room, Play room, new chat room, three version checks); server stopped afterwards |
+| Walkthrough, Episodes 1 to 5 at 375 x 760 | 64 screens, tallest 760 px, 0 overlaps, 0 horizontal scroll |
+| Sim speed check (G.2) | 50 lives, 4 seats, Normal: 15 s (was 54 s before D-267; limit 60 s) |
+| Confirming sim grid | see above: E4b fails in 4 of 9 cells, the same cells and values as main's code (bots unchanged) |
+
+Three fixes came out of the gate: the life e2e still asserted the old rule (no claims in a life's Episode 1) and now requires the claim screen; the new paid-votes line pushed the life's Episode 5 summary to 56 words (cap 50), so it now takes the existing ballot line's place instead of adding one (D-266); and the chat test's fourth line was first refused by the connection's rate limit (5 messages a second), so the test now waits a second before it. The first room run also failed because a vite server I had started by hand (without the room server address) was reused; with it stopped, Playwright started its own and all six passed.
 
 ## Needs Amir
 
-NEEDS_AMIR
+1. **Bots in a life call from Episode 3, people from Episode 1** (D-264). Moving bots to Episode 1 too breaks the E2 gate at 4 seats (bots stop overclaiming effort when they can be called in Episode 2). Keep, or move bots and retune Episode 2.
+2. **E4b fails on main's code** in 4 of 9 life cells (Easy at every seat count, 2 seats Normal; about 20% against a 10% cap). Not caused by v15; it needs a look in Episode 4.
+3. **Chat limits** (D-265): 3 lines per round, 80 characters, a 5-second bubble, any decision screen including ones where only someone else is deciding (Episode 4's HireBot). All in `PLAY.CHAT`. There is no moderation or filter on the text beyond trimming and removing control characters.
+4. **Desktop widths** (D-263): stage column up to 40rem, decision column up to 28rem. The checks pass, but nobody has looked at it on a real monitor.
 
 ## Appendix: commands
 
@@ -81,6 +97,6 @@ npm run sim -- --ruleset PLAY --mode LIFE --games 400 --players N --difficulty D
 npm run sim -- --ruleset PLAY --mode LIFE --games 400 --players N --difficulty D --seed v15-confirm --play '{"CALL_BOTS_LIFE_FROM":1}'
 ```
 
-Rules hash RULES_HASH.
+Rules hash 32827025ab3c6750.
 
 Human validation: NOT DONE
