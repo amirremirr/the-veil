@@ -16,9 +16,10 @@ function finale(seed: string, pay: boolean): GameState {
       if (s.phase.step === 'FAIR_2') {
         const cur = (s.levelState as P5State).current!;
         const proposal = { t: L5.TAX_OPTIONS.find((x) => Math.abs(x - cur.t) > 1e-9)!, F: cur.F };
-        const bot = s.players.find((p) => !p.isHuman)!.id;
-        d = { proposal, pay: pay ? { donateTo: bot, amount: 1 } : null };
+        d = { proposal };
       }
+      // V22 (D-305): the payment is its own step, after every proposal.
+      if (s.phase.step === 'LOBBY') d = pay ? { donateTo: s.players.find((p) => !p.isHuman)!.id, amount: 1 } : { donateTo: null, amount: 0 };
       if (!step(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: d })) throw new Error(`refused ${s.phase.step}`);
     } else if (!step(s, { type: 'ADVANCE' })) throw new Error(`stuck ${s.phase.kind}`);
   }

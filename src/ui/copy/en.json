@@ -1886,7 +1886,7 @@
       },
       "prop": {
         "title": "Propose a change?",
-        "now": "Now: {rules}.",
+        "now": "Starting rules: {rules}.",
         "lower": "Lower {what}",
         "higher": "Higher {what}",
         "pay": "Pay for a yes vote:",
@@ -1894,24 +1894,28 @@
         "payRule": "The coins move at the end. They can still vote no. They keep the coins even if your change fails.",
         "amount": "Amount",
         "keep": "Keep the rules",
-        "next": "Next: pay for votes?",
         "payTitle": "Pay someone to vote yes?",
         "yours": "Your change: {rules}.",
-        "submitPay": "Propose and pay {name} {n}",
-        "submitFree": "Propose without paying",
-        "back": "Back to the change",
-        "payLife": "In a life, the coins land first, so the final rules count them too."
+        "submitPay": "Pay {name} {n}",
+        "submitFree": "Don't pay anyone",
+        "payLife": "In a life, the coins land first, so the final rules count them too.",
+        "submit": "Propose this change",
+        "payNext": "Next you see every change, then choose whether to pay for votes.",
+        "ballot": "Other changes: {list}.",
+        "alone": "No one else proposed a change.",
+        "saidYes": "Said yes to yours: {names}.",
+        "saidNo": "Said no: {names}."
       },
       "votes": {
         "title": "Tick each change you want.",
         "need": "A change needs {n} yes votes.",
-        "now": "Now",
+        "now": "Start",
         "you": "You",
         "paid": "+{n}",
         "yesAria": "Vote yes on {name}'s change",
         "submit": "Vote",
         "youCol": "You",
-        "youHow": "\"You\" is what the change does to your money, against the rules now."
+        "youHow": "\"You\": what the change does to your money, compared with the starting rules."
       },
       "result": {
         "label": "The result",
@@ -1921,7 +1925,7 @@
         "how": "Coins earned since Episode 1 pay {t} tax. Everyone then gets at least {F}. The rest is shared.",
         "none": "The final rules are tax {t} and minimum {F}. They take and give nothing.",
         "row": "{a} to {b}",
-        "note": "These rows show coins earned since Episode 1."
+        "note": "Each row: coins earned since Episode 1, before any rules, then with the final rules."
       },
       "peak": {
         "final": "Final rules: {rules}",
@@ -1951,7 +1955,7 @@
         "others": "Others: {list}.",
         "total": "Coins moved: {m}.",
         "lost": "Coins moved: {m}. Lost to the leak: {n}.",
-        "exact": "Exact, before payments and calls."
+        "exact": "Compared with the starting rules. Payments and calls not counted."
       },
       "fin": {
         "title": "How your finale went",
@@ -1960,7 +1964,9 @@
         "passed": "Your change passed: {y} of {n} voted yes.",
         "failed": "Your change failed: {y} of {n} voted yes, {need} needed.",
         "kept": "You proposed no change.",
-        "money": "Against no tax and no minimum, the final rules moved your money by {d}."
+        "money": "Compared with the starting rules, the changes moved your money by {d}.",
+        "extra": "Not counted in that: payments {p}, calls {c}.",
+        "moneyOnly": "Your payments {p}, calls {c}."
       }
     },
     "life": {
@@ -2472,14 +2478,15 @@
       "comeback": "You got the Second Chance coins.",
       "donated": "You paid {name} {n} for votes.",
       "donatedTo": "someone paid you for your vote.",
-      "rules": "the rules the table voted for.",
+      "rules": "the starting rules, from the first vote.",
       "finaleUsual": "The finale covers your living costs.",
       "thisRound": "this round",
       "wheelHitCovered": "the wheel hit you, but cover paid.",
       "lastTitle": "Last round",
       "talentHours": "Talent {a} x {e} hours x {m}.",
       "hoursCost": "The cost of {e} hours.",
-      "baseUsual": "Base pay and living costs."
+      "baseUsual": "Base pay and living costs.",
+      "changes": "The changes the table passed, compared with the starting rules."
     },
     "styles": {
       "title": "Three style directions",

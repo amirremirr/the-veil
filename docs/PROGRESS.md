@@ -283,4 +283,15 @@ Needs Amir: E4b at 2 seats Easy in a life (D-273 lists the choices). Report: doc
 | 2 Episodes 1 and 2 | v18 | 820dd01 | 1aeb06b451cb1f03 | DONE |
 | 3 Episodes 3 and 4 | v19 | 337dcbe | 1aeb06b451cb1f03 | DONE |
 | 4 Episode 5 | v20 | 4da5a3f | 1aeb06b451cb1f03 | DONE |
-| 5 Shared systems and flow | v21 | (this commit) | 1aeb06b451cb1f03 | DONE |
+| 5 Shared systems and flow | v21 | d31cd31 | 1aeb06b451cb1f03 | DONE |
+
+## V22: Episode 5 payment timing and one money baseline
+
+| Item | Status | Notes |
+|---|---|---|
+| 1 Payment timing (D-305) | DONE | humans pay at LOBBY, after every proposal and claim, as bots; two steps kept; new room spec |
+| 2 One baseline (D-306) | DONE | the starting rules everywhere the finale says what a change does to your money; payments and calls named |
+| 3 Simulations | DONE | Episode 5 and lives, 2 to 4 seats, every difficulty, 400 games, seeds v15-confirm |
+| 4 Full gate | DONE | see docs/V22_REPORT.md |
+
+Report: docs/V22_REPORT.md. Rules hash 4537dc15105a5300. Human validation: NOT DONE.

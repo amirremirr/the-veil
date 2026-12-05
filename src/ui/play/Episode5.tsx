@@ -31,6 +31,8 @@ export type L5View = {
   myFair1?: number;
   myFair2?: number;
   W?: Record<string, number>;
+  /** V22 (D-306): money with the final rules minus money with the starting rules, same payments and calls. */
+  ruleChange?: Record<string, number>;
   whole?: { before: Record<string, number>; after: Record<string, number>; base: Record<string, number>; rule: Constitution };
   leaked: boolean;
   maxDonation: number;
@@ -132,9 +134,17 @@ function EventLine({ v }: { v: ViewState }) {
   );
 }
 
+/** V22 (D-305): the payment amounts on offer: the bots' options up to this finale's cap, and the cap itself. */
+function payAmounts(max: number): number[] {
+  const amounts = PLAY.L5.DONATION_OPTIONS_BOT.filter((a) => a > 0 && a <= max);
+  if (max > Math.max(...amounts)) amounts.push(max);
+  return amounts;
+}
+
 /**
- * V10 (D-233): propose a change to the rules (or keep them), and, with a change, optionally pay one other player
- * to vote yes. One decision: the payment is part of the proposal.
+ * V10 (D-233): propose a change to the rules (or keep them), with a preview against the starting rules.
+ * V22 (D-305): the payment is no longer chosen here. It is its own step (PayScreen), after every proposal is shown,
+ * as for bots.
  */
 export function ProposeScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
@@ -142,50 +152,61 @@ export function ProposeScreen({ v }: { v: ViewState }) {
   const cur = lv.current ?? { t: 0, F: 0 };
   const [tx, setT] = useState<number>(cur.t);
   const [F, setF] = useState<number>(cur.F);
-  const [to, setTo] = useState<string | null>(null);
-  const amounts = PLAY.L5.DONATION_OPTIONS_BOT.filter((a) => a > 0 && a <= lv.maxDonation);
-  if (lv.maxDonation > Math.max(...amounts)) amounts.push(lv.maxDonation);
-  const [amount, setAmount] = useState<number>(amounts[0]);
   const prop = { t: tx, F };
   const proposing = !sameC(prop, cur);
-  const others = v.players.filter((p) => p.id !== v.viewer).map((p) => p.id);
-  // V20 (D-297): with a change, the payment is a second short step of the same decision (the preview and the
-  // payment did not fit one 360 x 760 screen). Nothing is sent until the last button.
-  const [payStep, setPayStep] = useState(false);
-  const submit = () => act({ proposal: proposing ? prop : null, pay: proposing && to ? { donateTo: to, amount } : null });
-  if (payStep && proposing)
-    return (
-      <Stage
-        v={v}
-        footer={
-          <div className="space-y-2">
-            <BigButton onClick={submit}>{to ? t('play.l5.prop.submitPay', { n: coins(amount), name: shortName(v, to) }) : t('play.l5.prop.submitFree')}</BigButton>
-            <button type="button" className="min-h-[44px] w-full text-small font-bold underline" onClick={() => setPayStep(false)} data-pay-back>
-              {t('play.l5.prop.back')}
-            </button>
-          </div>
-        }
-      >
-        <h1 className="h-show text-title leading-tight">{t('play.l5.prop.payTitle')}</h1>
-        <p className="mt-1 text-small">{t('play.l5.prop.yours', { rules: rules(prop) })}</p>
-        <section className="mt-3" aria-label={t('play.l5.prop.pay')} data-pay>
-          <p className="text-small font-bold">{t(lv.leaked ? 'play.l5.prop.payPublic' : 'play.l5.prop.pay')}</p>
-          <Chips opts={others} value={to} onPick={(x) => setTo(to === x ? null : x)} label={t('play.l5.prop.pay')} fmt={(x) => shortName(v, x)} />
-          {to && <Chips opts={amounts} value={amount} onPick={setAmount} label={t('play.l5.prop.amount')} fmt={coins} />}
-          {/* V17 (D-279): before paying, say what a payment buys: no promise, no refund (ep5.ts withDonations, finalize). */}
-          <p className="mt-2 text-small" data-pay-rule>{t('play.l5.prop.payRule')}</p>
-          {v.mode === 'LIFE' && <p className="mt-1 text-small" data-pay-life>{t('play.l5.prop.payLife')}</p>}
-        </section>
-      </Stage>
-    );
   return (
-    <Stage v={v} footer={<BigButton onClick={proposing ? () => setPayStep(true) : submit}>{t(proposing ? 'play.l5.prop.next' : 'play.l5.prop.keep')}</BigButton>}>
+    <Stage v={v} footer={<BigButton onClick={() => act({ proposal: proposing ? prop : null })}>{t(proposing ? 'play.l5.prop.submit' : 'play.l5.prop.keep')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l5.prop.title')}</h1>
       <p className="mt-1 text-small">{t('play.l5.prop.now', { rules: rules(cur) })}</p>
       <GuessRow v={v} />
       <Stepper opts={L5.TAX_OPTIONS} value={tx} onPick={setT} label={t('play.l5.tax')} fmt={pct} />
       <Stepper opts={L5.FLOOR_OPTIONS} value={F} onPick={setF} label={t('play.l5.floorShort')} fmt={coins} />
       {proposing && <ProposalPreview v={v} from={cur} to={prop} />}
+      {proposing && <p className="mt-2 text-small text-soft" data-pay-next>{t('play.l5.prop.payNext')}</p>}
+    </Stage>
+  );
+}
+
+/**
+ * V22 (D-305): the second step of a proposal, after every proposal and every bot's vote promise is public (the
+ * engine's LOBBY step, where bots pay too). Pay one other player to vote yes on your change, or pay nobody.
+ */
+export function PayScreen({ v }: { v: ViewState }) {
+  const act = useStore((s) => s.act);
+  const lv = lv5(v);
+  const mine = lv.lobby?.[v.viewer]?.proposal;
+  const amounts = payAmounts(lv.maxDonation);
+  const [to, setTo] = useState<string | null>(null);
+  const [amount, setAmount] = useState<number>(amounts[0]);
+  const others = v.players.filter((p) => p.id !== v.viewer).map((p) => p.id);
+  const ballot = lv.order.filter((p) => p !== v.viewer && lv.lobby?.[p]?.proposal);
+  const said = (w: string) => others.filter((p) => lv.claims?.[p]?.[v.viewer] === w).map((p) => shortName(v, p));
+  const yes = said('YES');
+  const no = said('NO');
+  if (!mine) return null;
+  return (
+    <Stage
+      v={v}
+      footer={<BigButton onClick={() => act(to ? { donateTo: to, amount } : { donateTo: null, amount: 0 })}>{to ? t('play.l5.prop.submitPay', { n: coins(amount), name: shortName(v, to) }) : t('play.l5.prop.submitFree')}</BigButton>}
+    >
+      <h1 className="h-show text-title leading-tight">{t('play.l5.prop.payTitle')}</h1>
+      <p className="mt-1 text-small">{t('play.l5.prop.yours', { rules: rules(mine) })}</p>
+      <p className="mt-1 text-small" data-pay-ballot>
+        {ballot.length ? t('play.l5.prop.ballot', { list: ballot.map((p) => `${shortName(v, p)} ${pct(lv.lobby![p].proposal!.t)}, ${coins(lv.lobby![p].proposal!.F)}`).join('; ') }) : t('play.l5.prop.alone')}
+      </p>
+      {(yes.length > 0 || no.length > 0) && (
+        <p className="mt-1 text-small" data-pay-said>
+          {[yes.length ? t('play.l5.prop.saidYes', { names: yes.join(', ') }) : '', no.length ? t('play.l5.prop.saidNo', { names: no.join(', ') }) : ''].filter(Boolean).join(' ')}
+        </p>
+      )}
+      <section className="mt-2" aria-label={t('play.l5.prop.pay')} data-pay>
+        <p className="text-small font-bold">{t(lv.leaked ? 'play.l5.prop.payPublic' : 'play.l5.prop.pay')}</p>
+        <Chips opts={others} value={to} onPick={(x) => setTo(to === x ? null : x)} label={t('play.l5.prop.pay')} fmt={(x) => shortName(v, x)} />
+        {to && <Chips opts={amounts} value={amount} onPick={setAmount} label={t('play.l5.prop.amount')} fmt={coins} />}
+        {/* V17 (D-279): before paying, say what a payment buys: no promise, no refund (ep5.ts withDonations, finalize). */}
+        <p className="mt-2 text-small" data-pay-rule>{t('play.l5.prop.payRule')}</p>
+        {v.mode === 'LIFE' && <p className="mt-1 text-small" data-pay-life>{t('play.l5.prop.payLife')}</p>}
+      </section>
     </Stage>
   );
 }
@@ -193,9 +214,10 @@ export function ProposeScreen({ v }: { v: ViewState }) {
 const signedC = (x: number) => (Math.round(x) > 0 ? `+${coins(x)}` : Math.round(x) < 0 ? `−${coins(-x)}` : '0');
 
 /**
- * V20 (D-296): what a proposal would do if it passed, against the rules now: your money, each other player's, the
- * total and the coins moved between players. Engine functions on public numbers (preview5.ts); exact before
- * payments and calls, and said so.
+ * V20 (D-296): what a proposal would do if it passed: your money, each other player's, the total and the coins
+ * moved between players. Engine functions on public numbers (preview5.ts). V22 (D-306): measured against the
+ * starting rules (the first vote's), the one baseline of every Episode 5 money number; payments and calls are not
+ * in it, and the screen says so.
  */
 export function ProposalPreview({ v, from, to }: { v: ViewState; from: Constitution; to: Constitution }) {
   const e = ruleEffect(v, from, to);
@@ -350,7 +372,7 @@ export function ballots5(v: ViewState): { steps: RevealStep[]; finalCue: CastCue
 
 /**
  * V20 (D-298): the last beat of the finale's reveal, before the result: how the rules changed, how your own change
- * did, and what the final rules did to your money (the round's ledger, exact).
+ * did, and what the final rules did to your money. V22 (D-306): against the starting rules, as the preview.
  */
 export function finaleStep5(v: ViewState): RevealStep {
   const lv = lv5(v);
@@ -358,12 +380,22 @@ export function finaleStep5(v: ViewState): RevealStep {
   const end = lv.current;
   const n = v.players.length;
   const mine = lv.amendments.find((a) => a.proposer === v.viewer && !a.withdrawn);
+  // V22 (D-306): the money line has the preview's baseline, the starting rules, with the same payments and calls on
+  // both sides (ep5.ts finalize, ruleChange). The payments and calls are their own line, from the round's ledger.
+  const change = lv.ruleChange?.[v.viewer];
   const lr = ledgerRows(v);
-  const rule = lr ? lr.money.filter((x) => x.key === 'rule').reduce((a, x) => a + x.n, 0) : null;
+  const sum = (k: string) => (lr ? lr.money.filter((x) => x.key === k).reduce((a, x) => a + x.n, 0) : 0);
+  const pay = sum('donation');
+  const calls = sum('call');
   const lines = [
     start && end ? (sameC(start, end) ? t('play.l5.fin.stayed', { rules: rules(end) }) : t('play.l5.fin.changed', { a: rules(start), b: rules(end) })) : '',
     mine ? t(mine.passed ? 'play.l5.fin.passed' : 'play.l5.fin.failed', { y: mine.yes, n, need: mine.need }) : t('play.l5.fin.kept'),
-    rule !== null ? t('play.l5.fin.money', { d: signedC(rule) }) : '',
+    // With no change passed the rules line says so, and only the payments and calls are left to show.
+    ...(change === undefined
+      ? []
+      : start && end && !sameC(start, end)
+        ? [t('play.l5.fin.money', { d: signedC(change) }), pay || calls ? t('play.l5.fin.extra', { p: signedC(pay), c: signedC(calls) }) : '']
+        : [pay || calls ? t('play.l5.fin.moneyOnly', { p: signedC(pay), c: signedC(calls) }) : '']),
   ].filter(Boolean);
   return {
     cue: { expr: {} },

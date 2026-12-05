@@ -4,6 +4,8 @@
 // V14 (D-257 to D-261): a Play room, Episode 2 with a claim, a call and everyone's guesses, then "Same table again".
 // V15 (D-265): chat in a Play room: two people send lines, each shows above its sender, the menu keeps the log,
 // and a fourth line in one round is refused by the server.
+// V22 (D-305): a Play room's Episode 5: two people propose, then each sees every change before choosing a payment,
+// as the bots do. Solo and rooms run the same engine step (LOBBY).
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
@@ -259,6 +261,67 @@ test('a Play room: three people play Episode 2 with a claim, a call and guesses,
   for (const p of [ana, ben, cai]) expect(await p.evaluate(() => localStorage.getItem('veil.play.lastRecord.v1'))).toBeNull();
   // The game code (seed) is never on screen during online play.
   for (const p of [ana, ben, cai]) await expect(p.locator('body')).not.toContainText(`room-${code}`);
+});
+
+test('V22 a Play room finale: both people see every change before they choose a payment', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'One run is enough; every player already uses a 375 px phone viewport.');
+  test.setTimeout(300_000);
+  const [ana, ben] = await Promise.all([newPlayer(browser), newPlayer(browser)]);
+  await ana.goto('/');
+  await ana.getByRole('button', { name: 'Play with friends' }).click();
+  await ana.getByLabel('Your name').fill('Ana');
+  await ana.locator('[data-room-mode="EPISODE"]').click();
+  await ana.locator('[data-room-episode="5"]').click();
+  await ana.locator('[data-room-seats="3"]').click();
+  await ana.getByRole('button', { name: 'Create room' }).click();
+  const code = (await ana.locator('[data-room-code]').textContent())!;
+  await ben.goto(`/?room=${code}`);
+  await ben.getByLabel('Your name').fill('Ben');
+  await ben.getByRole('button', { name: 'Join room' }).click();
+  for (const p of [ana, ben]) await expect(p.locator('[data-seats] li')).toHaveCount(3);
+  await ana.getByRole('button', { name: 'Start the game' }).click();
+  for (const p of [ana, ben]) await expect.poll(async () => (await roomView(p))?.levelIndex).toBe(5);
+
+  // Ana (p1) and Ben (p2) each propose a different change. A payment sent with a proposal would be refused by the
+  // engine, so the proposal carries none.
+  const props: Array<[Page, Record<string, unknown>]> = [
+    [ana, { VEIL: { t: 0.3, F: 40 }, FAIR_2: { proposal: { t: 0.1, F: 25 } }, VOTES: { votes: { p1: true, p2: false } } }],
+    [ben, { VEIL: { t: 0.3, F: 40 }, FAIR_2: { proposal: { t: 0.5, F: 55 } }, VOTES: { votes: { p1: false, p2: true } } }],
+  ];
+  const at = async (step: string) => (await Promise.all([ana, ben].map(roomView))).every((v) => v?.phase.kind === 'DECIDE' && v.phase.step === step);
+  for (let k = 0; k < 400 && !(await at('LOBBY')); k++) {
+    for (const [p, sc] of props) await p.evaluate((x) => (window as unknown as RW).__roomNext(x), sc);
+    await ana.waitForTimeout(60);
+  }
+  expect(await at('LOBBY'), 'both reached the payment step').toBe(true);
+  // The payment step comes after every proposal: each person sees the other's change, and the bot's, if any.
+  await expect(ana.locator('[data-pay-ballot]')).toContainText('Ben 50%');
+  await expect(ben.locator('[data-pay-ballot]')).toContainText('Ana 10%');
+  for (const p of [ana, ben]) {
+    await expect(p.locator('[data-pay]')).toBeVisible();
+    await noHorizontalScroll(p);
+    expect(await p.evaluate(() => document.getElementById('root')!.scrollHeight)).toBeLessThanOrEqual(760);
+  }
+  // Ana pays Ben 20 on the screen; Ben pays nobody.
+  await ana.locator('[data-pay] button', { hasText: 'Ben' }).click();
+  await ana.getByRole('button', { name: /^Pay Ben 20/ }).click();
+  await ben.getByRole('button', { name: "Don't pay anyone" }).click();
+  let done = false;
+  for (let k = 0; k < 600 && !done; k++) {
+    for (const [p, sc] of props) {
+      const v = await roomView(p);
+      if (v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END')) continue;
+      await p.evaluate((x) => (window as unknown as RW).__roomNext(x), sc);
+    }
+    await ana.waitForTimeout(60);
+    done = (await Promise.all([ana, ben].map(roomView))).every((v) => v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END'));
+  }
+  expect(done, 'the finale reached its summary on both devices').toBe(true);
+  for (const p of [ana, ben]) {
+    const lv = ((await roomView(p)) as unknown as { levelView: { lobby: Record<string, { donateTo: string | null; amount: number }> } }).levelView;
+    expect(lv.lobby.p1).toMatchObject({ donateTo: 'p2', amount: 20 });
+    expect(lv.lobby.p2.amount).toBe(0);
+  }
 });
 
 /** Two people in a Play room (Episode 1, 3 seats), both on the first decision screen. */

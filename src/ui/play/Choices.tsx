@@ -178,7 +178,12 @@ export function choiceRows(v: ViewState): { rows: ChoiceRow[]; from: number; to:
     const gave = mine?.donateTo && mine.amount ? -mine.amount : 0;
     if (gave) rows.push({ kind: 'choice', text: t('play.did.donated', { name: shortName(v, mine!.donateTo!), n: -gave }), n: gave });
     if (don - gave) rows.push({ kind: 'others', text: t('play.did.donatedTo'), n: don - gave });
-    rows.push({ kind: 'others', text: t('play.did.rules'), n: take('rule') });
+    // V22 (D-306): the rules row splits at the finale's one baseline, the starting rules: what they did (against no
+    // rules, so the rows still add up to the bank change) and what the changes that passed did on top.
+    const ruleN = take('rule');
+    const change = Math.round(lv.ruleChange?.[me] ?? 0);
+    if (change) rows.push({ kind: 'choice', text: t('play.did.changes'), n: change });
+    rows.push({ kind: 'others', text: t('play.did.rules'), n: ruleN - change });
     const inc = take('income') + take('incomeFinale');
     if (v.mode === 'LIFE') rows.push({ kind: 'usual', text: t('play.did.finaleUsual'), n: inc });
     else rows.push({ kind: 'luck', text: t('play.did.dealt', { y: coins(inc) }), n: inc });
