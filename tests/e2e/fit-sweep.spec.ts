@@ -24,6 +24,11 @@ function configs(i: number, seed: string): Cfg[] {
     const n = [2, 3, 4][(i + ep) % 3];
     out.push({ name: `episode ${ep} ${n} seats ${DIFF[(i + 2 * ep) % 3]}`, config: { mode: 'EPISODE', level: ep, ruleset: 'PLAY', nPlayers: n, difficulty: DIFF[(i + 2 * ep) % 3], seed } });
   }
+  // V23 (D-307): the reactive finale (every flag on), alone on every seed and in a life on every third seed.
+  const finale5 = { reactive: true, ballots: true, offers: true, calls: true };
+  const n5 = [4, 3, 2][i % 3];
+  out.push({ name: `reactive finale ${n5} seats ${DIFF[(i + 1) % 3]}`, config: { mode: 'EPISODE', level: 5, ruleset: 'PLAY', nPlayers: n5, difficulty: DIFF[(i + 1) % 3], seed, finale5 } });
+  if (i % 3 === 0) out.push({ name: `reactive life ${n5} seats ${DIFF[i % 3]}`, config: { mode: 'LIFE', ruleset: 'PLAY', nPlayers: n5, difficulty: DIFF[i % 3], seed, finale5 } });
   return out;
 }
 

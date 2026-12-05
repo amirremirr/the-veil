@@ -1967,6 +1967,23 @@
         "money": "Compared with the starting rules, the changes moved your money by {d}.",
         "extra": "Not counted in that: payments {p}, calls {c}.",
         "moneyOnly": "Your payments {p}, calls {c}."
+      },
+      "ballot": {
+        "label": "Ballot {k} of {n}",
+        "title": "{name}'s change: {rules}",
+        "titleYou": "Your change: {rules}",
+        "now": "Rules now: {rules}. It needs {need} yes votes.",
+        "base": "Compared with the rules now. Payments and calls not counted.",
+        "saidYes": "Promised yes: {names}.",
+        "saidNo": "Promised no: {names}.",
+        "paid": "{donor} paid you {n}. You keep it whatever you vote.",
+        "last": "Last ballot: {name}'s change {res} with {y} of {n} yes.",
+        "lastYou": "Last ballot: your change {res} with {y} of {n} yes.",
+        "passed": "passed",
+        "failed": "failed",
+        "broke": "Broke a promise: {names}.",
+        "yes": "Vote yes",
+        "no": "Vote no"
       }
     },
     "life": {

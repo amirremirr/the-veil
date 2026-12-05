@@ -259,7 +259,14 @@ export const PLAY = {
    * Episode 5, Grand Finale (v1 Section 5, v2 Section 4, D-154): donations up to DONATION_MAX (Study 20), bots
    * pick from DONATION_OPTIONS_BOT; in a single episode incomes are Study's deck times INCOME_SCALE.
    */
-  L5: { DONATION_MAX: 40, DONATION_OPTIONS_BOT: [0, 10, 20, 40], INCOME_SCALE: 2, RECIPROCITY: 0.9, PROPOSAL_PLAY_VALUE: false },
+  /**
+   * V23 to V25 (D-307 to D-309), the reactive finale prototype (FUNNESS_PROTOTYPE_PLAN.md). REACTIVE is the master
+   * flag; each sub-flag counts only with it on. BALLOTS (E5-1): a human votes change by change against the rules as
+   * they stand. OFFERS (E5-2, needs BALLOTS): promises and payments change by change, and a proposer may pay a human
+   * for a yes promise. CALLS (E5-3, needs BALLOTS): a human may call one promise per finale. All false: the finale
+   * is main's. A game may carry its own setting (SetupConfig.finale5), for the playtest kit.
+   */
+  L5: { DONATION_MAX: 40, DONATION_OPTIONS_BOT: [0, 10, 20, 40], INCOME_SCALE: 2, RECIPROCITY: 0.9, PROPOSAL_PLAY_VALUE: false, REACTIVE: false, REACTIVE_BALLOTS: false, REACTIVE_OFFERS: false, REACTIVE_CALLS: false },
   /** v1 Section 6.2, Episode 5 deck (Quiet Finale cut by v2 Section 5). */
   L5_EVENTS: {
     LOBBYIST: { DONATION_MAX: 60 },

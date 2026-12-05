@@ -37,6 +37,8 @@ export type L5View = {
   leaked: boolean;
   maxDonation: number;
   need: number;
+  /** V23 (D-307): the reactive finale's switches for this game. */
+  reactive?: { ballots: boolean; offers: boolean; calls: boolean };
 };
 
 const lv5 = (v: ViewState) => v.levelView as L5View;
@@ -318,6 +320,99 @@ export function VotesScreen({ v }: { v: ViewState }) {
   );
 }
 
+/** V23 (D-307): the ballots that landed since your last ballot: the last live one and any dropped after it. */
+export function landedSince(v: ViewState, k: number): Amend5[] {
+  const am = lv5(v).amendments.slice(0, k);
+  let j = -1;
+  am.forEach((a, i) => {
+    if (!a.withdrawn) j = i;
+  });
+  return am.slice(Math.max(0, j));
+}
+
+/** V23 (D-307): one ballot's stamps on the stage: YES, NO, or a broken promise. */
+export function ballotCue(v: ViewState, a: Amend5): CastCue {
+  const cue: CastCue = { stamps: {}, expr: {} };
+  for (const p of v.players) {
+    const c = a.claims[p.id];
+    const yes = !!a.votes[p.id];
+    const broke = (c === 'YES' || c === 'NO') && (c === 'YES') !== yes;
+    cue.stamps![p.id] = broke ? { text: t('play.cast.broke'), tone: 'stamp' } : { text: t(yes ? 'play.cast.yes' : 'play.cast.no'), tone: yes ? 'good' : 'ink' };
+    cue.expr![p.id] = broke ? 'smug' : p.id === a.proposer ? (a.passed ? 'pleased' : 'sad') : 'neutral';
+  }
+  return cue;
+}
+
+/** V23 (D-307): who broke a promise on a landed ballot. */
+const brokeOn = (v: ViewState, a: Amend5) =>
+  v.players.filter((p) => { const c = a.claims[p.id]; return (c === 'YES' || c === 'NO') && (c === 'YES') !== !!a.votes[p.id]; }).map((p) => p.id);
+
+/**
+ * V23 (D-307, E5-1): one ballot per change, against the rules as they stand now. The last ballot's result opens the
+ * screen (its stamps on the stage), then this change, what it does to you against the rules now (the preview's
+ * engine functions), who promised what on it, a payment you got for it, and Yes or No.
+ */
+export function BallotScreen({ v }: { v: ViewState }) {
+  const act = useStore((s) => s.act);
+  const lv = lv5(v);
+  const k = Number((v.phase.step ?? '').slice(6));
+  const proposer = lv.order[k];
+  const pr = lv.lobby?.[proposer]?.proposal;
+  const cur = lv.current ?? { t: 0, F: 0 };
+  if (!pr) return null;
+  const landed = landedSince(v, k);
+  const lastLive = landed.find((a) => !a.withdrawn);
+  const e = ruleEffect(v, cur, pr);
+  const said = (w: string) => v.players.filter((p) => p.id !== proposer && lv.claims?.[p.id]?.[proposer] === w).map((p) => (p.id === v.viewer ? t('play.l5.votes.you') : shortName(v, p.id)));
+  const yes = said('YES');
+  const no = said('NO');
+  const got = lv.lobby?.[proposer]?.donateTo === v.viewer ? lv.lobby![proposer].amount : 0;
+  const n = v.players.length;
+  const live = lv.order.length - lv.amendments.filter((a) => a.withdrawn).length;
+  const name = (id: string) => (id === v.viewer ? t('play.l5.votes.you') : shortName(v, id));
+  return (
+    <Stage
+      v={v}
+      cast={lastLive ? ballotCue(v, lastLive) : undefined}
+      footer={
+        <div className="grid grid-cols-2 gap-2">
+          <BigButton onClick={() => act({ vote: true })}>{t('play.l5.ballot.yes')}</BigButton>
+          <BigButton dark onClick={() => act({ vote: false })}>{t('play.l5.ballot.no')}</BigButton>
+        </div>
+      }
+    >
+      <div data-ballot={proposer}>
+        {landed.map((a) => (
+          <div key={a.proposer} className="rounded-2xl bg-card px-3 py-2 text-small" data-last-ballot={a.proposer}>
+            <p className="font-bold">
+              {a.withdrawn
+                ? t('play.l5.peak.dropped', { name: name(a.proposer) })
+                : t(a.proposer === v.viewer ? 'play.l5.ballot.lastYou' : 'play.l5.ballot.last', { name: shortName(v, a.proposer), res: t(a.passed ? 'play.l5.ballot.passed' : 'play.l5.ballot.failed'), y: a.yes, n })}
+            </p>
+            {!a.withdrawn && brokeOn(v, a).length > 0 && <p className="font-semibold text-stamp">{t('play.l5.ballot.broke', { names: brokeOn(v, a).map(name).join(', ') })}</p>}
+          </div>
+        ))}
+        <p className="mt-2 text-small font-bold uppercase tracking-wider text-soft">{t('play.l5.ballot.label', { k: lv.amendments.filter((a) => !a.withdrawn).length + 1, n: live })}</p>
+        <h1 className="h-show text-title leading-tight">{t(proposer === v.viewer ? 'play.l5.ballot.titleYou' : 'play.l5.ballot.title', { name: shortName(v, proposer), rules: rules(pr) })}</h1>
+        <p className="mt-1 text-small">{t('play.l5.ballot.now', { rules: rules(cur), need: lv.need })}</p>
+        {e && (
+          <div className="mt-2 rounded-2xl bg-card px-3 py-2 text-small" data-preview data-ballot-you>
+            <p className="font-bold">{t('play.l5.preview.you', { d: signedC(e.me) })}</p>
+            <p>{t('play.l5.preview.others', { list: e.others.map((x) => `${shortName(v, x.id)} ${signedC(x.d)}`).join(', ') })}</p>
+            <p className="text-soft">{t('play.l5.ballot.base')}</p>
+          </div>
+        )}
+        {(yes.length > 0 || no.length > 0) && (
+          <p className="mt-1 text-small" data-ballot-said>
+            {[yes.length ? t('play.l5.ballot.saidYes', { names: yes.join(', ') }) : '', no.length ? t('play.l5.ballot.saidNo', { names: no.join(', ') }) : ''].filter(Boolean).join(' ')}
+          </p>
+        )}
+        {got > 0 && <p className="mt-1 text-small font-semibold text-good" data-ballot-paid>{t('play.l5.ballot.paid', { donor: shortName(v, proposer), n: coins(got) })}</p>}
+      </div>
+    </Stage>
+  );
+}
+
 /**
  * The peak: the ballots land one change at a time, YES or NO stamped on each voter, a broken promise stamped as such
  * (UI V3 U1, U2). V10 (D-233): these are the first beats of the finale's one result screen (PlayGame's Result5).
@@ -337,7 +432,9 @@ export function ballots5(v: ViewState): { steps: RevealStep[]; finalCue: CastCue
   const live = lv.amendments.filter((a) => !a.withdrawn);
   const n = v.players.length;
   const banks = lv.whole ? { banks: lv.whole.after } : {};
-  const steps: RevealStep[] = live.map((a) => {
+  // V23 (D-307): with reactive ballots every earlier ballot landed on the next ballot's screen; only the last is new.
+  const toLand = lv.reactive?.ballots ? live.slice(-1) : live;
+  const steps: RevealStep[] = toLand.map((a) => {
     const cue: CastCue = { stamps: {}, expr: {}, focus: null, ...(lv.whole ? { banks: lv.whole.before } : {}) };
     for (const p of v.players) {
       const c = a.claims[p.id];

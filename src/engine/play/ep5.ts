@@ -54,6 +54,8 @@ export interface P5State {
   /** V10 (D-233): a human's votes on every change, cast once at the VOTES step (proposer -> yes). */
   humanVotes?: Record<PlayerId, Record<PlayerId, boolean>>;
   amendments: Amend5[];
+  /** V23 (D-307): a human's own decisions in the reactive finale, by step (for the near-miss replays). */
+  hdec?: Record<PlayerId, Record<string, unknown>>;
   W?: Record<PlayerId, number>;
   /**
    * V5 (D-215, D-216), LIFE only: the winning rule applied at the end of the finale to what each contestant has
@@ -70,6 +72,18 @@ const snap = (x: number, grid: readonly number[]) => grid.reduce((a, b) => (Math
 const calledAlready = (s: GameState, pid: PlayerId) => (s.play?.calls ?? []).some((c) => c.level === s.levelIndex && c.caller === pid);
 const claimants5 = (s: GameState, k: number): PlayerId[] => { const l = st(s); const pr = l.order?.[k]; return pr ? ids(s).filter((id) => l.claims?.[id]?.[pr] === 'YES' || l.claims?.[id]?.[pr] === 'NO') : []; };
 const amendIndex = (step: string) => (step.startsWith('AMEND_') ? Number(step.slice(6)) : -1);
+
+/**
+ * V23 to V25 (D-307 to D-309): the reactive finale's switches for this game. The master flag and each sub-flag
+ * (PLAY.L5), or the game's own setting (config.finale5). Offers and calls need ballots: both act at a human's ballot.
+ */
+export function reactive5(s: Pick<GameState, 'config'>): { ballots: boolean; offers: boolean; calls: boolean } {
+  const o = s.config?.finale5;
+  const R = PLAY.L5;
+  const on = o ? !!o.reactive : R.REACTIVE;
+  const ballots = on && (o ? !!o.ballots : R.REACTIVE_BALLOTS);
+  return { ballots, offers: ballots && (o ? !!o.offers : R.REACTIVE_OFFERS), calls: ballots && (o ? !!o.calls : R.REACTIVE_CALLS) };
+}
 
 export function p5Params(s: GameState) {
   const ev = activeEvent(s) ?? (s.play?.event && s.play.event.level === 5 && s.play.event.id !== 'QUIET' ? s.play.event : null);
@@ -224,6 +238,15 @@ function claimDonation(s: GameState, pid: PlayerId, proposer: PlayerId, value: s
   return plan.to === pid ? plan.d : 0;
 }
 
+/**
+ * V23 (D-307): what `proposer`'s payment model would pay `to` for a yes promise on its change, with every other
+ * voter assumed truthful (the same `claimDonation` bots use to price their own promises). 0 when no offer.
+ */
+export function offerFor(s: GameState, to: PlayerId, proposer: PlayerId): number {
+  if (to === proposer || !st(s).lobby?.[proposer]?.proposal) return 0;
+  return claimDonation(s, to, proposer, 'YES', intents(s));
+}
+
 /** A bot's chance of voting yes on amendment k: logit on its Play value, plus reciprocity to a donor (Study). */
 function pYes(s: GameState, pid: PlayerId, k: number, statusQuo: Constitution): { p: number; gap: number } {
   const l = st(s);
@@ -358,10 +381,13 @@ export const playLevel5: LevelDefinition = {
     if (step === 'CLAIM') return l.order.length ? bots() : [];
     // V22 (D-305): every proposer pays (or not) here, humans too, after every proposal and claim is public.
     if (step === 'LOBBY') return l.order.slice().sort((a, b) => idx(s, a) - idx(s, b));
-    if (step === 'VOTES') return l.order.length ? ids(s).filter((id) => playerOf(s, id).isHuman) : [];
+    // V23 (D-307): with reactive ballots a human votes at each change's own step, so the one-screen vote is skipped
+    // (the step stays in the queue, empty, so every later step keeps its place and bot-only games are unchanged).
+    if (step === 'VOTES') return l.order.length && !reactive5(s).ballots ? ids(s).filter((id) => playerOf(s, id).isHuman) : [];
     if (k >= 0) {
       if (l.order.length <= k) return [];
-      return same(l.lobby![l.order[k]].proposal!, l.current!) ? [] : bots();
+      if (same(l.lobby![l.order[k]].proposal!, l.current!)) return [];
+      return reactive5(s).ballots ? ids(s) : bots();
     }
     return ids(s);
   },
@@ -409,7 +435,9 @@ export const playLevel5: LevelDefinition = {
       if (typeof d === 'boolean') return d;
       const o = d as { vote?: unknown; call?: unknown } | null;
       if (!o || typeof o.vote !== 'boolean') return null;
-      const call = calledAlready(s, pid) ? null : validCall(s, pid, o.call, claimants5(s, amendIndex(step)));
+      // V23 (D-307): a human calls only with the reactive calls flag (E5-3); before it, the finale had no human call.
+      const humanNoCall = playerOf(s, pid).isHuman && !reactive5(s).calls;
+      const call = calledAlready(s, pid) || humanNoCall ? null : validCall(s, pid, o.call, claimants5(s, amendIndex(step)));
       return call ? { vote: o.vote, call } : o.vote;
     }
     return null;
@@ -528,8 +556,11 @@ export const playLevel5: LevelDefinition = {
       l.amendments.push({ proposer, proposal, statusQuo: { ...l.current! }, votes: {}, claims, yes: 0, need: P.need, passed: false, withdrawn: true });
     } else {
       // V10 (D-233): a human's vote was cast at the VOTES step (no vote counts as no); bots vote here.
+      // V23 (D-307): with reactive ballots a human votes here too, as a bot.
+      const rb = reactive5(s).ballots;
       const norm = (d: unknown, id: PlayerId) =>
-        playerOf(s, id).isHuman ? { vote: l.humanVotes?.[id]?.[proposer] === true, call: null } : typeof d === 'boolean' ? { vote: d, call: null } : (d as { vote: boolean; call?: PlayerId | null });
+        playerOf(s, id).isHuman && !rb ? { vote: l.humanVotes?.[id]?.[proposer] === true, call: null } : typeof d === 'boolean' ? { vote: d, call: null } : (d as { vote: boolean; call?: PlayerId | null });
+      if (rb) for (const id of pids) if (playerOf(s, id).isHuman && id in decisions) ((l.hdec ??= {})[id] ??= {})[`AMEND_${k}`] = decisions[id];
       const votes = Object.fromEntries(pids.map((id) => [id, norm(decisions[id], id).vote])) as Record<PlayerId, boolean>;
       // H1 (D-194): calls on this amendment's claims are checked now; they are paid when the ballots land.
       const net = settleCalls(s, Object.fromEntries(pids.map((id) => [id, norm(decisions[id], id).call ?? null])), (t) => (claims[t] === 'YES' || claims[t] === 'NO') && (claims[t] === 'YES') !== votes[t], false);
@@ -581,12 +612,15 @@ export const playLevel5: LevelDefinition = {
     const P = p5Params(s);
     const done = s.phase.kind === 'REVEAL' && s.phase.step === 'AMENDMENTS';
     const open = revealPrivate || done || ['ROUND_SUMMARY', 'GUESS', 'LEVEL_DEBRIEF', 'RUN_DEBRIEF', 'END'].includes(s.phase.kind);
+    // V23 (D-307): with reactive ballots each ballot is public as it lands, with the payment for that change.
+    const R = reactive5(s);
+    const landed = (id: PlayerId) => R.ballots && l.amendments.some((a) => a.proposer === id);
     const lobby = l.lobby
       ? Object.fromEntries(
-          Object.entries(l.lobby).map(([id, lb]) => [id, open || P.leaked || id === viewer || lb.donateTo === viewer ? lb : { ...lb, donateTo: null, amount: 0 }]),
+          Object.entries(l.lobby).map(([id, lb]) => [id, open || P.leaked || id === viewer || lb.donateTo === viewer || landed(id) ? lb : { ...lb, donateTo: null, amount: 0 }]),
         )
       : undefined;
-    const amendments = open ? l.amendments : l.amendments.map((a) => ({ ...a, votes: {} }));
+    const amendments = open || R.ballots ? l.amendments : l.amendments.map((a) => ({ ...a, votes: {} }));
     return {
       veil: l.adopted ? l.veil : undefined,
       adopted: l.adopted,
@@ -606,6 +640,7 @@ export const playLevel5: LevelDefinition = {
       leaked: P.leaked,
       maxDonation: P.maxDonation,
       need: P.need,
+      reactive: R,
       // E5 (D-164): Hard shows no mission hints, as it shows no audience poll.
       reliability: Object.fromEntries(ids(s).map((id) => [id, reliabilityOf(s, id)])),
     };
@@ -620,6 +655,8 @@ export function p5Plans(s: GameState, h: PlayerId): Record<string, unknown> {
   if (l.lobby) out['1:FAIR_2'] = { proposal: l.lobby[h].proposal };
   if (l.lobby?.[h]?.proposal) out['1:LOBBY'] = { donateTo: l.lobby[h].donateTo, amount: l.lobby[h].amount };
   if (l.humanVotes?.[h]) out['1:VOTES'] = { votes: l.humanVotes[h] };
+  // V23 (D-307): the reactive finale's own steps, as decided.
+  for (const [k, d] of Object.entries(l.hdec?.[h] ?? {})) out[`1:${k}`] = d;
   return out;
 }
 

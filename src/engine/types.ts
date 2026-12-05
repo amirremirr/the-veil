@@ -86,6 +86,11 @@ export interface SetupConfig {
    * the same table): how many were marked, how many were right. Display only; predictions pay nothing.
    */
   session?: Record<PlayerId, { guessed: number; right: number }>;
+  /**
+   * V23 (D-307): Play only. The reactive finale's flags for this game (PLAY.L5.REACTIVE and its sub-flags), set by
+   * the playtest kit's link or a room's host. Absent: the PLAY defaults.
+   */
+  finale5?: { reactive: boolean; ballots: boolean; offers: boolean; calls: boolean };
 }
 
 export interface HumanSeat {

@@ -22,6 +22,9 @@ const playMode = arg('mode', 'EPISODE');
 const players = Number(arg('players', '4'));
 const difficulty = arg('difficulty', 'NORMAL');
 const humanName = arg('name', '');
+// V23 (D-307): the finale's version: old (main's), ballots, offers (ballots and offers), new (all three).
+const finale = arg('finale', '');
+const FINALE = { old: null, ballots: { reactive: true, ballots: true, offers: false, calls: false }, offers: { reactive: true, ballots: true, offers: true, calls: false }, new: { reactive: true, ballots: true, offers: true, calls: true } };
 const outDir = ruleset === 'PLAY' ? (arg('mode', 'EPISODE') === 'LIFE' ? 'walkthrough-out/life' : 'walkthrough-out/play') : 'walkthrough-out';
 mkdirSync(outDir, { recursive: true });
 
@@ -81,13 +84,13 @@ if (ruleset === 'PLAY' && opening) {
   }
 }
 await page.evaluate(
-  ([s, rs, ep, np, df, nm, md]) => {
+  ([s, rs, ep, np, df, nm, md, f5]) => {
     const st = window.__veil.getState();
     st.updateSettings({ reducedMotion: true });
-    if (rs === 'PLAY') st.start({ ...(md === 'LIFE' ? { mode: 'LIFE' } : { mode: 'EPISODE', level: ep }), ruleset: 'PLAY', nPlayers: np, difficulty: df, seed: s, humanName: nm || undefined });
+    if (rs === 'PLAY') st.start({ ...(md === 'LIFE' ? { mode: 'LIFE' } : { mode: 'EPISODE', level: ep }), ruleset: 'PLAY', nPlayers: np, difficulty: df, seed: s, humanName: nm || undefined, ...(f5 ? { finale5: f5 } : {}) });
     else st.start({ mode: 'FULL_RUN', nPlayers: 4, difficulty: 'NORMAL', seed: s });
   },
-  [seed, ruleset, episode, players, difficulty, humanName, playMode],
+  [seed, ruleset, episode, players, difficulty, humanName, playMode, FINALE[finale] ?? null],
 );
 
 /** Measure the current screen. Runs in the page. */
@@ -218,7 +221,7 @@ for (let i = 0; i < 1000; i++) {
 const paceOf = (r) => (r.kind === 'RUN_DEBRIEF' ? 20 : r.decisions ? (r.step === 'CLAIM' ? 3 : 8) : r.auto ? Math.max(r.auto, 2200) / 1000 : 4);
 const groups = [...new Set(rows.map((r) => r.group))];
 const table = [];
-table.push(`Walkthrough: seed ${seed}, ${width}x${height}, ${ruleset === 'PLAY' ? (playMode === 'LIFE' ? 'PLAY LIFE' : `PLAY EPISODE ${episode}`) : 'FULL_RUN'}, ${ruleset === 'PLAY' ? players : 4} players, ${ruleset === 'PLAY' ? difficulty : 'NORMAL'}${humanName ? `, name ${humanName}` : ''}`);
+table.push(`Walkthrough: seed ${seed}, ${width}x${height}, ${ruleset === 'PLAY' ? (playMode === 'LIFE' ? 'PLAY LIFE' : `PLAY EPISODE ${episode}`) : 'FULL_RUN'}, ${ruleset === 'PLAY' ? players : 4} players, ${ruleset === 'PLAY' ? difficulty : 'NORMAL'}${humanName ? `, name ${humanName}` : ''}${finale ? `, finale ${finale}` : ''}`);
 table.push('');
 table.push('Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll');
 let tot = { s: 0, d: 0, w: 0, o: 0, h: 0, tp: 0 };

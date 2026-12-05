@@ -25,6 +25,10 @@ const difficulty = arg('difficulty', 'NORMAL') as Difficulty;
 const seedBase = arg('seed', 'play');
 const BOOT = Number(arg('boot', '300'));
 Object.assign(PLAY, JSON.parse(arg('play', '{}')));
+// V23 (D-307): the finale's version for every game: old (absent: the PLAY defaults), ballots, offers (ballots and
+// offers) or new (all three), set as the game's own finale5.
+const FINALE5: Record<string, object> = { ballots: { reactive: true, ballots: true, offers: false, calls: false }, offers: { reactive: true, ballots: true, offers: true, calls: false }, new: { reactive: true, ballots: true, offers: true, calls: true } };
+const finale5 = FINALE5[arg('finale', '')];
 
 export interface GameRec {
   /** Per metric key: [numerator, denominator] for this game. */
@@ -40,7 +44,7 @@ export interface GameRec {
 }
 
 function playOne(seed: string): GameState {
-  const s = createInitialState({ mode, ...(mode === 'EPISODE' ? { level: episode } : {}), ruleset: 'PLAY', nPlayers, difficulty, seed, allBots: true, skipCounterfactual: true } as Parameters<typeof createInitialState>[0]);
+  const s = createInitialState({ mode, ...(mode === 'EPISODE' ? { level: episode } : {}), ruleset: 'PLAY', nPlayers, difficulty, seed, allBots: true, skipCounterfactual: true, ...(finale5 ? { finale5 } : {}) } as Parameters<typeof createInitialState>[0]);
   let guard = 0;
   const watchers = episodeMetrics(mode === 'LIFE' ? 0 : episode);
   while (s.phase.kind !== 'END' && guard++ < 20000) {
@@ -153,6 +157,7 @@ const rules = currentRules('PLAY');
 const out: string[] = [];
 out.push(`Play ${mode === 'LIFE' ? 'LIFE' : `Episode ${episode}`}: ${games} bot games, ${nPlayers} seats, ${difficulty}, seeds ${seedBase}-0..${games - 1}`);
 out.push(`rules ${JSON.stringify(rules)}`);
+if (finale5) out.push(`finale ${arg('finale', '')} ${JSON.stringify(finale5)}`);
 out.push('');
 let fail = false;
 for (const m of metrics) {
