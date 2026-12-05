@@ -49,6 +49,7 @@ Ask only if the tester reached the screen.
 - **Episode 3, the Bar (Stage 3).** What happens to someone you bar? Does it cost you anything?
 - **Episode 4, "How HireBot decides" and "Why each hire" (Stage 3).** Can HireBot be wrong? Why was that worker hired?
 - **Episode 5, the proposal preview and the payment step (Stage 4).** If your change passes, what happens to your money? If you pay someone and they vote no, what happens?
+- **Episode 5, the payment step (v22).** Before you chose whom to pay, what did you look at? Did the other changes or the promises change your choice? What does "compared with the starting rules" mean?
 - **"How claims work" (Stage 5).** Can you lie? What happens if someone calls your claim and you were telling the truth? Does a lie nobody calls cost you anything?
 - **"Your life, episode by episode" (Stage 5).** Which episode helped you most? Why?
 

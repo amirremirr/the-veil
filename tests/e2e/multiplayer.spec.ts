@@ -302,21 +302,26 @@ test('V22 a Play room finale: both people see every change before they choose a 
     await noHorizontalScroll(p);
     expect(await p.evaluate(() => document.getElementById('root')!.scrollHeight)).toBeLessThanOrEqual(760);
   }
+  // The loop above sends in bursts; let the server's 5-messages-a-second limit (LIMITS.MESSAGES_PER_SECOND) pass.
+  await ana.waitForTimeout(2500);
   // Ana pays Ben 20 on the screen; Ben pays nobody.
   await ana.locator('[data-pay] button', { hasText: 'Ben' }).click();
+  await ana.getByRole('group', { name: 'Amount' }).getByRole('button', { name: '20', exact: true }).click();
   await ana.getByRole('button', { name: /^Pay Ben 20/ }).click();
   await ben.getByRole('button', { name: "Don't pay anyone" }).click();
   let done = false;
+  let last: string[] = [];
   for (let k = 0; k < 600 && !done; k++) {
+    last = [];
     for (const [p, sc] of props) {
       const v = await roomView(p);
       if (v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END')) continue;
-      await p.evaluate((x) => (window as unknown as RW).__roomNext(x), sc);
+      last.push(`${v?.phase.kind}:${v?.phase.step ?? ''} ${await p.evaluate((x) => (window as unknown as RW).__roomNext(x), sc)}`);
     }
     await ana.waitForTimeout(60);
     done = (await Promise.all([ana, ben].map(roomView))).every((v) => v && (v.phase.kind === 'LEVEL_DEBRIEF' || v.phase.kind === 'END'));
   }
-  expect(done, 'the finale reached its summary on both devices').toBe(true);
+  expect(done, `the finale reached its summary on both devices (last: ${last.join(' | ')})`).toBe(true);
   for (const p of [ana, ben]) {
     const lv = ((await roomView(p)) as unknown as { levelView: { lobby: Record<string, { donateTo: string | null; amount: number }> } }).levelView;
     expect(lv.lobby.p1).toMatchObject({ donateTo: 'p2', amount: 20 });

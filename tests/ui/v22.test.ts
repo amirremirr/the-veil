@@ -7,14 +7,16 @@ import { L5 } from '../../src/engine/params';
 import type { GameState, ViewState } from '../../src/engine/types';
 import type { P5State } from '../../src/engine/play/ep5';
 import { ruleEffect } from '../../src/ui/play/preview5';
+import { choiceRows } from '../../src/ui/play/Choices';
+import { t } from '../../src/ui/i18n';
 
 type Seen = { step: string; v: ViewState };
 
 /** Plays a finale; the human proposes a change and pays the first bot 10 at the payment step. */
-function finale(seed: string, n: number, mode: 'EPISODE' | 'LIFE' = 'EPISODE'): { s: GameState; seen: Seen[] } {
+function finale(seed: string, n: number, mode: 'EPISODE' | 'LIFE' = 'EPISODE', stopAtSummary = false): { s: GameState; seen: Seen[] } {
   const s = createInitialState({ mode, level: 5, ruleset: 'PLAY', nPlayers: n, difficulty: 'NORMAL', seed, botSamples: 30, skipCounterfactual: true } as Parameters<typeof createInitialState>[0]);
   const seen: Seen[] = [];
-  for (let guard = 0; guard < 20000 && s.phase.kind !== 'END' && !(s.phase.kind === 'LEVEL_DEBRIEF' && s.levelIndex === 5); guard++) {
+  for (let guard = 0; guard < 20000 && s.phase.kind !== 'END' && !(s.levelIndex === 5 && (s.phase.kind === 'LEVEL_DEBRIEF' || (stopAtSummary && s.phase.kind === 'ROUND_SUMMARY'))); guard++) {
     if (s.phase.kind === 'DECIDE' && waitingOn(s).includes(HUMAN_ID)) {
       let d = autoDecision(s, HUMAN_ID);
       if (s.levelIndex === 5) seen.push({ step: s.phase.step!, v: visibleState(s, HUMAN_ID) });
@@ -73,4 +75,22 @@ describe('V22 one baseline for the finale money numbers (D-306)', () => {
     expect(Number.isFinite(sum)).toBe(true);
     if (l.adopted!.t === l.current!.t && l.adopted!.F === l.current!.F) for (const id of ids) expect(l.ruleChange![id]).toBeCloseTo(0, 9);
   });
+  for (const mode of ['EPISODE', 'LIFE'] as const)
+    it(`${mode}: "What your choices did" splits the rules row at the starting rules and still adds up`, () => {
+      let seenChange = false;
+      for (const seed of ['v22-a', 'v22-b', 'v22-c', 'v22-d']) {
+        const { s } = finale(seed, 3, mode, true);
+        expect(s.phase.kind).toBe('ROUND_SUMMARY');
+        const v = visibleState(s, HUMAN_ID);
+        const out = choiceRows(v)!;
+        expect(Math.round(out.rows.reduce((a, r) => a + r.n, 0))).toBe(Math.round(out.to - out.from));
+        const change = Math.round((s.levelState as P5State).ruleChange![HUMAN_ID]);
+        const row = out.rows.find((r) => r.text === t('play.did.changes'));
+        if (change) {
+          seenChange = true;
+          expect(row?.n).toBe(change);
+        } else expect(row).toBeUndefined();
+      }
+      expect(seenChange).toBe(true);
+    });
 });
