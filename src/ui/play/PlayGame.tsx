@@ -20,6 +20,8 @@ import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
 import { eventText, timesWord } from './logic';
 import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, RulesBeat1, VoteScreen1, summary1 } from './Episode1';
+import { LaunchBeat, PoolBeat, RegimeBeat } from './Explain3';
+import { HireBotBeat, WhyHiresBeat, WorkerBeat } from './Explain4';
 import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
 import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
@@ -104,6 +106,11 @@ function DecisionFlow({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCardsBeat v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V19 (D-286, D-287, D-289): the launch round, the pool and the market-or-mandatory vote, each explained once.
+  const after = beats.length + (evBanner ? 1 : 0);
+  if (first && v.round === 1 && PLAY.L3_LAUNCH && lv.premium !== null && k === after) return <LaunchBeat v={v} next={next} />;
+  if (first && v.round === 2 && lv.regime === 'VOL' && lv.insurerActive && k === after) return <PoolBeat v={v} next={next} />;
+  if (stepId === 'REGIME' && k === 0) return <RegimeBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -267,6 +274,11 @@ function DecisionFlow4({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCards4 v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V19 (D-291, D-293): the first time you judge, how HireBot decides; the first time you train, what a worker's choices do.
+  const after4 = beats.length + (evBanner ? 1 : 0);
+  const me = v.viewer;
+  if (stepId === 'HIRE' && lv.judge === me && !lv.rounds.some((r) => r.judge === me) && k === after4) return <HireBotBeat v={v} next={next} />;
+  if (stepId === 'TRAIN' && !lv.rounds.some((r) => r.judge !== me) && k === after4) return <WorkerBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -282,7 +294,10 @@ function DecisionFlow4({ v }: { v: ViewState }) {
 /** V5 N3: one results screen per round; HireBot's new beliefs show on the next train screen. */
 function ResultsFlow4({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
-  return <HiresBeat v={v} last={v.round >= Math.max(...v.queue.map((p) => p.round))} next={() => act()} />;
+  // V19 (D-292): after the hires, why each hire happened.
+  const [why, setWhy] = useState(false);
+  if (why) return <WhyHiresBeat v={v} next={() => act()} />;
+  return <HiresBeat v={v} last={v.round >= Math.max(...v.queue.map((p) => p.round))} next={() => setWhy(true)} />;
 }
 
 /** A round's results as beats: the Bar (if it voted), the wheel (everyone else in one row), then the price. */

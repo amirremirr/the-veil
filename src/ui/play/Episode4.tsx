@@ -346,7 +346,7 @@ export function HiresBeat({ v, next, last }: { v: ViewState; next: () => void; l
         ]
       : null;
   return (
-    <Stage v={v} cast={cue} onTap={next} footer={<BigButton beatNext={!last} onClick={next}>{last ? t('play.stage.tap') : t('play.stage.nextRound', { r: v.round + 1 })}</BigButton>}>
+    <Stage v={v} cast={cue} onTap={next} footer={<BigButton beatNext onClick={next}>{t('play.stage.tap')}</BigButton>}>
       <div className="my-auto" data-outcome>
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l4.res.label', { r: v.round })}</p>
         {/* V5 N3: in the last round the rows below say it (the screen stays under 45 words). */}

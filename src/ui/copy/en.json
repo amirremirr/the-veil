@@ -1385,7 +1385,11 @@
       "gymRow": "Gym (optional): pay {c}, risk drops to {p}",
       "gymOn": "Gym: yes, {c} coins. Your risk drops to {p}.",
       "riskLine": "Your risk this round: {p}.",
-      "readLegend": "Faces show the audience's read."
+      "readLegend": "Faces show the audience's read.",
+      "barWhat": "A barred player gets no cover this round: a hit costs them {loss}. They leave the pool, so the next price is set without them.",
+      "barYou": "It costs you nothing now. Bar a low-risk player and your price goes up.",
+      "barInfoTitle": "The Bar: keeping someone out",
+      "barWho": "Pool members can vote to bar a player from cover. It needs over half the other members, and at least two votes."
     },
     "barBeat": {
       "label": "The Bar",
@@ -1421,7 +1425,8 @@
         "HIGH": "High"
       },
       "justWorrier": "Low risk. Just a Worrier.",
-      "tooCalm": "High risk. Too calm to buy."
+      "tooCalm": "High risk. Too calm to buy.",
+      "lowBought": "Low-risk players who bought cover: {k}. Worriers among them: {w}."
     },
     "nm": {
       "line": "{change} in round {r}: {n} coins richer.",
@@ -1460,7 +1465,8 @@
         "WORRIER": "If you end a round in debt, you pay {r} of the debt as interest. It is rounded up.",
         "CALM": "No interest on debt."
       },
-      "unknown": "Nobody knows how many players are high risk or Worriers."
+      "unknown": "Nobody knows how many players are high risk or Worriers.",
+      "signal": "Buying cover is not proof of high risk. A Worrier may buy it to stay out of debt."
     },
     "opening": {
       "skip": "Skip",
@@ -2770,6 +2776,72 @@
       "record": "Your record: kept {k} of {m} claims. Bots believe a clean record more.",
       "recordRoom": "Your record: kept {k} of {m} claims. Everyone sees it.",
       "go": "Next"
+    },
+    "l3x": {
+      "go": "Next",
+      "launch": {
+        "title": "Round 1: the launch",
+        "all": "SafeHands signs everyone up this round, at {p} coins each.",
+        "why": "That is the price for a table of average risk.",
+        "then": "From round 2 you choose. Then the price follows who bought."
+      },
+      "pool": {
+        "title": "How SafeHands sets the price",
+        "who": "The pool is everyone who bought cover last round: {k} of {n}.",
+        "price": "Next price: the pool's average risk x {loss}, plus {cut} for SafeHands.",
+        "now": "Price this round: {p}.",
+        "leave": "If low-risk players leave, the average risk rises. So does the price.",
+        "empty": "If nobody buys, SafeHands leaves for good.",
+        "bar": "Pool members can vote to keep someone out of the pool."
+      },
+      "regime": {
+        "title": "Round 4's rule",
+        "market": "Keep the market: you choose. If low-risk players leave, the price climbs.",
+        "marketGone": "Keep the market: SafeHands has left, so nobody can buy cover.",
+        "all": "Cover for all: everyone pays in, and nobody can leave or be barred. Low-risk players pay more than their risk; high-risk players pay less.",
+        "head": "Average cost of a round, with no gym. An estimate: the plan uses the average risk.",
+        "colRule": "Rule",
+        "colLow": "Low risk ({p})",
+        "colHigh": "High risk ({p})",
+        "go": "To the vote"
+      }
+    },
+    "l4x": {
+      "go": "Next",
+      "bot": {
+        "title": "How HireBot decides",
+        "start": "HireBot starts from last year's belief about each group.",
+        "reads": "Then it reads the test, and a training claim weighed by the worker's record.",
+        "meter": "Its meter says how sure it is that the worker trained. It suggests the complex job from {line}.",
+        "you": "You choose the jobs. You can ignore the suggestion.",
+        "wrong": "The test can be wrong. Untrained workers pass {passU} of the time. Trained ones fail {failT}.",
+        "cost": "A bad hire costs you {judgeLoss}. The table loses {mistake}, in equal shares."
+      },
+      "worker": {
+        "title": "You are a worker",
+        "train": "Training costs you {c}. Then you pass the test {passT} of the time, not {passU}.",
+        "pass": "A pass makes HireBot more likely to suggest the complex job.",
+        "pay": "The complex job pays {wageComplex}, the simple job {wageSimple}. Untrained, you get only part of the complex pay.",
+        "care": "Your childcare duty: the complex job's long hours cost you {careFull}.",
+        "group": "Your group sets what HireBot believes before your test.",
+        "rule": "After round {r}, the table votes on a rule that can change this."
+      },
+      "why": {
+        "label": "Round {r}: why each hire",
+        "title": "{name} was HireBot",
+        "passed": "passed.",
+        "failed": "failed.",
+        "bot": "The meter said {job}.",
+        "got": "Got {job}.",
+        "gotQuota": "Got {job} (the one-per-group rule).",
+        "over": "Overruled.",
+        "good": "Good hire.",
+        "bad": "Bad hire.",
+        "complex": "complex",
+        "simple": "simple",
+        "groups": "HireBot's belief before the round: {c} of Circles trained, {s} of Squares.",
+        "pool": "Blind hiring: HireBot believed {p} of everyone trained."
+      }
     }
   }
 }
