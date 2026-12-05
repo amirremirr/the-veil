@@ -102,7 +102,7 @@ for (let i = 0; i < 400; i++) {
     continue;
   }
   if (s2.kind === 'RUN_DEBRIEF') {
-    const b = page.getByRole('button', { name: /Skip|See how you played|Next/ }).first();
+    const b = page.getByRole('button', { name: /Skip|See how you played|Your own receipt|Next/ }).first();
     if (await b.count()) await b.click();
     continue;
   }

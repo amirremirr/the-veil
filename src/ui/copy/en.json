@@ -1781,11 +1781,11 @@
       },
       "tax": {
         "title": "What tax do you vote for?",
-        "how": "The middle vote wins. With 2 or 4 players, the lower middle vote wins. Tax is shared, and some is lost.",
+        "how": "The middle vote wins (with an even count, the lower middle). Tax is shared, and some is lost.",
         "submit": "Vote",
         "holds": "It holds for all {r} rounds.",
-        "hourHow": "Each tile: what one more hour pays you, before the cost of the hour.",
-        "perHour": "1 more hour: +{x}"
+        "hourHow": "Each tile: your pay for 1 more hour, before its cost.",
+        "perHour": "+{x} an hour"
       },
       "effort": {
         "tax": "Tax {t}",
@@ -1983,7 +1983,7 @@
       "betrayal": "Ep5: {name} took {n} from {donor} and voted no.",
       "none": "Not one lie all life. The network is furious.",
       "skip": "Skip",
-      "next": "See how you played",
+      "next": "Your own receipt",
       "said": {
         "RISK": {
           "LOW": "I'm low risk",
@@ -2868,6 +2868,36 @@
         "groups": "HireBot's belief before the round: {c} of Circles trained, {s} of Squares.",
         "pool": "Blind hiring: HireBot believed {p} of everyone trained."
       }
+    },
+    "claimsx": {
+      "_note": "V21 (D-300): how claims work, before your first claim.",
+      "title": "How claims work",
+      "titleShort": "Claims this episode",
+      "what": {
+        "1": "Here a claim says which rule you will vote for.",
+        "2": "Here a claim says how many hours you worked.",
+        "3": "Here a claim says your risk: low or high.",
+        "4": "Here a claim says whether you trained."
+      },
+      "clue": {
+        "1": "Nobody can check a vote promise until the end.",
+        "2": "Your income is a clue to your hours. Talent and dice blur it.",
+        "3": "Nobody can check a risk card until the end.",
+        "4": "The test is a clue. An untrained worker can still pass."
+      },
+      "believe": "Lying is allowed. Others trust your claims more if your past claims were true.",
+      "call": "Anyone can call a claim, staking {callStakeMin} to {callStakeMax} coins. A caught lie pays the caller {callRatio} times the stake, from the liar. A wrong call pays the stake to the claimant.",
+      "end": "Every claim is checked at the end. A lie lowers your record, called or not. A lie nobody calls keeps what it won.",
+      "botsLate": "In a life, bots start calling in Episode {callBotsFrom}. People can call from now.",
+      "same": "Calls and your record work as before. Your record carries over.",
+      "go": "Got it"
+    },
+    "yourLife": {
+      "_note": "V21 (D-302): your own receipt at the end of a life.",
+      "title": "Your life, episode by episode",
+      "ep": "Episode {ep}: bank {d}.",
+      "row": "Knew: {knew}. Said: {said}. Did: {did}.",
+      "next": "See how you played"
     }
   }
 }

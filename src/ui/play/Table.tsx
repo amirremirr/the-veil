@@ -2,7 +2,7 @@
 // each player knew, said and did, what happened), its hidden reason and the turning point. Presentation only:
 // everything comes from the viewer's view (the engine computes the facts once the episode's cards are public).
 import { useState } from 'react';
-import type { ViewState } from '../../engine/types';
+import type { LevelId, ViewState } from '../../engine/types';
 import { PREDICTION, predictionOptions, type Cell } from '../../engine/play/table';
 import type { NearMiss, TurningPoint } from '../../engine/play/types';
 import { t } from '../i18n';
@@ -125,6 +125,9 @@ export function withGuess(g: { levelIndex: number; phaseIdx: number } | null | u
 
 /** Whether the viewer may still guess on this screen (the engine checks again). */
 export function guessOpen(v: ViewState): boolean {
+  // V21 (D-301): the free guess pays nothing; it stays where others see it ("Only Ana guessed right."), in a
+  // game with two or more people, and is gone from solo games, where it was one more thing on a decision screen.
+  if (v.players.filter((p) => p.isHuman).length < 2) return false;
   const d = PREDICTION[v.levelIndex];
   if (!d || !v.play || (v.phase.step !== d.step && v.phase.step !== d.alt)) return false;
   if (d.firstRoundOnly && v.round !== 1) return false;
@@ -296,4 +299,20 @@ export function turnText(v: ViewState, change: (nm: NearMiss) => string): string
 /** V12.1 (D-251): why an unchecked claim went uncalled, when a lie nobody could check got through this episode. */
 export function uncheckedText(v: ViewState): string | null {
   return resultOf(v).table?.unchecked ? t(v.levelIndex === 3 ? 'play.summary.uncheckedRisk' : 'play.summary.unchecked') : null;
+}
+
+/**
+ * V21 (D-302): the viewer's life, episode by episode, for the end of a life: what they knew, said and did, what
+ * happened at the table, and their bank change. From each episode's stored summary facts (levelResults[e].table,
+ * public once that episode's reveal flipped the cards) and the public bank history.
+ */
+export function lifeRows(v: ViewState, change: Record<number, number>): Array<{ ep: number; knew: string; said: string; did: string; happened: string; change: number }> {
+  const out: Array<{ ep: number; knew: string; said: string; did: string; happened: string; change: number }> = [];
+  for (const ep of [1, 2, 3, 4, 5]) {
+    const r = (v.levelResults[ep as LevelId] as Result | undefined)?.table;
+    const row = r?.rows[v.viewer];
+    if (!r || !row) continue;
+    out.push({ ep, knew: cellText(v, 'play.table', row.knew), said: cellText(v, 'play.table', row.said), did: cellText(v, 'play.table', row.did), happened: cellText(v, 'play.table', r.happened), change: change[ep] ?? 0 });
+  }
+  return out;
 }

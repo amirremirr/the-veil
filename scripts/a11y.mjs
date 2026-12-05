@@ -71,7 +71,7 @@ for (let i = 0; i < 1500; i++) {
     continue;
   }
   if (m.kind === 'RUN_DEBRIEF' || m.kind === 'END') {
-    await page.click('button:has-text("See how you played"), button:has-text("Skip")').catch(() => {});
+    await page.click('button:has-text("See how you played"), button:has-text("Your own receipt"), button:has-text("Skip")').catch(() => {});
     continue;
   }
   await page.evaluate(() => {
