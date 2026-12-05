@@ -362,9 +362,8 @@ function leans(v: ViewState): Lean[] {
       const F = Number(obj.F ?? 0);
       out.push(tx >= 0.5 || F >= 40 ? { card: 'RAWLSIAN', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } } : tx === 0 && F === 0 ? { card: 'MERITOCRAT', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } } : { card: 'UTILITARIAN', w: 1, ex: 'veil', vars: { ep, t: pct(tx), F } });
     }
-    // V10 (D-233): a human's payment is part of the proposal decision (FAIR_2).
-    const pay = (obj.pay ?? null) as { donateTo?: string | null } | null;
-    if (ep === 5 && ((it.step === 'LOBBY' && obj.donateTo) || (it.step === 'FAIR_2' && pay?.donateTo))) out.push({ card: 'EGOIST', w: 1, ex: 'lobby', vars: { ep } });
+    // V22 (D-305): a human's payment is its own decision (LOBBY), after every proposal is shown.
+    if (ep === 5 && it.step === 'LOBBY' && obj.donateTo) out.push({ card: 'EGOIST', w: 1, ex: 'lobby', vars: { ep } });
   }
   return out;
 }

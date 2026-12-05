@@ -1,6 +1,6 @@
 // V10 (D-233): the finale a human plays. The human sees no unpaid fair-tax question and makes no vote claim (bots
-// still do both, so E5 is still measured). The payment is part of the proposal (FAIR_2), paid at the LOBBY step with
-// the bots' payments. One VOTES step holds the human's vote on every change. At most 4 decisions.
+// still do both, so E5 is still measured). V22 (D-305): the payment is its own step (LOBBY), after every proposal and
+// claim, as for bots. One VOTES step holds the human's vote on every change. At most 4 decisions.
 import { describe, expect, it } from 'vitest';
 import { reduce, waitingOn, HUMAN_ID } from '../../src/engine/engine';
 import type { GameState } from '../../src/engine/types';
@@ -21,7 +21,7 @@ function playHuman(seed: string) {
       steps.push(st);
       const bot = s.players.find((p) => !p.isHuman)!.id;
       const order = (s.levelState as P5State).order;
-      const d = st === 'VEIL' ? { t: 0.3, F: 40 } : st === 'FAIR_2' ? { proposal: { t: 0.1, F: 25 }, pay: { donateTo: bot, amount: 20 } } : st === 'VOTES' ? { votes: Object.fromEntries(order.map((p) => [p, true])) } : null;
+      const d = st === 'VEIL' ? { t: 0.3, F: 40 } : st === 'FAIR_2' ? { proposal: { t: 0.1, F: 25 } } : st === 'LOBBY' ? { donateTo: bot, amount: 20 } : st === 'VOTES' ? { votes: Object.fromEntries(order.map((p) => [p, true])) } : null;
       const n = reduce(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: d });
       expect(n, st).not.toBe(s);
       s = settle(n);
@@ -36,7 +36,8 @@ describe('Episode 5 for a human (V10, D-233)', () => {
       const { s, steps } = playHuman(seed);
       const l = s.levelState as P5State;
       expect(steps.length).toBeLessThanOrEqual(4);
-      for (const st of steps) expect(['VEIL', 'FAIR_2', 'VOTES']).toContain(st);
+      for (const st of steps) expect(['VEIL', 'FAIR_2', 'LOBBY', 'VOTES']).toContain(st);
+      expect(steps.indexOf('LOBBY')).toBeGreaterThan(steps.indexOf('FAIR_2'));
       // No unpaid answers from the human; the bots still answer both questions.
       expect(l.fair1?.[HUMAN_ID]).toBeUndefined();
       expect(l.fair2?.[HUMAN_ID]).toBeUndefined();
@@ -46,7 +47,7 @@ describe('Episode 5 for a human (V10, D-233)', () => {
       }
       // No claims by the human.
       for (const prop of l.order) expect(l.claims?.[HUMAN_ID]?.[prop]).toBe('SILENT');
-      // The payment went with the proposal, and the votes were counted.
+      // The payment was made after the proposals, and the votes were counted.
       expect(l.lobby![HUMAN_ID].proposal).toEqual({ t: 0.1, F: 25 });
       expect(l.lobby![HUMAN_ID].amount).toBe(20);
       for (const a of l.amendments.filter((x) => !x.withdrawn)) expect(a.votes[HUMAN_ID]).toBe(true);
@@ -60,7 +61,13 @@ describe('Episode 5 for a human (V10, D-233)', () => {
     }
     const bot = s.players.find((p) => !p.isHuman)!.id;
     expect(reduce(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: { fair: 0.3, proposal: null } })).toBe(s);
-    const n = settle(reduce(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: { proposal: null, pay: { donateTo: bot, amount: 20 } } }));
-    expect((n.levelState as P5State).humanPay?.[HUMAN_ID]).toBeUndefined();
+    // V22 (D-305): a payment sent with the proposal is refused; without a proposal there is no payment step.
+    expect(reduce(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: { proposal: { t: 0.1, F: 25 }, pay: { donateTo: bot, amount: 20 } } })).toBe(s);
+    let n = settle(reduce(s, { type: 'SUBMIT_DECISION', from: HUMAN_ID, decision: { proposal: null } }));
+    for (let g = 0; g < 50 && !(n.phase.kind === 'DECIDE' && n.phase.step === 'VOTES'); g++) {
+      expect(n.phase.kind === 'DECIDE' && n.phase.step === 'LOBBY' && waitingOn(n).includes(HUMAN_ID)).toBe(false);
+      n = settle(reduce(n, { type: 'ADVANCE' }));
+    }
+    expect((n.levelState as P5State).lobby![HUMAN_ID].amount).toBe(0);
   });
 });

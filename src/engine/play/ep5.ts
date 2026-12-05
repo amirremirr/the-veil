@@ -47,10 +47,10 @@ export interface P5State {
   /** Per voter, per proposer: "YES", "NO" or SILENT. */
   claims?: Record<PlayerId, Record<PlayerId, string>>;
   /**
-   * V10 (D-233): a human's payment, chosen with their proposal (FAIR_2) and paid at the LOBBY step with the bots'
-   * payments, so nobody learns of it earlier than before. Kept apart from `lobby` until then.
+   * V22 (D-305): each contestant's money with the final rules minus their money with the starting rules (the veil
+   * vote's), with the same payments and calls under both: what the changes that passed did to each. Set at finalize.
    */
-  humanPay?: Record<PlayerId, { donateTo: PlayerId | null; amount: number }>;
+  ruleChange?: Record<PlayerId, number>;
   /** V10 (D-233): a human's votes on every change, cast once at the VOTES step (proposer -> yes). */
   humanVotes?: Record<PlayerId, Record<PlayerId, boolean>>;
   amendments: Amend5[];
@@ -267,6 +267,9 @@ function finalize(s: GameState): void {
   const calls = ids(s).map((id) => l.callNet?.[id] ?? 0);
   const W = roundW(s, l.current!, l.lobby, calls);
   l.W = Object.fromEntries(ids(s).map((id, i) => [id, W[i]]));
+  // V22 (D-305): the same finale with the starting rules, so every "what the changes did" number has one baseline.
+  const W0 = roundW(s, l.adopted!, l.lobby, calls);
+  l.ruleChange = Object.fromEntries(ids(s).map((id, i) => [id, W[i] - W0[i]]));
   const don = withDonations(s, ids(s).map(() => 0), l.lobby);
   if (s.mode === 'LIFE') {
     // V5 (D-216): the rule acts on everyone's earnings since Episode 1 once the donations and calls have landed;
@@ -353,7 +356,8 @@ export const playLevel5: LevelDefinition = {
     const bots = () => ids(s).filter((id) => !playerOf(s, id).isHuman);
     if (step === 'FAIR_1') return bots();
     if (step === 'CLAIM') return l.order.length ? bots() : [];
-    if (step === 'LOBBY') return l.order.filter((id) => !playerOf(s, id).isHuman).sort((a, b) => idx(s, a) - idx(s, b));
+    // V22 (D-305): every proposer pays (or not) here, humans too, after every proposal and claim is public.
+    if (step === 'LOBBY') return l.order.slice().sort((a, b) => idx(s, a) - idx(s, b));
     if (step === 'VOTES') return l.order.length ? ids(s).filter((id) => playerOf(s, id).isHuman) : [];
     if (k >= 0) {
       if (l.order.length <= k) return [];
@@ -376,13 +380,10 @@ export const playLevel5: LevelDefinition = {
       if (c.proposal !== null && c.proposal !== undefined && !okC(c.proposal)) return null;
       const pr = c.proposal as Constitution | null | undefined;
       if (!human) return { fair: c.fair, proposal: pr ? { t: pr.t, F: pr.F } : null };
-      // V10 (D-233): with a proposal, a human may also pay one other contestant (to vote yes on it).
-      const pay = (c as { pay?: unknown }).pay as { donateTo?: unknown; amount?: unknown } | null | undefined;
-      const amount = pr && pay ? Math.round(Number(pay.amount) || 0) : 0;
-      const to = amount > 0 ? (pay!.donateTo as PlayerId | null | undefined) : null;
-      if (amount < 0 || amount > p5Params(s).maxDonation) return null;
-      if (amount > 0 && (!to || to === pid || idx(s, to) < 0)) return null;
-      return { proposal: pr ? { t: pr.t, F: pr.F } : null, pay: { donateTo: amount > 0 ? to! : null, amount } };
+      // V22 (D-305): a human's payment is chosen at the LOBBY step, as the bots' is; a payment sent here is refused.
+      const pay = (c as { pay?: unknown }).pay as { amount?: unknown } | null | undefined;
+      if (pay && (Number(pay.amount) || 0) > 0) return null;
+      return { proposal: pr ? { t: pr.t, F: pr.F } : null };
     }
     if (step === 'LOBBY') {
       const l = d as Lobby5;
@@ -420,10 +421,12 @@ export const playLevel5: LevelDefinition = {
       return ALL_CONSTITUTIONS[logitChoice(u, botParams(s, pid).lambda, botRng(s))];
     }
     if (step === 'FAIR_1') return botFair(s, pid, false);
-    // V10 (D-233): for a human (the timeout rule), a proposal with no payment and no fair-tax answer.
-    if (step === 'FAIR_2') return playerOf(s, pid).isHuman ? { proposal: botProposal(s, pid), pay: null } : { fair: botFair(s, pid, true), proposal: botProposal(s, pid) };
+    // V10 (D-233): for a human (the timeout rule), a proposal and no fair-tax answer.
+    if (step === 'FAIR_2') return playerOf(s, pid).isHuman ? { proposal: botProposal(s, pid) } : { fair: botFair(s, pid, true), proposal: botProposal(s, pid) };
     if (step === 'VOTES') return { votes: Object.fromEntries(l.order.map((p, k) => [p, botRng(s).next() < pYes(s, pid, k, l.current!).p])) };
     if (step === 'LOBBY') {
+      // V22 (D-305): a human seat left to the timeout rule pays nothing (as V10's proposal step did).
+      if (playerOf(s, pid).isHuman) return { donateTo: null, amount: 0 };
       const plan = donorPlan(s, pid, true);
       return { donateTo: plan.to, amount: plan.d };
     }
@@ -482,15 +485,12 @@ export const playLevel5: LevelDefinition = {
       l.fair2 = Object.fromEntries(pids.filter((id) => typeof ds[id].fair === 'number').map((id) => [id, ds[id].fair as number]));
       for (const p of s.players) p.privateInfo.income = l.incomes![p.id];
       l.lobby = Object.fromEntries(pids.map((id) => [id, { donateTo: null, amount: 0, proposal: ds[id].proposal && !same(ds[id].proposal!, l.current!) ? ds[id].proposal : null }]));
-      // V10 (D-233): a human's payment waits for the LOBBY step; it counts only with a real proposal.
-      const pays = ds as Record<PlayerId, { pay?: { donateTo: PlayerId | null; amount: number } | null }>;
-      l.humanPay = Object.fromEntries(pids.filter((id) => playerOf(s, id).isHuman && l.lobby![id].proposal && pays[id].pay?.donateTo && pays[id].pay!.amount > 0).map((id) => [id, pays[id].pay!]));
       l.order = g.shuffle(pids.filter((id) => l.lobby![id].proposal !== null));
       if (!l.order.length) finalize(s);
       return;
     }
     if (step === 'LOBBY') {
-      const all = { ...(l.humanPay ?? {}), ...(decisions as Record<PlayerId, { donateTo: PlayerId | null; amount: number }>) };
+      const all = decisions as Record<PlayerId, { donateTo: PlayerId | null; amount: number }>;
       for (const [id, dn] of Object.entries(all)) l.lobby![id] = { ...l.lobby![id], donateTo: dn.donateTo, amount: dn.amount };
       // A recipient knows what it was given (privately); everyone else learns at the ballots, unless Leaked Receipts.
       for (const [from, lb] of Object.entries(l.lobby!)) if (lb.donateTo) playerOf(s, lb.donateTo).privateInfo[`gift_${from}`] = lb.amount;
@@ -602,6 +602,7 @@ export const playLevel5: LevelDefinition = {
       fair2: open ? l.fair2 : undefined,
       W: l.W,
       whole: l.whole,
+      ruleChange: l.ruleChange,
       leaked: P.leaked,
       maxDonation: P.maxDonation,
       need: P.need,
@@ -615,17 +616,18 @@ export function p5Plans(s: GameState, h: PlayerId): Record<string, unknown> {
   const l = st(s);
   const out: Record<string, unknown> = {};
   if (l.veil) out['1:VEIL'] = l.veil[h];
-  // V10 (D-233): a human's proposal and payment are one decision, and the votes on every change another.
-  if (l.lobby) out['1:FAIR_2'] = { proposal: l.lobby[h].proposal, pay: l.humanPay?.[h] ?? null };
+  // V22 (D-305): a human's proposal, then (if they proposed) their payment, then the votes on every change.
+  if (l.lobby) out['1:FAIR_2'] = { proposal: l.lobby[h].proposal };
+  if (l.lobby?.[h]?.proposal) out['1:LOBBY'] = { donateTo: l.lobby[h].donateTo, amount: l.lobby[h].amount };
   if (l.humanVotes?.[h]) out['1:VOTES'] = { votes: l.humanVotes[h] };
   return out;
 }
 
 export function p5Tries(_s: GameState, k: string, value: unknown): Array<{ value: unknown; from: unknown; to: unknown; kind: string }> {
   const stepId = k.split(':')[1];
-  if (stepId === 'FAIR_2') {
-    const v = value as { proposal: Constitution | null; pay: { donateTo: PlayerId | null; amount: number } | null };
-    if (v.pay && v.pay.amount > 0) return [{ value: { ...v, pay: null }, from: v.pay.amount, to: 0, kind: 'DONATE' }];
+  if (stepId === 'LOBBY') {
+    const v = value as { donateTo: PlayerId | null; amount: number };
+    if (v.donateTo && v.amount > 0) return [{ value: { donateTo: null, amount: 0 }, from: v.amount, to: 0, kind: 'DONATE' }];
     return [];
   }
   return [];

@@ -23,7 +23,7 @@ import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, RulesBeat1, VoteSc
 import { LaunchBeat, PoolBeat, RegimeBeat } from './Explain3';
 import { HireBotBeat, WhyHiresBeat, WorkerBeat } from './Explain4';
 import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
-import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, finaleStep5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
+import { BallotDetails, FairScreen, IncomesScreen, PayScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, finaleStep5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { ClaimsBeat } from './ClaimsBeat';
 import { LifeEnd } from './LifeEnd';
@@ -222,7 +222,8 @@ function DecisionFlow2({ v }: { v: ViewState }) {
 
 /**
  * Episode 5's decision screens (D-154). V10 (D-233): no beats before them, no event screen, no unpaid questions, no
- * claim screen: the tax vote, the proposal (with an optional payment), and one vote on every change.
+ * claim screen: the tax vote, the proposal, the payment after every proposal is shown (V22, D-305), and one vote on
+ * every change.
  */
 function DecisionFlow5({ v }: { v: ViewState }) {
   const online = useOnline();
@@ -236,6 +237,8 @@ function DecisionFlow5({ v }: { v: ViewState }) {
     );
   if (stepId === 'VEIL') return <VeilScreen v={v} />;
   if (stepId === 'FAIR_2') return <ProposeScreen v={v} />;
+  // V22 (D-305): the payment, after every proposal is shown.
+  if (stepId === 'LOBBY') return <PayScreen v={v} />;
   if (stepId === 'VOTES') return <VotesScreen v={v} />;
   return null;
 }
