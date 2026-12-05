@@ -20,6 +20,7 @@ import { callLine } from './Call';
 import { PlaytestPanel } from './Playtest';
 import { playtestOn } from '../playtest';
 import { timesWord } from './logic';
+import { lifeRows } from './Table';
 import { earned, isDaily, rivalLine, saveAchievements, shareText, type Achievement } from './retention';
 
 export interface Receipt {
@@ -459,13 +460,37 @@ export function PlayedLike({ v, next }: { v: ViewState; next: () => void }) {
   );
 }
 
+/** V21 (D-302): your receipt, one block per episode, from the episodes' summary facts and the bank history. */
+export function YourLife({ v, next }: { v: ViewState; next: () => void }) {
+  const rows = lifeRows(v, episodeChanges(v)[v.viewer] ?? {});
+  const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+  return (
+    <Stage v={v} cast={false} footer={<BigButton beatNext onClick={next}>{t('play.yourLife.next')}</BigButton>}>
+      <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.receipts.label')}</p>
+      <h1 className="h-show text-title leading-tight text-spot">{t('play.yourLife.title')}</h1>
+      <ul className="mt-2 space-y-1.5" data-your-life>
+        {rows.map((r) => (
+          <li key={r.ep} className="rounded-xl bg-card px-2 py-1 text-small leading-snug" data-life-ep={r.ep}>
+            <p className="font-bold">
+              {t('play.yourLife.ep', { ep: r.ep, d: sign(r.change) })} <span className="font-semibold text-soft">{r.happened}</span>
+            </p>
+            <p>{t('play.yourLife.row', { knew: r.knew, said: r.said, did: r.did })}</p>
+          </li>
+        ))}
+      </ul>
+    </Stage>
+  );
+}
+
 export function LifeEnd({ v }: { v: ViewState }) {
   const [k, setK] = useState(0);
   // UI V3 (U2): the life-end fanfare plays as the result card comes up.
   useEffect(() => {
-    if (k === 2) sfx('finale');
+    if (k === 3) sfx('finale');
   }, [k]);
   if (k === 0) return <ReceiptsReel v={v} next={() => setK(1)} />;
-  if (k === 1) return <PlayedLike v={v} next={() => setK(2)} />;
+  // V21 (D-302): after everyone's lies and calls, your own life: knew, said, did, what happened, the coins.
+  if (k === 1) return <YourLife v={v} next={() => setK(2)} />;
+  if (k === 2) return <PlayedLike v={v} next={() => setK(3)} />;
   return <ResultCard v={v} />;
 }

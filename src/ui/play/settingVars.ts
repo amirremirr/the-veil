@@ -65,4 +65,9 @@ export const SETTING_VARS: Record<string, string> = {
   floorChallenge: num(FLOOR_CHALLENGE),
   callStake: num(PLAY.CALL_STAKE),
   callPayout: num(PLAY.CALL_PAYOUT),
+  // V21 (D-300): the call stakes a player can pick, what a caught lie pays per staked coin, and when bots call in a life.
+  callStakeMin: num(PLAY.CALL_STAKES_ON ? Math.min(...Object.values(PLAY.CALL_STAKES)) : PLAY.CALL_STAKE),
+  callStakeMax: num(PLAY.CALL_STAKES_ON ? Math.max(...Object.values(PLAY.CALL_STAKES)) : PLAY.CALL_STAKE),
+  callRatio: num(PLAY.CALL_PAYOUT / PLAY.CALL_STAKE),
+  callBotsFrom: num(PLAY.CALL_BOTS_LIFE_FROM),
 };

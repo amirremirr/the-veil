@@ -25,6 +25,7 @@ import { HireBotBeat, WhyHiresBeat, WorkerBeat } from './Explain4';
 import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
 import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, finaleStep5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
+import { ClaimsBeat } from './ClaimsBeat';
 import { LifeEnd } from './LifeEnd';
 import { AgainButtons } from './AgainButtons';
 import { useRoom } from '../room';
@@ -109,6 +110,9 @@ function DecisionFlow({ v }: { v: ViewState }) {
   // V19 (D-286, D-287, D-289): the launch round, the pool and the market-or-mandatory vote, each explained once.
   const after = beats.length + (evBanner ? 1 : 0);
   if (first && v.round === 1 && PLAY.L3_LAUNCH && lv.premium !== null && k === after) return <LaunchBeat v={v} next={next} />;
+  // V21 (D-300): how claims work (here: risk), before round 1's claim, after the launch.
+  const launch = first && v.round === 1 && PLAY.L3_LAUNCH && lv.premium !== null ? 1 : 0;
+  if (stepId === 'CLAIM' && v.round === 1 && k === after + launch) return <ClaimsBeat v={v} next={next} />;
   if (first && v.round === 2 && lv.regime === 'VOL' && lv.insurerActive && k === after) return <PoolBeat v={v} next={next} />;
   if (stepId === 'REGIME' && k === 0) return <RegimeBeat v={v} next={next} />;
   if (online && done)
@@ -156,6 +160,8 @@ function DecisionFlow1({ v }: { v: ViewState }) {
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
   // V18 (D-280): the four rules side by side, before round 1's claim (after the event, which can change the leak).
   if (stepId === 'CLAIM' && v.round === 1 && k === beats.length + (evBanner ? 1 : 0)) return <RulesBeat1 v={v} next={next} />;
+  // V21 (D-300): how claims work, before the first claim.
+  if (stepId === 'CLAIM' && v.round === 1 && k === beats.length + (evBanner ? 1 : 0) + 1) return <ClaimsBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -279,6 +285,8 @@ function DecisionFlow4({ v }: { v: ViewState }) {
   const me = v.viewer;
   if (stepId === 'HIRE' && lv.judge === me && !lv.rounds.some((r) => r.judge === me) && k === after4) return <HireBotBeat v={v} next={next} />;
   if (stepId === 'TRAIN' && !lv.rounds.some((r) => r.judge !== me) && k === after4) return <WorkerBeat v={v} next={next} />;
+  // V21 (D-300): how claims work (here: training), before your first claim as a worker.
+  if (stepId === 'CLAIM' && !lv.rounds.some((r) => r.judge !== me) && k === after4) return <ClaimsBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>

@@ -9,6 +9,7 @@ import { PLAY } from '../../engine/play/params';
 import { perHour } from './preview2';
 import { useStore } from '../store';
 import { t } from '../i18n';
+import { ClaimsBeat } from './ClaimsBeat';
 import { ChoicesDid } from './Choices';
 import { CallChips, CallResults, claimantsNow } from './Call';
 import { coins, pct } from '../labels';
@@ -85,8 +86,10 @@ export function EffortScreen({ v }: { v: ViewState }) {
   const [e, setE] = useState(5);
   const [claim, setClaim] = useState<string>('SILENT');
   const [gift, setGift] = useState<Gift | null>(null);
-  const [step, setStep] = useState<'hours' | 'claim'>('hours');
+  const [step, setStep] = useState<'hours' | 'how' | 'claim'>('hours');
   const claims = verbOn(v, 'claim');
+  // V21 (D-300): how claims work (here: hours), before round 1's claim.
+  if (step === 'how') return <ClaimsBeat v={v} next={() => setStep('claim')} />;
   if (step === 'claim')
     return (
       <Stage v={v} footer={<BigButton onClick={() => act({ effort: e, claim, gift })}>{t('play.stage.lock')}</BigButton>}>
@@ -103,7 +106,7 @@ export function EffortScreen({ v }: { v: ViewState }) {
       </Stage>
     );
   return (
-    <Stage v={v} footer={claims ? <BigButton onClick={() => setStep('claim')}>{t('play.l2.effort.next')}</BigButton> : <BigButton onClick={() => act({ effort: e, claim: 'SILENT', gift })}>{t('play.stage.lock')}</BigButton>}>
+    <Stage v={v} footer={claims ? <BigButton onClick={() => setStep(v.round === 1 ? 'how' : 'claim')}>{t('play.l2.effort.next')}</BigButton> : <BigButton onClick={() => act({ effort: e, claim: 'SILENT', gift })}>{t('play.stage.lock')}</BigButton>}>
       <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l2.effort.tax', { t: pct(lv.t ?? 0) })}</p>
       <h1 className="h-show text-title leading-tight">{t('play.l2.effort.ask')}</h1>
       <label className="mt-2 block">
