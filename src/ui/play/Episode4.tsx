@@ -276,41 +276,43 @@ export function JudgeScreen({ v }: { v: ViewState }) {
 export function PolicyScreen({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
   const [x, setX] = useState<Policy | null>(null);
-  const [why, setWhy] = useState(false);
+  // V17 (D-278): the four rules, what each changes and who pays, on a screen of their own before the vote (it was a
+  // Why panel); the vote screen keeps the names and short tags within its 30 words (D-218).
+  const [read, setRead] = useState(false);
   // V6 (D-221): the rule runs from the round after the vote to the last round.
   const from = (lv4(v).policyAfter ?? PLAY.L4.BASELINE_ROUNDS) + 1;
   const to = lv4(v).judges?.length ?? PLAY.L4.ROUNDS;
+  if (!read)
+    return (
+      <Stage v={v} footer={<BigButton beatNext onClick={() => setRead(true)}>{t('play.l4.policy.toVote')}</BigButton>}>
+        <div className="my-auto" data-policy-explain>
+          <h1 className="h-show text-title leading-tight">{t('play.l4.policy.explainTitle')}</h1>
+          <p className="mt-1 text-small">{t(from === to ? 'play.l4.policy.howOne' : 'play.l4.policy.how', { a: from, b: to })}</p>
+          <ul className="mt-2 space-y-1.5 text-small leading-snug">
+            {POLICIES.map((p) => (
+              <li key={p} data-policy-long={p}>
+                <span className="font-bold">{policyName(p)}:</span> {t(`play.l4.policy.long.${p}`)}
+              </li>
+            ))}
+          </ul>
+          {/* V9 (D-235): a bad hire costs something, under every rule. */}
+          <p className="mt-2 text-small">
+            {t('play.l4.policy.struggles')} {t('play.l4.policy.mistakeCost', { n: PLAY.L4.MISTAKE_COST })}
+          </p>
+        </div>
+      </Stage>
+    );
   return (
     <Stage v={v} footer={<BigButton disabled={!x} onClick={() => act(x)}>{t('play.l4.policy.submit')}</BigButton>}>
-      <div className="flex items-start gap-2">
-        <h1 className="h-show flex-1 text-title leading-tight">{t('play.l4.policy.title')}</h1>
-        <WhyButton open={why} onToggle={() => setWhy(!why)} />
+      <h1 className="h-show text-title leading-tight">{t('play.l4.policy.title')}</h1>
+      <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.l4.policy.title')}>
+        {POLICIES.map((p) => (
+          <button key={p} type="button" aria-pressed={x === p} onClick={() => setX(p)} className={`block w-full rounded-2xl p-2.5 text-start ${x === p ? 'bg-spot text-onspot' : 'bg-card'}`} data-policy={p}>
+            <span className="h-show block text-lead leading-tight">{policyName(p)}</span>
+            <span className="block text-small">{t(`play.l4.policy.short.${p}`)}</span>
+          </button>
+        ))}
       </div>
-      {/* V9 (D-235): a bad hire costs something, under every rule. */}
-      <p className="mt-1 text-small">{t('play.l4.policy.struggles')}</p>
-      {why ? (
-        <div className="mt-2">
-          <WhyPanel>
-            <p>{t(from === to ? 'play.l4.policy.howOne' : 'play.l4.policy.how', { a: from, b: to })}</p>
-            <p>{t('play.l4.policy.mistakeCost', { n: PLAY.L4.MISTAKE_COST })}</p>
-            {POLICIES.map((p) => (
-              <p key={p}>
-                <span className="font-bold">{policyName(p)}:</span> {t(`play.l4.policy.long.${p}`)}
-              </p>
-            ))}
-          </WhyPanel>
-        </div>
-      ) : (
-        <div className="mt-auto space-y-2 pt-3" role="group" aria-label={t('play.l4.policy.title')}>
-          {POLICIES.map((p) => (
-            <button key={p} type="button" aria-pressed={x === p} onClick={() => setX(p)} className={`block w-full rounded-2xl p-2.5 text-start ${x === p ? 'bg-spot text-onspot' : 'bg-card'}`}>
-              <span className="h-show block text-lead leading-tight">{policyName(p)}</span>
-              {/* V9: an empty short line is left out (A Job for Each Group says what it does). */}
-              {t(`play.l4.policy.short.${p}`) ? <span className="block text-small">{t(`play.l4.policy.short.${p}`)}</span> : null}
-            </button>
-          ))}
-        </div>
-      )}
     </Stage>
   );
 }
@@ -344,7 +346,7 @@ export function HiresBeat({ v, next, last }: { v: ViewState; next: () => void; l
         ]
       : null;
   return (
-    <Stage v={v} cast={cue} onTap={next} footer={<BigButton beatNext={!last} onClick={next}>{last ? t('play.stage.tap') : t('play.stage.nextRound', { r: v.round + 1 })}</BigButton>}>
+    <Stage v={v} cast={cue} onTap={next} footer={<BigButton beatNext onClick={next}>{t('play.stage.tap')}</BigButton>}>
       <div className="my-auto" data-outcome>
         <p className="text-small font-bold uppercase tracking-wider text-soft">{t('play.l4.res.label', { r: v.round })}</p>
         {/* V5 N3: in the last round the rows below say it (the screen stays under 45 words). */}

@@ -151,6 +151,8 @@ export function MyCardsBeat({ v, next }: { v: ViewState; next: () => void }) {
           </div>
         </div>
         <p className="mt-4 text-body">{t('play.myCards.unknown')}</p>
+        {/* V19 (D-288): cover is not a signal of risk alone. */}
+        <p className="mt-2 text-small" data-worry-signal>{t('play.myCards.signal')}</p>
       </div>
     </Stage>
   );
@@ -213,12 +215,25 @@ export function MoveScreen({ v }: { v: ViewState }) {
   // D-224: a bar needs a strict majority of the other members and at least two votes, so only contestants
   // that enough members could keep out are listed; with none (always at 2 seats) there is no bar question.
   const barable = others.filter((p) => Number.isFinite(barNeeds(members, p.id)));
-  const [step, setStep] = useState<'bar' | 'move'>(member && showRead && barable.length ? 'bar' : 'move');
+  // V19 (D-290): the first time you can bar, what a bar does comes first, on its own screen.
+  const barFirst = !lv.rounds.some((r) => r.bar?.members.includes(v.viewer));
+  const [step, setStep] = useState<'barInfo' | 'bar' | 'move'>(member && showRead && barable.length ? (barFirst ? 'barInfo' : 'bar') : 'move');
   // D-121: in the launch round SafeHands has already signed everyone up.
   const launch = PLAY.L3_LAUNCH && v.round === 1 && canBuy;
   const decision: Choice = { buy: canBuy && !launch && !!buy, gym, bar: member ? bar : null, gift, call };
   // The audience's read sits on each face as a small mark, so the screen keeps its words for the question.
   const marks: Record<string, string> = showRead ? Object.fromEntries(Object.entries(poll).map(([id, p]) => [id, pct(p)])) : {};
+  if (step === 'barInfo')
+    return (
+      <Stage v={v} footer={<BigButton beatNext onClick={() => setStep('bar')}>{t('play.move.barNext')}</BigButton>}>
+        <div className="my-auto space-y-2" data-bar-info>
+          <h1 className="h-show text-title leading-tight">{t('play.move.barInfoTitle')}</h1>
+          <p className="text-small leading-snug">{t('play.move.barWho')}</p>
+          <p className="text-small leading-snug">{t('play.move.barWhat', { loss: coins(n.loss) })}</p>
+          <p className="text-small leading-snug">{t('play.move.barYou')}</p>
+        </div>
+      </Stage>
+    );
   if (step === 'bar')
     return (
       <Stage v={v} chatFirst cast={{ marks }} footer={<BigButton onClick={() => setStep('move')}>{t('play.move.barNext')}</BigButton>}>
@@ -421,6 +436,7 @@ export function CardsReveal({ v }: { v: ViewState }) {
     })),
     <>
       <p className="h-show text-lead leading-tight" data-peak-headline>{line}</p>
+      {worryLine(v, types, worry) && <p className="mt-1 text-small" data-worry-line>{worryLine(v, types, worry)}</p>}
       <Details>
         <ul className="space-y-1" data-cards-list>
         {rows.map(({ p, cl }) => (
@@ -435,6 +451,19 @@ export function CardsReveal({ v }: { v: ViewState }) {
     </>,
   );
   return <StagedReveal v={v} label={t('play.cards.label')} title={t('play.cards.title')} steps={steps} final={final} onDone={() => act()} />;
+}
+
+/**
+ * V19 (D-288): in the end reveal, how many low-risk players bought cover at least once (a round they chose, not the
+ * launch) and how many of them were Worriers. Null when no low-risk player bought.
+ */
+export function worryLine(v: ViewState, types: Record<string, string>, worry: Record<string, string>): string | null {
+  const lv = lv3(v);
+  const bought = (id: string) => lv.rounds.some((r) => !r.launch && r.regime === 'VOL' && r.premium !== null && !!r.choices[id]?.buy);
+  const low = v.players.filter((p) => types[p.id] === 'LOW' && bought(p.id));
+  if (!low.length) return null;
+  const w = low.filter((p) => worry[p.id] === 'WORRIER').length;
+  return t('play.cards.lowBought', { k: low.length, w });
 }
 
 export function RegimeScreen({ v }: { v: ViewState }) {

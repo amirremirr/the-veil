@@ -1,6 +1,7 @@
 import en from './copy/en.json';
 import events from './copy/events.json';
 import voices from './copy/bots/voices.json';
+import { SETTING_VARS } from './play/settingVars';
 
 type Vars = Record<string, string | number | undefined>;
 
@@ -20,7 +21,8 @@ export function fill(str: string, vars: Vars = {}): string {
 /** Translate a key from en.json. Missing keys render as the key itself so they are easy to spot. */
 export function t(key: string, vars?: Vars): string {
   const v = lookup(key);
-  return typeof v === 'string' ? fill(v, vars) : key;
+  // V17 (D-277): Play strings read numbers that come from settings from SETTING_VARS; a call site's vars win.
+  return typeof v === 'string' ? fill(v, key.startsWith('play.') ? { ...SETTING_VARS, ...vars } : vars) : key;
 }
 
 export function tList(key: string): string[] {

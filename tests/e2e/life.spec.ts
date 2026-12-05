@@ -54,6 +54,7 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
   expect(g?.seed).toMatch(/^daily-\d{4}-\d{2}-\d{2}$/);
   let ledgerSeen = false;
   const seenHowto = new Set<number>();
+  const seenBridge = new Set<number>();
   let didSeen = 0;
   let playedSeen = false;
   let e4Screens = 0;
@@ -109,7 +110,12 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
       expect(sums.total).toBe(sums.change);
       didSeen++;
     }
-    if ((st.kind === 'INTRO' || st.kind === 'VALUES_REVEAL') && !(await page.locator('[data-challenge-offer]').count())) {
+    // V17 (D-276): Episodes 2 to 5 open with "Your life so far" before the rules card.
+    if (st.kind === 'INTRO' && (await page.locator('[data-bridge]').count())) {
+      seenBridge.add(st.level);
+      await expect(page.locator('[data-bridge-line="bank"]')).toBeVisible();
+      await expect(page.locator('[data-bridge-line="score"]')).toBeVisible();
+    } else if ((st.kind === 'INTRO' || st.kind === 'VALUES_REVEAL') && !(await page.locator('[data-challenge-offer]').count())) {
       seenHowto.add(st.level);
       await expect(page.locator(`[data-howto="${st.level}"]`)).toBeVisible();
     }
@@ -162,6 +168,7 @@ test('Daily Life starts a life on the day seed and reaches the result card', asy
   }
   await expect(page.locator('[data-result-card]')).toBeVisible();
   expect([...seenHowto].sort()).toEqual([1, 2, 3, 4, 5]);
+  expect([...seenBridge].sort()).toEqual([2, 3, 4, 5]);
   expect(didSeen).toBeGreaterThanOrEqual(10);
   expect(playedSeen).toBe(true);
   // V15 (D-264): Episode 1 of a life asks what you tell the table.

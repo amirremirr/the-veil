@@ -20,6 +20,7 @@ import { useOnline } from '../components/Online';
 import { PlayOpening } from './Opening';
 import { HowItWorks } from './HowItWorks';
 import { ReallyInMenu } from './Really';
+import { GoalMenu } from './Goal';
 
 const rounds = (v: ViewState) => Math.max(1, ...v.queue.map((p) => p.round));
 const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
@@ -44,6 +45,8 @@ export function PlayMenu({ v, onClose }: { v: ViewState; onClose: () => void; ch
     <Sheet title={t('play.stage.menuTitle')} closeLabel={t('play.stage.menuClose')} onClose={onClose}>
       {hasChat(v) && <ChatLog v={v} />}
       <ReallyInMenu v={v} />
+      {/* V17 (D-274): the one scoring explanation. */}
+      <GoalMenu v={v} />
       {/* UI V4 (V2): the episode's rules card, again, inside the menu. */}
       {v.levelIndex >= 1 && v.levelIndex <= 5 && (
         <details className="rounded-2xl bg-card px-3" data-howto-menu>

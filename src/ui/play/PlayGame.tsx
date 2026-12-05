@@ -19,9 +19,11 @@ import { HowItWorks } from './HowItWorks';
 import { sfx } from './sound';
 import { CardsReveal, ClaimScreen, MoveScreen, MyCardsBeat, RegimeScreen, WheelBeat, claimsOpen, regimeName, type L3View } from './Episode3';
 import { eventText, timesWord } from './logic';
-import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, VoteScreen1, summary1 } from './Episode1';
-import { CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
-import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
+import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, RulesBeat1, VoteScreen1, summary1 } from './Episode1';
+import { LaunchBeat, PoolBeat, RegimeBeat } from './Explain3';
+import { HireBotBeat, WhyHiresBeat, WorkerBeat } from './Explain4';
+import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
+import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, finaleStep5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
 import { AgainButtons } from './AgainButtons';
@@ -31,6 +33,8 @@ import { onScreen, playtestOn } from '../playtest';
 import { ChallengePick, needsChallenge } from './Challenge';
 import { CardsReveal4, ClaimScreen4, HiresBeat, JudgeScreen, MyCards4, PolicyScreen, TrainScreen, summary4, type L4View } from './Episode4';
 import type { NearMiss } from '../../engine/play/types';
+import { Bridge, hasBridge } from './Bridge';
+import { placeAfter } from './Goal';
 import { SummaryTable, guessResult, gridWords, happenedText, hiddenText, turnText, uncheckedText } from './Table';
 
 
@@ -45,11 +49,14 @@ function EpisodeIntro({ v }: { v: ViewState }) {
   const online = useOnline();
   // V6 (D-220): a life starts with the optional challenge offer.
   const [offer, setOffer] = useState(() => needsChallenge(v, online));
+  // V17 (D-276): Episodes 2 to 5 of a life open with "Your life so far", then the rules card.
+  const [bridge, setBridge] = useState(() => hasBridge(v));
   // UI V3 (U2): the episode fanfare.
   useEffect(() => {
     sfx('fanfare');
   }, [v.levelIndex]);
   if (offer) return <ChallengePick v={v} onDone={() => setOffer(false)} />;
+  if (bridge) return <Bridge v={v} onDone={() => setBridge(false)} />;
   return (
     <Stage v={v} footer={<BigButton onClick={() => act()}>{t('play.intro.go')}</BigButton>}>
       {/* UI V4 (V2): "How this episode works", the episode's one rules card. */}
@@ -99,6 +106,11 @@ function DecisionFlow({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCardsBeat v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V19 (D-286, D-287, D-289): the launch round, the pool and the market-or-mandatory vote, each explained once.
+  const after = beats.length + (evBanner ? 1 : 0);
+  if (first && v.round === 1 && PLAY.L3_LAUNCH && lv.premium !== null && k === after) return <LaunchBeat v={v} next={next} />;
+  if (first && v.round === 2 && lv.regime === 'VOL' && lv.insurerActive && k === after) return <PoolBeat v={v} next={next} />;
+  if (stepId === 'REGIME' && k === 0) return <RegimeBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -142,6 +154,8 @@ function DecisionFlow1({ v }: { v: ViewState }) {
   const next = () => setK((x) => x + 1);
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V18 (D-280): the four rules side by side, before round 1's claim (after the event, which can change the leak).
+  if (stepId === 'CLAIM' && v.round === 1 && k === beats.length + (evBanner ? 1 : 0)) return <RulesBeat1 v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -187,6 +201,8 @@ function DecisionFlow2({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCards2 v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V18 (D-282): the Hard Work Prize explained once, before the episode's first prize vote.
+  if (stepId === 'PRIZE' && v.round === 1 && k === 0) return <PrizeRulesBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -258,6 +274,11 @@ function DecisionFlow4({ v }: { v: ViewState }) {
   if (k < beats.length) return <MyCards4 v={v} next={next} />;
   // UI V4 (V2): the event card is its own beat, so the decision screen keeps its words for the question.
   if (evBanner && k === beats.length) return <EventBeat v={v} next={next} />;
+  // V19 (D-291, D-293): the first time you judge, how HireBot decides; the first time you train, what a worker's choices do.
+  const after4 = beats.length + (evBanner ? 1 : 0);
+  const me = v.viewer;
+  if (stepId === 'HIRE' && lv.judge === me && !lv.rounds.some((r) => r.judge === me) && k === after4) return <HireBotBeat v={v} next={next} />;
+  if (stepId === 'TRAIN' && !lv.rounds.some((r) => r.judge !== me) && k === after4) return <WorkerBeat v={v} next={next} />;
   if (online && done)
     return (
       <Stage v={v}>
@@ -273,7 +294,10 @@ function DecisionFlow4({ v }: { v: ViewState }) {
 /** V5 N3: one results screen per round; HireBot's new beliefs show on the next train screen. */
 function ResultsFlow4({ v }: { v: ViewState }) {
   const act = useStore((s) => s.act);
-  return <HiresBeat v={v} last={v.round >= Math.max(...v.queue.map((p) => p.round))} next={() => act()} />;
+  // V19 (D-292): after the hires, why each hire happened.
+  const [why, setWhy] = useState(false);
+  if (why) return <WhyHiresBeat v={v} next={() => act()} />;
+  return <HiresBeat v={v} last={v.round >= Math.max(...v.queue.map((p) => p.round))} next={() => setWhy(true)} />;
 }
 
 /** A round's results as beats: the Bar (if it voted), the wheel (everyone else in one row), then the price. */
@@ -303,8 +327,15 @@ function Extra3({ v, lv }: { v: ViewState; lv: L3View }) {
 function Extra2({ v }: { v: ViewState }) {
   const lv = v.levelView as { rounds: Array<{ winners?: string[] }> };
   const w = lv.rounds[lv.rounds.length - 1]?.winners ?? [];
-  if (!w.length) return null;
-  return <p className="text-small font-semibold text-spot" data-carry-extra>{t('play.carry.prize', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) })}</p>;
+  const read = audienceRead(v);
+  if (!w.length && !read) return null;
+  return (
+    <p className="text-small font-semibold text-spot" data-carry-extra>
+      {w.length ? t('play.carry.prize', { names: w.map((x) => shortName(v, x)).join(t('play.barBeat.and')) }) : ''}
+      {w.length && read ? ' ' : ''}
+      {read ?? ''}
+    </p>
+  );
 }
 
 /** V5 N3: Episode 4's extra line on the carried result: the HireBot rule the table chose. */
@@ -335,7 +366,7 @@ function helpedHurt(v: ViewState): string | null {
   return parts.length ? parts.join(' ') : null;
 }
 
-/** UI V4 (V3), V5 N1: the score's change this episode as labelled pieces: the bank (and Second Chance points). */
+/** UI V4 (V3), V5 N1: the score's change this episode as labelled pieces (V17: the bank only). */
 function scorePieces(v: ViewState): Array<{ key: string; n: number }> {
   const pl = v.play!;
   const hist = pl.bankHistory;
@@ -345,17 +376,15 @@ function scorePieces(v: ViewState): Array<{ key: string; n: number }> {
   const a = (i0 > 0 ? hist[i0 - 1].parts : hist[0].partsStart)?.[v.viewer];
   const b = recs[recs.length - 1].parts?.[v.viewer];
   if (!a || !b) return [];
-  return [
-    { key: 'bank', n: Math.round(b.bank - a.bank) },
-    { key: 'bonus', n: Math.round(b.bonus - a.bonus) },
-  ].filter((x) => x.n !== 0 || x.key === 'bank');
+  // V17 (D-274): only the bank piece. Second Chance pays coins into the bank (ep4.ts); `bonus` is always 0.
+  return [{ key: 'bank', n: Math.round(b.bank - a.bank) }];
 }
 
 /**
  * V5 N1: the score is the bank (plus Second Chance points). It shows as one number with the episode's change
  * flying in as labelled pieces (UI V4 V3); the words behind it are one tap away ("See the money").
  */
-export function ScoreBar({ v, words, pieces = [] }: { v: ViewState; words: ReactNode; pieces?: Array<{ key: string; n: number }> }) {
+export function ScoreBar({ v, words, pieces = [], label }: { v: ViewState; words: ReactNode; pieces?: Array<{ key: string; n: number }>; label?: string }) {
   const open = useStagePanel();
   const off = useMotionOff();
   const sc = v.play!.score;
@@ -363,7 +392,7 @@ export function ScoreBar({ v, words, pieces = [] }: { v: ViewState; words: React
   const onWords = () => open?.({ title: t('play.score.wordsTitle'), body: words });
   return (
     <div className="flex items-center gap-3" data-scorebar>
-      <span className="text-small font-bold uppercase tracking-wider text-soft">{t('play.summary.scoreLabel')}</span>
+      <span className="text-small font-bold uppercase tracking-wider text-soft">{label ?? t('play.summary.scoreLabel')}</span>
       <span className="h-show text-title">{coins(sc.total)}</span>
       <span className="flex flex-wrap gap-1" data-score-pieces>
         {pieces.map((p, i) => (
@@ -448,9 +477,17 @@ function summaryLines(v: ViewState, fixedWords: number, withGrid = true): { show
   return { shown, folded };
 }
 
+/** The finale's result lines above the score: the final rules, and your paid-votes line or the first ballot line. */
+function finaleLines(v: ViewState): { rules: string; paid: string } {
+  const lv5v = v.levelView as L5View;
+  return { rules: lv5v.current ? t('play.l5.peak.final', { rules: rules5(lv5v.current) }) : '', paid: paidVotes5(v) ?? ballots5(v).stamps[0] ?? '' };
+}
+
 /** v2 Section 6.3: one screen, no tables. Biggest lie, biggest wrong read, your score, near miss. */
 function EpisodeSummary({ v }: { v: ViewState }) {
   const { go, online, leaveOnline, act } = useStore();
+  // V20 (D-298): in the finale, your own result is a tap screen between the ballots and the ranking.
+  const [fin5Seen, setFin5Seen] = useState(false);
   const pl = v.play!;
   const lv = v.levelView as L3View;
   const types = lv.types ?? {};
@@ -507,10 +544,19 @@ function EpisodeSummary({ v }: { v: ViewState }) {
   // V11 (D-243): the summary is built around four questions: the grid (what each player knew, said and did) and
   // what happened, with one hidden reason. Best and worst, the biggest lie and the near miss sit under "More".
   // "Your score", the number, each piece ("+12 bank"), "See the money", the place line and "More".
-  const scoreWords = 2 + 1 + 2 * scorePieces(v).length + 3 + wc(t('play.summary.place', { r: rk, n: v.players.length })) + 1;
+  // V17 (D-274, D-276): in a life, Episode 1's number is birth money (not scored); from Episode 3 the place line
+  // says the place after the last episode (Episode 2's earlier place was by birth money, which does not count).
+  const birth = v.mode === 'LIFE' && v.levelIndex === 1 && PLAY.LIFE_BANK_FROM === 'EP1_END';
+  const was = v.mode === 'LIFE' && v.levelIndex >= 3 ? placeAfter(v, v.levelIndex - 1) : null;
+  const placeText = birth ? t('play.goal.birthPlace') : was !== null ? t('play.summary.placeWas', { r: rk, n: v.players.length, w: was }) : t('play.summary.place', { r: rk, n: v.players.length });
+  const scoreLabel = birth ? t('play.goal.birthLabel') : undefined;
+  const scoreWords = 2 + 1 + 2 * scorePieces(v).length + 3 + wc(placeText) + 1;
   // Episode 5's result screen already says the final rules and the ballots (about 31 words), so its grid sits
   // under Details with the ballots and its lines count from there.
-  const lines = summaryLines(v, v.levelIndex === 5 ? 31 : scoreWords, v.levelIndex !== 5);
+  // V17: the finale's fixed words are counted from its own lines (the result label and title, the final rules, the
+  // paid-votes or first ballot line) plus the score block, instead of an estimate of 31.
+  const fin5 = v.levelIndex === 5 ? finaleLines(v) : null;
+  const lines = summaryLines(v, fin5 ? wc(t('play.l5.result.label')) + wc(t('play.l5.result.title')) + wc(fin5.rules) + wc(fin5.paid) + scoreWords : scoreWords, v.levelIndex !== 5);
   const unchecked = uncheckedText(v);
   const more = (
     <dl className="mt-2 space-y-2" data-summary-more>
@@ -541,10 +587,9 @@ function EpisodeSummary({ v }: { v: ViewState }) {
   if (v.levelIndex === 5) {
     const b = ballots5(v);
     const paid5 = paidVotes5(v);
-    const lv5v = v.levelView as L5View;
     const final = (
       <div data-ranking>
-        <p className="h-show text-lead leading-tight" data-final-rules>{lv5v.current ? t('play.l5.peak.final', { rules: rules5(lv5v.current) }) : ''}</p>
+        <p className="h-show text-lead leading-tight" data-final-rules>{fin5!.rules}</p>
         {/* V15 (D-266): if you paid someone, the line is yours (whom you paid, how they voted); else the table's first. */}
         {(paid5 ?? b.stamps[0]) && (
           <p className="mt-1 text-small font-semibold" data-paid-votes={paid5 ? '' : undefined}>
@@ -552,9 +597,9 @@ function EpisodeSummary({ v }: { v: ViewState }) {
           </p>
         )}
         <div className="mt-2">
-          <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
+          <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} label={scoreLabel} />
         </div>
-        <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
+        <p className="text-body font-semibold" data-place>{placeText}</p>
         <div className="mt-1 space-y-1" data-summary>
           {lines.shown.map(inline)}
         </div>
@@ -566,13 +611,17 @@ function EpisodeSummary({ v }: { v: ViewState }) {
         {playtestOn() && <PlaytestPanel v={v} />}
       </div>
     );
-    return <StagedReveal v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={b.steps} final={{ cue: b.finalCue, body: final }} onDone={() => undefined} finalFooter={footer} data="result" />;
+    // V20 (D-298): the ballots land, then "How your finale went" (a tap screen, shown with reduced motion too),
+    // then the ranking. The finale screen is the ballots' last beat; the ranking is a reveal with no steps.
+    if (!fin5Seen)
+      return <StagedReveal key="ballots" v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={b.steps} final={{ ...finaleStep5(v), cue: b.finalCue }} beatNext onDone={() => setFin5Seen(true)} data="result" />;
+    return <StagedReveal key="ranking" v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={[]} final={{ cue: b.finalCue, body: final }} onDone={() => undefined} finalFooter={footer} data="result" />;
   }
   return (
     <Stage v={v} cast={false} footer={footer}>
       <div className="my-auto" data-ranking>
-        <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} />
-        <p className="text-body font-semibold" data-place>{t('play.summary.place', { r: rk, n: v.players.length })}</p>
+        <ScoreBar v={v} words={<ScoreWords v={v} />} pieces={scorePieces(v)} label={scoreLabel} />
+        <p className="text-body font-semibold" data-place>{placeText}</p>
         <SummaryTable v={v} />
         {shownRows}
         {fold}
@@ -589,7 +638,6 @@ function ScoreWords({ v }: { v: ViewState }) {
     <>
       <p data-score-text>{t('play.summary.bankChange', { from: coins(episodeStartBank(v)), to: coins(pl.banks[v.viewer]) })}</p>
       <p>{t(sc.bank === pl.banks[v.viewer] ? 'play.score.isBank' : 'play.score.isBankSince', { s: coins(sc.total), b: coins(sc.bank), p: coins(sc.bonus) })}</p>
-      {sc.bonus > 0 && <p>{t('play.score.bonusLine', { p: coins(sc.bonus) })}</p>}
       {v.mode === 'LIFE' && PLAY.LIFE_BANK_FROM === 'EP1_END' && <p data-birth-note>{t('play.cast.birthNotScored')}</p>}
       {v.seed && <p className="text-soft">{t('play.summary.seed', { seed: v.seed })}</p>}
     </>

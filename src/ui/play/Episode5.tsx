@@ -14,7 +14,8 @@ import { nameOf, shortName } from '../game';
 import type { CastCue } from './Cast';
 import type { RevealStep } from './Peak';
 import { AutoButton, BigButton, Face, Stage } from './OnAir';
-import { eventText, timesWord } from './logic';
+import { eventText, ledgerRows, timesWord } from './logic';
+import { ruleEffect } from './preview5';
 
 export type L5View = {
   veil?: Record<string, Constitution>;
@@ -109,6 +110,8 @@ export function VeilScreen({ v }: { v: ViewState }) {
     <Stage v={v} footer={<BigButton disabled={k < 0} onClick={() => act({ t: tx, F })}>{t('play.l5.veil.submit')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l5.veil.title')}</h1>
       <p className="mt-1 text-small">{t(v.mode === 'LIFE' ? 'play.l5.veil.howLife' : 'play.l5.veil.how')}</p>
+      {/* V20 (D-295): the tax and the minimum are counted apart (ep5.ts resolve VEIL, lowerMedian of each). */}
+      <p className="mt-1 text-small" data-veil-middle>{t('play.l5.veil.middle')}</p>
       <p className="mt-3 text-small font-bold">{t('play.l5.tax')}</p>
       <Chips opts={L5.TAX_OPTIONS} value={tx} onPick={setT} label={t('play.l5.tax')} fmt={pct} />
       <p className="mt-3 text-small font-bold">{t('play.l5.floor')}</p>
@@ -146,22 +149,64 @@ export function ProposeScreen({ v }: { v: ViewState }) {
   const prop = { t: tx, F };
   const proposing = !sameC(prop, cur);
   const others = v.players.filter((p) => p.id !== v.viewer).map((p) => p.id);
+  // V20 (D-297): with a change, the payment is a second short step of the same decision (the preview and the
+  // payment did not fit one 360 x 760 screen). Nothing is sent until the last button.
+  const [payStep, setPayStep] = useState(false);
   const submit = () => act({ proposal: proposing ? prop : null, pay: proposing && to ? { donateTo: to, amount } : null });
+  if (payStep && proposing)
+    return (
+      <Stage
+        v={v}
+        footer={
+          <div className="space-y-2">
+            <BigButton onClick={submit}>{to ? t('play.l5.prop.submitPay', { n: coins(amount), name: shortName(v, to) }) : t('play.l5.prop.submitFree')}</BigButton>
+            <button type="button" className="min-h-[44px] w-full text-small font-bold underline" onClick={() => setPayStep(false)} data-pay-back>
+              {t('play.l5.prop.back')}
+            </button>
+          </div>
+        }
+      >
+        <h1 className="h-show text-title leading-tight">{t('play.l5.prop.payTitle')}</h1>
+        <p className="mt-1 text-small">{t('play.l5.prop.yours', { rules: rules(prop) })}</p>
+        <section className="mt-3" aria-label={t('play.l5.prop.pay')} data-pay>
+          <p className="text-small font-bold">{t(lv.leaked ? 'play.l5.prop.payPublic' : 'play.l5.prop.pay')}</p>
+          <Chips opts={others} value={to} onPick={(x) => setTo(to === x ? null : x)} label={t('play.l5.prop.pay')} fmt={(x) => shortName(v, x)} />
+          {to && <Chips opts={amounts} value={amount} onPick={setAmount} label={t('play.l5.prop.amount')} fmt={coins} />}
+          {/* V17 (D-279): before paying, say what a payment buys: no promise, no refund (ep5.ts withDonations, finalize). */}
+          <p className="mt-2 text-small" data-pay-rule>{t('play.l5.prop.payRule')}</p>
+          {v.mode === 'LIFE' && <p className="mt-1 text-small" data-pay-life>{t('play.l5.prop.payLife')}</p>}
+        </section>
+      </Stage>
+    );
   return (
-    <Stage v={v} footer={<BigButton onClick={submit}>{t(proposing ? 'play.l5.prop.submit' : 'play.l5.prop.keep')}</BigButton>}>
+    <Stage v={v} footer={<BigButton onClick={proposing ? () => setPayStep(true) : submit}>{t(proposing ? 'play.l5.prop.next' : 'play.l5.prop.keep')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l5.prop.title')}</h1>
       <p className="mt-1 text-small">{t('play.l5.prop.now', { rules: rules(cur) })}</p>
       <GuessRow v={v} />
       <Stepper opts={L5.TAX_OPTIONS} value={tx} onPick={setT} label={t('play.l5.tax')} fmt={pct} />
       <Stepper opts={L5.FLOOR_OPTIONS} value={F} onPick={setF} label={t('play.l5.floorShort')} fmt={coins} />
-      {proposing && (
-        <section className="mt-3" aria-label={t('play.l5.prop.pay')} data-pay>
-          <p className="text-small font-bold">{t(lv.leaked ? 'play.l5.prop.payPublic' : 'play.l5.prop.pay')}</p>
-          <Chips opts={others} value={to} onPick={(x) => setTo(to === x ? null : x)} label={t('play.l5.prop.pay')} fmt={(x) => shortName(v, x)} />
-          {to && <Chips opts={amounts} value={amount} onPick={setAmount} label={t('play.l5.prop.amount')} fmt={coins} />}
-        </section>
-      )}
+      {proposing && <ProposalPreview v={v} from={cur} to={prop} />}
     </Stage>
+  );
+}
+
+const signedC = (x: number) => (Math.round(x) > 0 ? `+${coins(x)}` : Math.round(x) < 0 ? `−${coins(-x)}` : '0');
+
+/**
+ * V20 (D-296): what a proposal would do if it passed, against the rules now: your money, each other player's, the
+ * total and the coins moved between players. Engine functions on public numbers (preview5.ts); exact before
+ * payments and calls, and said so.
+ */
+export function ProposalPreview({ v, from, to }: { v: ViewState; from: Constitution; to: Constitution }) {
+  const e = ruleEffect(v, from, to);
+  if (!e) return null;
+  return (
+    <div className="mt-2 rounded-2xl bg-card px-3 py-2 text-small" data-preview>
+      <p className="font-bold">{t('play.l5.preview.you', { d: signedC(e.me) })}</p>
+      <p>{t('play.l5.preview.others', { list: e.others.map((x) => `${shortName(v, x.id)} ${signedC(x.d)}`).join(', ') })}</p>
+      <p>{t(Math.round(e.total) < 0 ? 'play.l5.preview.lost' : 'play.l5.preview.total', { n: coins(Math.abs(e.total)), m: coins(e.moved) })}</p>
+      <p className="text-soft">{t('play.l5.preview.exact')}</p>
+    </div>
   );
 }
 
@@ -184,6 +229,7 @@ export function IncomesScreen({ v }: { v: ViewState }) {
         ))}
       </ul>
       <p className="mt-2 text-small">{lv.adopted ? t('play.l5.inc.won', { rules: rules(lv.adopted) }) : ''}</p>
+      {lv.adopted && lv.veil && !Object.values(lv.veil).some((c) => sameC(c, lv.adopted!)) && <p className="mt-1 text-small font-semibold" data-veil-nobody>{t('play.l5.inc.nobody')}</p>}
       <p className="mt-1 text-small">{t('play.l5.inc.now')}</p>
       <EventLine v={v} />
     </Stage>
@@ -204,11 +250,12 @@ export function VotesScreen({ v }: { v: ViewState }) {
   return (
     <Stage v={v} footer={<BigButton onClick={() => act({ votes: yes })}>{t('play.l5.votes.submit')}</BigButton>}>
       <h1 className="h-show text-title leading-tight">{t('play.l5.votes.title')}</h1>
-      <p className="mt-1 text-small">{t('play.l5.votes.need', { n: lv.need })}</p>
+      <p className="mt-1 text-small">{t('play.l5.votes.need', { n: lv.need })} {t('play.l5.votes.youHow')}</p>
       <div className="mt-2 flex items-center gap-2 px-2 text-small font-bold text-soft" aria-hidden>
         <span className="flex-1" />
         <span className={cell}>{t('play.l5.tax')}</span>
         <span className={cell}>{t('play.l5.floorShort')}</span>
+        <span className={cell}>{t('play.l5.votes.youCol')}</span>
         <span className="w-11" />
       </div>
       <ul className="space-y-1.5" data-votes>
@@ -216,6 +263,7 @@ export function VotesScreen({ v }: { v: ViewState }) {
           <span className="flex-1 font-bold">{t('play.l5.votes.now')}</span>
           <span className={cell}>{pct(cur.t)}</span>
           <span className={cell}>{coins(cur.F)}</span>
+          <span className={cell}>0</span>
           <span className="w-11" />
         </li>
         {lv.order.map((p) => {
@@ -229,6 +277,7 @@ export function VotesScreen({ v }: { v: ViewState }) {
               </span>
               <span className={cell}>{pct(pr.t)}</span>
               <span className={cell}>{coins(pr.F)}</span>
+              <span className={`${cell} font-semibold`} data-vote-you>{(() => { const e = ruleEffect(v, cur, pr); return e ? signedC(e.me) : ''; })()}</span>
               <button
                 type="button"
                 role="checkbox"
@@ -297,6 +346,36 @@ export function ballots5(v: ViewState): { steps: RevealStep[]; finalCue: CastCue
     finalCue.expr![lb.donateTo] = a.votes[lb.donateTo] ? 'pleased' : 'smug';
   }
   return { steps, finalCue, stamps, whole: lv.whole };
+}
+
+/**
+ * V20 (D-298): the last beat of the finale's reveal, before the result: how the rules changed, how your own change
+ * did, and what the final rules did to your money (the round's ledger, exact).
+ */
+export function finaleStep5(v: ViewState): RevealStep {
+  const lv = lv5(v);
+  const start = lv.adopted;
+  const end = lv.current;
+  const n = v.players.length;
+  const mine = lv.amendments.find((a) => a.proposer === v.viewer && !a.withdrawn);
+  const lr = ledgerRows(v);
+  const rule = lr ? lr.money.filter((x) => x.key === 'rule').reduce((a, x) => a + x.n, 0) : null;
+  const lines = [
+    start && end ? (sameC(start, end) ? t('play.l5.fin.stayed', { rules: rules(end) }) : t('play.l5.fin.changed', { a: rules(start), b: rules(end) })) : '',
+    mine ? t(mine.passed ? 'play.l5.fin.passed' : 'play.l5.fin.failed', { y: mine.yes, n, need: mine.need }) : t('play.l5.fin.kept'),
+    rule !== null ? t('play.l5.fin.money', { d: signedC(rule) }) : '',
+  ].filter(Boolean);
+  return {
+    cue: { expr: {} },
+    body: (
+      <div className="rounded-2xl bg-card p-3" data-finale-step>
+        <p className="h-show text-lead leading-tight">{t('play.l5.fin.title')}</p>
+        {lines.map((x) => (
+          <p key={x} className="mt-1 text-small font-semibold">{x}</p>
+        ))}
+      </div>
+    ),
+  };
 }
 
 /** The ballot details for the result screen's closed "Details" section. */
