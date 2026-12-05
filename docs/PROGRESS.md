@@ -281,4 +281,5 @@ Needs Amir: E4b at 2 seats Easy in a life (D-273 lists the choices). Report: doc
 |---|---|---|---|---|
 | 1 Foundation | v17 | 5641f97 | 1aeb06b451cb1f03 | DONE |
 | 2 Episodes 1 and 2 | v18 | 820dd01 | 1aeb06b451cb1f03 | DONE |
-| 3 Episodes 3 and 4 | v19 | (this commit) | 1aeb06b451cb1f03 | DONE |
+| 3 Episodes 3 and 4 | v19 | 337dcbe | 1aeb06b451cb1f03 | DONE |
+| 4 Episode 5 | v20 | (this commit) | 1aeb06b451cb1f03 | DONE |

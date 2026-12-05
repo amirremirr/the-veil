@@ -23,7 +23,7 @@ import { CardsReveal1, ClaimScreen1, IncomesBeat, PeekScreen, RulesBeat1, VoteSc
 import { LaunchBeat, PoolBeat, RegimeBeat } from './Explain3';
 import { HireBotBeat, WhyHiresBeat, WorkerBeat } from './Explain4';
 import { audienceRead, PrizeRulesBeat, CardsReveal2, EffortScreen, IncomeScreen, MyCards2, PrizeBeat, PrizeScreen, TaxScreen, summary2 } from './Episode2';
-import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
+import { BallotDetails, FairScreen, IncomesScreen, ProposeScreen, VeilScreen, VotesScreen, ballots5, finaleStep5, paidVotes5, rules as rules5, summary5, type L5View } from './Episode5';
 import { Details, StagedReveal } from './Peak';
 import { LifeEnd } from './LifeEnd';
 import { AgainButtons } from './AgainButtons';
@@ -486,6 +486,8 @@ function finaleLines(v: ViewState): { rules: string; paid: string } {
 /** v2 Section 6.3: one screen, no tables. Biggest lie, biggest wrong read, your score, near miss. */
 function EpisodeSummary({ v }: { v: ViewState }) {
   const { go, online, leaveOnline, act } = useStore();
+  // V20 (D-298): in the finale, your own result is a tap screen between the ballots and the ranking.
+  const [fin5Seen, setFin5Seen] = useState(false);
   const pl = v.play!;
   const lv = v.levelView as L3View;
   const types = lv.types ?? {};
@@ -609,7 +611,11 @@ function EpisodeSummary({ v }: { v: ViewState }) {
         {playtestOn() && <PlaytestPanel v={v} />}
       </div>
     );
-    return <StagedReveal v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={b.steps} final={{ cue: b.finalCue, body: final }} onDone={() => undefined} finalFooter={footer} data="result" />;
+    // V20 (D-298): the ballots land, then "How your finale went" (a tap screen, shown with reduced motion too),
+    // then the ranking. The finale screen is the ballots' last beat; the ranking is a reveal with no steps.
+    if (!fin5Seen)
+      return <StagedReveal key="ballots" v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={b.steps} final={{ ...finaleStep5(v), cue: b.finalCue }} beatNext onDone={() => setFin5Seen(true)} data="result" />;
+    return <StagedReveal key="ranking" v={v} label={t('play.l5.result.label')} title={t('play.l5.result.title')} steps={[]} final={{ cue: b.finalCue, body: final }} onDone={() => undefined} finalFooter={footer} data="result" />;
   }
   return (
     <Stage v={v} cast={false} footer={footer}>

@@ -1873,14 +1873,16 @@
         "title": "Vote on the rules",
         "how": "You do not know your coins yet.",
         "howLife": "Everyone can see every bank.",
-        "submit": "Vote"
+        "submit": "Vote",
+        "middle": "Tax and minimum are counted apart: the middle vote wins each. The pair can be one nobody picked."
       },
       "inc": {
         "label": "Everyone's coins, poorest first",
         "labelLife": "Everyone's bank, poorest first",
         "won": "The middle vote won: {rules}.",
         "now": "Next, you can propose a change.",
-        "next": "Next"
+        "next": "Next",
+        "nobody": "Nobody voted for exactly this pair. It is the middle tax with the middle minimum."
       },
       "prop": {
         "title": "Propose a change?",
@@ -1889,10 +1891,16 @@
         "higher": "Higher {what}",
         "pay": "Pay for a yes vote:",
         "payPublic": "Pay for a yes vote. Everyone sees it:",
-        "payRule": "They can still vote no. They keep the coins even if your change fails.",
+        "payRule": "The coins move at the end. They can still vote no. They keep the coins even if your change fails.",
         "amount": "Amount",
-        "submit": "Propose this change",
-        "keep": "Keep the rules"
+        "keep": "Keep the rules",
+        "next": "Next: pay for votes?",
+        "payTitle": "Pay someone to vote yes?",
+        "yours": "Your change: {rules}.",
+        "submitPay": "Propose and pay {name} {n}",
+        "submitFree": "Propose without paying",
+        "back": "Back to the change",
+        "payLife": "In a life, the coins land first, so the final rules count them too."
       },
       "votes": {
         "title": "Tick each change you want.",
@@ -1901,7 +1909,9 @@
         "you": "You",
         "paid": "+{n}",
         "yesAria": "Vote yes on {name}'s change",
-        "submit": "Vote"
+        "submit": "Vote",
+        "youCol": "You",
+        "youHow": "\"You\" is what the change does to your money, against the rules now."
       },
       "result": {
         "label": "The result",
@@ -1935,6 +1945,22 @@
       "sum": {
         "lie": "{name} broke a vote promise {n}.",
         "lieYou": "You broke a vote promise {n}."
+      },
+      "preview": {
+        "you": "If it passes, you: {d}.",
+        "others": "Others: {list}.",
+        "total": "Coins moved: {m}.",
+        "lost": "Coins moved: {m}. Lost to the leak: {n}.",
+        "exact": "Exact, before payments and calls."
+      },
+      "fin": {
+        "title": "How your finale went",
+        "changed": "The rules went from {a} to {b}.",
+        "stayed": "The rules stayed at {rules}.",
+        "passed": "Your change passed: {y} of {n} voted yes.",
+        "failed": "Your change failed: {y} of {n} voted yes, {need} needed.",
+        "kept": "You proposed no change.",
+        "money": "Against no tax and no minimum, the final rules moved your money by {d}."
       }
     },
     "life": {
