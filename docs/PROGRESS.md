@@ -295,3 +295,11 @@ Needs Amir: E4b at 2 seats Easy in a life (D-273 lists the choices). Report: doc
 | 4 Full gate | DONE | see docs/V22_REPORT.md |
 
 Report: docs/V22_REPORT.md. Rules hash 4537dc15105a5300. Human validation: NOT DONE.
+
+## V23 to V25: the reactive finale prototype (flags, all off by default)
+
+| Stage | Branch | Status | Notes |
+|---|---|---|---|
+| V23 step 0 and E5-1 ballots (D-307) | v23 | DONE | flags off identical to main (T-a, grid); step 0: offers in 42.5% of 4-seat single finales, under half, fallbacks written; ballots behind `REACTIVE_BALLOTS`; gate: 1 e2e failure from the base commit (Daily Life, Episode 4 copy, 46 of 45 words); 4-seat life finale pace 2.6 min against 2.5 |
+
+Report: docs/V23_REPORT.md. Rules hash 3d9b5de150439f37. Needs Amir: the fallback choice, the pace, the Daily Life Episode 4 word count. Human validation: NOT DONE.

@@ -1,0 +1,112 @@
+Walkthrough: seed fun-audit-1, 375x760, PLAY LIFE, 2 players, NORMAL, finale old
+
+Group  Screens  Taps  Decisions  Words  Tallest(px)  Overlaps  HScroll
+Ep1         15    15          6    985          760         0        0
+Ep2         16    16          7   1070          760         0        0
+Ep3         22    22          7   1330          760         0        0
+Ep4         26    26          7   1432          760         0        0
+Ep5         13    13          4    851          760         0        0
+Pace Ep1: 1.2 min
+Pace Ep2: 1.5 min
+Pace Ep3: 1.8 min
+Pace Ep4: 2.0 min
+Pace Ep5: 2.2 min
+Pace total: 8.8 min
+Total       92    92         31   5668                      0        0
+Decision screens: 31, content words max 63, mean 31.4, over 45: 3
+
+PASS: every Play screen fits 375x760.
+
+Screens:
+Ep1  R1 INTRO: (beat)                    words=  65 content= 51 buttons= 7 height=  760
+Ep1  R1 INTRO:                           words=  77 content= 65 buttons= 3 height=  760
+Ep1  R1 DECIDE:FAIR_1                    words=  34 content= 22 buttons=12 height=  760
+Ep1  R1 DECIDE:CLAIM (beat)              words=  92 content= 80 buttons= 3 height=  760
+Ep1  R1 DECIDE:CLAIM (beat)              words= 118 content=105 buttons= 3 height=  760
+Ep1  R1 DECIDE:CLAIM                     words=  45 content= 32 buttons= 8 height=  760
+Ep1  R1 DECIDE:VOTE                      words=  60 content= 36 buttons= 8 height=  760
+Ep1  R1 REVEAL:VOTE (outcome)            words=  45 content= 30 buttons= 3 height=  760
+Ep1  R2 DECIDE:PEEK                      words= 104 content= 63 +carry 29 buttons= 6 height=  760
+Ep1  R2 DECIDE:CLAIM                     words=  42 content= 29 buttons= 8 height=  760
+Ep1  R2 DECIDE:VOTE                      words=  57 content= 33 buttons= 8 height=  760
+Ep1  R2 REVEAL:VOTE (outcome)            words=  83 content= 67 buttons= 4 height=  760
+Ep1  R2 REVEAL:CARDS (cards)             words=  36 content= 18 buttons= 3 height=  760
+Ep1  R2 REVEAL:CARDS                     words=  72 content= 58 buttons= 3 height=  760
+Ep1  R2 LEVEL_DEBRIEF: (ranking)         words=  55 content= 44 buttons= 4 height=  760
+Ep2  R1 INTRO: (beat)                    words=  84 content= 70 buttons= 3 height=  760
+Ep2  R1 INTRO:                           words=  57 content= 43 buttons= 3 height=  760
+Ep2  R1 DECIDE:TAX (mycards)             words=  61 content= 45 buttons= 3 height=  760
+Ep2  R1 DECIDE:TAX (event)               words=  32 content= 16 buttons= 3 height=  760
+Ep2  R1 DECIDE:TAX                       words=  75 content= 61 buttons= 8 height=  760
+Ep2  R1 DECIDE:EFFORT                    words=  29 content= 15 buttons= 3 height=  760
+Ep2  R1 DECIDE:PRIZE (beat)              words=  87 content= 61 buttons= 3 height=  760
+Ep2  R1 DECIDE:PRIZE                     words=  62 content= 28 +carry 9 buttons= 5 height=  760
+Ep2  R2 DECIDE:EFFORT                    words=  97 content= 15 +carry 68 buttons= 4 height=  760
+Ep2  R2 DECIDE:PRIZE                     words=  62 content= 28 +carry 9 buttons= 5 height=  760
+Ep2  R3 DECIDE:EFFORT (event)            words=  39 content= 23 buttons= 3 height=  760
+Ep2  R3 DECIDE:EFFORT                    words=  97 content= 15 +carry 68 buttons= 4 height=  760
+Ep2  R3 DECIDE:PRIZE                     words=  62 content= 28 +carry 9 buttons= 5 height=  760
+Ep2  R3 REVEAL:PRIZE (outcome)           words= 110 content= 98 buttons= 4 height=  760
+Ep2  R3 REVEAL:CARDS (cards)             words=  64 content= 46 buttons= 3 height=  760
+Ep2  R3 LEVEL_DEBRIEF: (ranking)         words=  52 content= 41 buttons= 4 height=  760
+Ep3  R1 INTRO: (beat)                    words=  78 content= 64 buttons= 3 height=  760
+Ep3  R1 INTRO:                           words=  66 content= 52 buttons= 3 height=  760
+Ep3  R1 DECIDE:CLAIM (mycards)           words=  59 content= 43 buttons= 3 height=  760
+Ep3  R1 DECIDE:CLAIM (beat)              words=  49 content= 35 buttons= 3 height=  760
+Ep3  R1 DECIDE:CLAIM (beat)              words=  47 content= 32 buttons= 3 height=  760
+Ep3  R1 DECIDE:CLAIM                     words=  48 content= 33 buttons= 6 height=  760
+Ep3  R1 DECIDE:CHOICE                    words=  58 content= 34 buttons= 6 height=  760
+Ep3  R1 REVEAL:EVENTS (outcome)          words=  30 content= 12 buttons= 3 height=  760
+Ep3  R2 DECIDE:CLAIM (event)             words=  41 content= 25 buttons= 3 height=  760
+Ep3  R2 DECIDE:CLAIM (beat)              words=  77 content= 63 buttons= 3 height=  760
+Ep3  R2 DECIDE:CLAIM                     words= 101 content= 33 +carry 57 buttons= 7 height=  760
+Ep3  R2 DECIDE:CHOICE                    words=  63 content= 38 buttons= 7 height=  760
+Ep3  R2 REVEAL:EVENTS (bar)              words=  32 content= 14 buttons= 3 height=  760
+Ep3  R3 DECIDE:CHOICE (event)            words=  42 content= 26 buttons= 3 height=  760
+Ep3  R3 DECIDE:CHOICE                    words= 108 content= 38 +carry 54 buttons= 7 height=  760
+Ep3  R3 REVEAL:EVENTS (bar)              words=  32 content= 14 buttons= 3 height=  760
+Ep3  R3 DECIDE:REGIME (beat)             words=  95 content= 79 buttons= 3 height=  760
+Ep3  R3 DECIDE:REGIME                    words=  59 content= 43 buttons= 6 height=  760
+Ep3  R4 DECIDE:CHOICE                    words=  89 content= 33 +carry 41 buttons= 6 height=  760
+Ep3  R4 REVEAL:EVENTS (outcome)          words=  64 content= 45 buttons= 4 height=  760
+Ep3  R4 REVEAL:CARDS (cards)             words=  37 content= 19 buttons= 3 height=  760
+Ep3  R4 LEVEL_DEBRIEF: (ranking)         words=  55 content= 44 buttons= 4 height=  760
+Ep4  R1 INTRO: (beat)                    words=  78 content= 64 buttons= 3 height=  760
+Ep4  R1 INTRO:                           words=  61 content= 47 buttons= 3 height=  760
+Ep4  R1 REVEAL:COMEBACK                  words=  59 content= 42 buttons= 3 height=  760
+Ep4  R1 DECIDE:TRAIN (mycards)           words=  48 content= 32 buttons= 3 height=  760
+Ep4  R1 DECIDE:TRAIN (beat)              words=  95 content= 81 buttons= 3 height=  760
+Ep4  R1 DECIDE:TRAIN                     words=  40 content= 25 buttons= 6 height=  760
+Ep4  R1 DECIDE:CLAIM (beat)              words=  47 content= 32 buttons= 3 height=  760
+Ep4  R1 DECIDE:CLAIM                     words=  35 content= 20 buttons= 5 height=  760
+Ep4  R1 REVEAL:PAY (outcome)             words=  27 content= 11 buttons= 3 height=  760
+Ep4  R1 REVEAL:PAY                       words=  42 content= 28 buttons= 3 height=  760
+Ep4  R2 DECIDE:HIRE (event)              words=  44 content= 25 buttons= 3 height=  760
+Ep4  R2 DECIDE:HIRE (beat)               words=  99 content= 82 buttons= 3 height=  760
+Ep4  R2 DECIDE:HIRE                      words=  76 content= 23 +carry 34 buttons= 8 height=  760
+Ep4  R2 REVEAL:PAY (outcome)             words=  37 content= 19 buttons= 3 height=  760
+Ep4  R2 REVEAL:PAY                       words=  45 content= 31 buttons= 3 height=  760
+Ep4  R2 DECIDE:POLICY (beat)             words= 106 content= 87 buttons= 3 height=  760
+Ep4  R2 DECIDE:POLICY                    words=  48 content= 29 buttons= 7 height=  760
+Ep4  R3 DECIDE:TRAIN                     words=  73 content= 25 +carry 33 buttons= 7 height=  760
+Ep4  R3 DECIDE:CLAIM                     words=  35 content= 20 buttons= 5 height=  760
+Ep4  R3 REVEAL:PAY (outcome)             words=  27 content= 11 buttons= 3 height=  760
+Ep4  R3 REVEAL:PAY                       words=  38 content= 24 buttons= 3 height=  760
+Ep4  R4 DECIDE:HIRE                      words=  76 content= 23 +carry 34 buttons= 8 height=  760
+Ep4  R4 REVEAL:PAY (outcome)             words=  58 content= 40 buttons= 4 height=  760
+Ep4  R4 REVEAL:PAY                       words=  41 content= 27 buttons= 3 height=  760
+Ep4  R4 REVEAL:CARDS (cards)             words=  39 content= 21 buttons= 3 height=  760
+Ep4  R4 LEVEL_DEBRIEF: (ranking)         words=  58 content= 47 buttons= 4 height=  760
+Ep5  R1 INTRO: (beat)                    words=  79 content= 65 buttons= 3 height=  760
+Ep5  R1 INTRO:                           words=  76 content= 62 buttons= 3 height=  760
+Ep5  R1 DECIDE:VEIL                      words=  58 content= 44 buttons=16 height=  760
+Ep5  R1 REVEAL:INCOMES (outcome)         words=  51 content= 37 buttons= 3 height=  760
+Ep5  R1 DECIDE:FAIR_2                    words=  33 content= 17 buttons= 7 height=  760
+Ep5  R1 DECIDE:LOBBY                     words=  66 content= 50 buttons= 4 height=  760
+Ep5  R1 DECIDE:VOTES                     words=  54 content= 40 buttons= 5 height=  760
+Ep5  R1 LEVEL_DEBRIEF: (beat)            words=  66 content= 50 buttons= 3 height=  760
+Ep5  R1 LEVEL_DEBRIEF: (ranking)         words=  58 content= 42 buttons= 4 height=  760
+Ep5  R1 RUN_DEBRIEF: (beat)              words=  59 content= 41 buttons= 3 height=  760
+Ep5  R1 RUN_DEBRIEF: (beat)              words= 110 content= 99 buttons= 3 height=  760
+Ep5  R1 RUN_DEBRIEF: (played-like)       words=  61 content= 58 buttons= 1 height=  760
+Ep5  R1 RUN_DEBRIEF:                     words=  80 content= 73 buttons= 6 height=  760
