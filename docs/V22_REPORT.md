@@ -76,8 +76,8 @@ Branch `v22` from `origin/main` at `fb39609`. Not merged. Decisions D-305 and D-
 |---|---|
 | typecheck | pass |
 | build (with rules hash check) | pass, `4537dc15105a5300` |
-| unit tests | GATE_UNIT |
-| full local e2e (fit sweep at 360 x 760, desktop 1280 x 800 and 1920 x 1080, every other spec) | GATE_E2E |
+| unit tests | 44 files, 355 tests, all pass (one test, `tests/ui/v17.test.ts`, now allows the comma in the shortened payment rule; it still checks "still vote no" and "keep the coins, even if your change fails") |
+| full local e2e (fit sweep at 360 x 760, desktop 1280 x 800 and 1920 x 1080, every other spec) | 63 passed, 47 skipped (the room specs, run below, and specs that run on one project only) |
 | room specs on a local server (`wrangler dev`, port 8788) | 8 passed (the 7 earlier specs and the new finale spec) |
 | life walkthrough, 4 seats, 360 x 760, seeds fit-a and v22-b | every screen 760 px high; the payment screen has 62 and 60 content words; the decision screen maximum is 63 (Episode 1's Peek) |
 | Episode 5 walkthrough, 360 x 760, fit-a | every screen 760 px high; the payment screen has 49 content words |

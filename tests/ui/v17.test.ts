@@ -57,6 +57,6 @@ describe('V17 Episode 4 policy lines (D-278)', () => {
 describe('V17 Episode 5 payment line (D-279)', () => {
   it('says the payee may vote no and keeps the coins; the engine moves the coins whether or not the change passes', () => {
     expect(t('play.l5.prop.payRule')).toMatch(/still vote no/);
-    expect(t('play.l5.prop.payRule')).toMatch(/keep the coins even if your change fails/);
+    expect(t('play.l5.prop.payRule')).toMatch(/keep the coins,? even if your change fails/);
   });
 });
